@@ -48,6 +48,7 @@ int main(int argc, char* argv[]) {
                  "run `arecord -l`, then pass the device, e.g. "
                  "%s plughw:3,0\n",
                  argv[0]);
+    if (pcm != nullptr) snd_pcm_close(pcm);
     return 1;
   }
 

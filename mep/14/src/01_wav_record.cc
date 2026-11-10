@@ -59,6 +59,8 @@ int main(int argc, char* argv[]) {
   if (rc < 0 || file == nullptr || !InstallStopHandler() ||
       !WriteHeader(file, 0)) {
     std::fprintf(stderr, "cannot start on %s: %s\n", device, snd_strerror(rc));
+    if (file != nullptr) std::fclose(file);
+    if (pcm != nullptr) snd_pcm_close(pcm);
     return 1;
   }
 
@@ -71,7 +73,8 @@ int main(int argc, char* argv[]) {
       if (snd_pcm_recover(pcm, static_cast<int>(got), 1) < 0) break;
       continue;
     }
-    const size_t bytes = static_cast<size_t>(got) * sizeof(std::int16_t);
+    const std::size_t bytes =
+        static_cast<std::size_t>(got) * sizeof(std::int16_t);
     if (std::fwrite(samples, 1, bytes, file) != bytes) break;
     data_bytes += static_cast<std::uint32_t>(bytes);
     std::printf("\r%.1f s recorded",
