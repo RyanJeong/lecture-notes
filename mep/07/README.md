@@ -89,7 +89,7 @@
   - 실수 복원을 위한 Scale·Zero-point를 파일에 함께 저장
 - **시각화**: Netron 같은 뷰어로 그래프 구조와 가중치 값을 바로 확인 가능
 
-![h:230 center](img/20-netron.png)
+![h:220 center](img/20-netron.png)
 
 ---
 
