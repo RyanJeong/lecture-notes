@@ -12,6 +12,7 @@
 
 #include "signal_stop.hpp"
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 namespace {
 constexpr const char* kDevice = "/dev/video0";
 constexpr const char* kOutPath = "record.avi";
@@ -28,6 +29,7 @@ long NowMillis() {
   return ts.tv_sec * 1000L + ts.tv_nsec / 1000000L;
 }
 }  // namespace
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 bool SetFormat(int fd) {
   v4l2_format format;
@@ -91,6 +93,7 @@ bool Requeue(int fd, int index) {
 // The catch is that the sizes are not known until recording ends, so they are
 // written as zero and patched afterwards -- the same trick as the WAV header,
 // one level more nested.
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 class AviWriter {
  public:
   explicit AviWriter(const char* path)
@@ -105,6 +108,7 @@ class AviWriter {
 
   bool ok() const { return file_ != nullptr; }
   long frames() const { return frames_; }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   bool WriteHeader(unsigned int width, unsigned int height) {
@@ -121,6 +125,7 @@ class AviWriter {
     if (!Tag("avih") || !U32(56)) return false;
     avih_pos_ = std::ftell(file_);
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     const std::uint32_t frame_delay =
         static_cast<std::uint32_t>(1000000.0 / kNominalFps);
     if (!U32(frame_delay) ||  // us/frame
@@ -135,7 +140,9 @@ class AviWriter {
         !U32(0)) {
       return false;
     }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     if (!Tag("LIST") || !U32(4 + 8 + 56 + 8 + 40) || !Tag("strl")) return false;
 
     if (!Tag("strh") || !U32(56)) return false;
@@ -154,7 +161,9 @@ class AviWriter {
         !U16(static_cast<std::uint16_t>(height))) {
       return false;
     }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     if (!Tag("strf") || !U32(40)) return false;
     if (!U32(40) || !U32(width) || !U32(height) || !U16(1) || !U16(24) ||
         !Tag("MJPG") || !U32(width * height * 3) || !U32(0) || !U32(0) ||
@@ -168,6 +177,7 @@ class AviWriter {
     movi_start_ = std::ftell(file_);  // just past the "movi" tag
     return true;
   }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   // Every chunk must start on an even offset, so an odd-length frame gets one
@@ -227,6 +237,7 @@ class AviWriter {
   }
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
  private:
   bool Tag(const char* four) { return std::fwrite(four, 1, 4, file_) == 4; }
 
@@ -243,7 +254,9 @@ class AviWriter {
                                 static_cast<unsigned char>((v >> 8) & 0xFF)};
     return std::fwrite(b, 1, 2, file_) == 2;
   }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   bool Patch(long position, std::uint32_t value) {
     return std::fseek(file_, position, SEEK_SET) == 0 && U32(value);
   }
@@ -259,7 +272,9 @@ class AviWriter {
   std::vector<std::uint32_t> index_;
   std::vector<std::uint32_t> sizes_;
 };
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 // Lab 6-B: record MJPEG frames into an AVI until Ctrl-C.
 int main() {
   const int fd = ::open(kDevice, O_RDWR);
@@ -275,6 +290,7 @@ int main() {
   std::printf("recording %s at %ux%u MJPEG. Ctrl-C to finish\n", kOutPath,
               kWidth, kHeight);
   std::fflush(stdout);
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   const long started = NowMillis();
@@ -309,9 +325,11 @@ int main() {
     return 1;
   }
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   std::printf(
       "\nwrote %s: %ld frames in %.1f s (%.1f fps)\n", kOutPath, avi.frames(),
       seconds,
       seconds > 0.0 ? static_cast<double>(avi.frames()) / seconds : 0.0);
   return 0;
 }
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
