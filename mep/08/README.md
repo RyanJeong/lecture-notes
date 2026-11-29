@@ -20,27 +20,26 @@
 | **풀 리퀘스트**(PR, Pull Request) | 병합 전 코드 검토와 자동 검증을 요청하는 절차 |
 | **태그(Tag)** | 특정 커밋에 붙이는 고정 이름(예: 릴리스 버전 `v1.2.0`) |
 
----
+![h:180 center](img/00-github-flow.png)
 
-## 자동화의 출발점: 버전 관리 (Version Control) (Cont'd - 1)
-
-### 임베디드 시스템에서의 중요성
-
-- **버전 추적**: 장치별 설치 소프트웨어 버전과 하드웨어 리비전의 대응 관계 기록
-- **현장 결함 재현**: 장치가 보고한 버전의 태그를 체크아웃해 당시 소스 복원(`git checkout v1.2.0`)
-- **출처 추적**: 릴리스 태그와 배포 바이너리를 1:1로 대응시켜 바이너리를 빌드한 커밋 확인
-- **부재 시 위험**: 현장 장치 펌웨어의 원본 커밋을 찾을 수 없어 결함 재현·수정 불가
+- **임베디드에서의 의미**: 장치마다 설치한 태그와 보드 개정판(revision)을 기록하면 현장 결함을 같은 소스·같은 보드로 재현 가능
+- **자동화와의 연결**: 푸시·풀 리퀘스트는 빌드·테스트를, 태그는 릴리스를 자동으로 시작하는 실행 조건
 
 ---
 
 ## CI/CD란 (What CI/CD Is)
 
 - **CI**(Continuous Integration, 지속적 통합): 푸시·풀 리퀘스트마다 빌드와 테스트를 자동 수행
-- **CD**(Continuous Delivery, 지속적 제공): 검증된 결과물을 언제든 배포할 수 있는 상태로 자동 패키징
-  - 실제 배포는 사람이 승인한 뒤 실행
-- **CD**(Continuous Deployment, 지속적 배포): 승인 없이 검증된 결과물을 운영 환경까지 자동 배포
-  - 임베디드의 운영 환경은 현장 장치이며, 이 강의는 지속적 제공 방식 사용
-- **CI 부재 시 문제**: 특정 개발자 PC에서만 빌드되는 코드가 병합되어 다른 개발자의 빌드 실패
+- **CD의 두 가지 뜻**: Continuous Delivery(지속적 제공)와 Continuous Deployment(지속적 배포)를 모두 가리킴
+
+| 구분 | 지속적 제공 | 지속적 배포 |
+| :--- | :--- | :--- |
+| **자동화 범위** | 빌드·테스트·패키징까지 | 운영 환경 반영까지 |
+| **운영 반영** | 사람이 시점을 정해 승인 | 검증을 통과하면 즉시 자동 반영 |
+| **전제 조건** | CI | 지속적 제공 + 자동 롤백·상태 감시 |
+| **적합한 예** | 현장 장치 펌웨어 | 웹 서비스 |
+
+- **임베디드가 지속적 제공을 택하는 이유**: 현장 장치에 잘못된 버전이 배포되면 원격 복구가 실패할 경우 현장 방문이 필요함
 
 ---
 
@@ -48,6 +47,7 @@
 
 ### 도입 효과
 
+- **도입 전 문제**: 특정 개발자 PC에서만 빌드되는 코드가 병합되어 다른 개발자의 빌드 실패
 - **환경 일관성**: 워크플로 파일에 빌드 환경을 명시해 개발자별 환경 차이로 인한 실패 감소
 - **결함 조기 발견**: 커밋 직후 검증하므로 결함 원인의 범위가 해당 커밋으로 좁혀짐
 - **수정 비용 절감**: 결함이 오래 남을수록 그 위에 쌓인 코드가 늘어 수정 범위가 커짐
@@ -71,7 +71,6 @@ commit
 ```
 
 - **게이트(Gate)**: 앞 단계가 실패하면 다음 단계로 진행하지 않는 검사 지점
-- **강의 순서**: CI → 공급망 보안 → 라이선스 → 릴리스 → 배포·운영
 
 ---
 
@@ -107,9 +106,48 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 ```
 
-- `actions/checkout`: 워크플로를 실행시킨 커밋의 소스를 러너에 내려받는 공식 액션
+- `uses: actions/checkout@...`: 내 저장소의 소스를 러너에 내려받는 공식 액션
 - `runs-on`: 러너 이미지 지정, `ubuntu-latest`는 가리키는 버전이 바뀌므로 버전을 명시
 - `ctest`: 테스트가 하나라도 실패하면 0이 아닌 종료 코드를 반환해 잡을 실패 처리
+
+---
+
+## GitHub Actions (GHA) (Cont'd - 2)
+
+### `uses:` 구문 읽기 (Reading a `uses:` Line)
+
+```text
+uses: actions/checkout @ 11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      ^^^^^^^^^^^^^^^   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    ^^^^^^
+      owner/repository  commit in THAT repository                   comment
+      of the action     (not a commit of your project)
+```
+
+- **`actions/checkout`**: GitHub의 `actions` 조직이 공개한 `checkout` 저장소, 즉 액션 프로그램의 소스 위치
+- **해시**: `actions/checkout` 저장소의 커밋
+- **`# v4.2.2`**: 해시가 어떤 버전인지 사람이 알아보기 위한 주석
+- **실행 순서**
+  1. 러너가 `actions/checkout`의 해당 커밋에서 액션 프로그램(`action.yml`, `dist/index.js`)을 내려받음
+  2. 러너가 그 프로그램을 Node.js로 실행
+  3. 프로그램이 **내 저장소에서 워크플로를 실행시킨 커밋**을 작업 디렉터리에 가져옴
+
+---
+
+## GitHub Actions (GHA) (Cont'd - 3)
+
+### 직접 `git` 명령을 쓰지 않는 이유 (Why `actions/checkout`)
+
+- **출발점**: 러너의 작업 디렉터리는 비어 있으므로 `git checkout`·`git pull`만으로는 소스를 받을 수 없음
+- **`git pull`의 문제**: 브랜치의 최신 커밋을 가져오므로 그사이 새 커밋이 푸시되면 다른 커밋을 검증
+
+| 처리할 문제 | 직접 작성 | `actions/checkout` |
+| :--- | :--- | :--- |
+| **검증할 커밋** | 이벤트별로 직접 계산 | 실행시킨 커밋을 자동 선택 |
+| **비공개 저장소 인증** | 토큰을 직접 주입 | 자동 주입, 잡 종료 시 제거 |
+| **다운로드 크기** | 얕은 복제 옵션 직접 지정 | 기본값으로 커밋 1개만 가져옴 |
+| **서브모듈** | 명령 추가 작성 | 옵션 한 줄 |
+
+- **결론**: 직접 작성도 가능하지만 저장소마다 같은 처리를 반복하고 실수하기 쉬우므로 공용 액션 사용
 
 ---
 
@@ -139,6 +177,30 @@ jobs:
 - **보안 주의**: 공개 저장소에서는 외부인의 풀 리퀘스트가 보드에서 임의 코드를 실행할 수 있음
   - GitHub 권장: 자체 호스팅 러너는 비공개 저장소에서만 사용
 - **성능 측정**: arm64 러너는 라즈베리파이와 명령어 집합은 같지만 CPU 코어가 다르므로 성능은 실제 보드에서 측정
+
+---
+
+## 임베디드 CI의 특수성 (Embedded CI) (Cont'd - 2)
+
+### 자체 호스팅 러너 구성 (Setting Up a Self-Hosted Runner)
+
+```bash
+# on the Pi, as a normal user (config.sh refuses to run as root)
+mkdir actions-runner && cd actions-runner
+curl -L -o runner.tar.gz <download URL shown on the GitHub page>
+tar xzf runner.tar.gz
+./config.sh --url https://github.com/OWNER/REPO --token <TOKEN> --labels rpi4
+sudo ./svc.sh install && sudo ./svc.sh start   # keep it running as a service
+```
+
+- **등록 절차**: 저장소의 Settings → Actions → Runners → New self-hosted runner에서 Linux·ARM64를 고르면 위 명령과 토큰이 표시됨
+  - 등록 토큰은 1시간 뒤 만료되므로 화면을 연 뒤 바로 등록
+- **러너 선택**: 잡의 `runs-on:`에 라벨을 적으면 그 라벨을 **모두** 가진 러너가 잡을 실행
+  - 예: `runs-on: [self-hosted, rpi4]`는 `--labels rpi4`로 등록한 보드에서만 실행됨
+- **지원 환경**: Linux·Windows·macOS, 라즈베리파이는 64비트 OS에 ARM64 패키지 사용
+- **네트워크**: 러너가 GitHub에 HTTPS로 먼저 접속해 잡을 받아 오므로 외부로 나가는 인터넷 연결만 필요
+  - 외부에서 들어오는 포트를 열 필요가 없어 공유기 뒤에서도 동작
+- **유지 조건**: 러너 하나는 한 번에 잡 하나만 실행, 14일 이상 연결되지 않으면 등록이 자동 해제
 
 ---
 
@@ -197,7 +259,7 @@ strategy:
 ## 단위 테스트 (Unit Testing)
 
 - **단위 테스트**: 함수·클래스 하나를 독립적으로 호출해 출력이 명세와 같은지 검증
-- **GoogleTest**: Google이 개발해 널리 쓰이는 C++ 테스트 프레임워크
+- [**GoogleTest**](https://google.github.io/googletest/): Google이 개발해 널리 쓰이는 C++ 테스트 프레임워크
 
 ```cpp
 #include <gtest/gtest.h>
@@ -211,6 +273,10 @@ TEST(UltrasonicTest, ConvertsEchoToCm) {
 
 - `58.0`: 음속(약 343 m/s) 기준으로 1 cm를 왕복하는 데 걸리는 시간(약 58 µs)
 - `TEST(테스트 스위트, 테스트 이름)`: 독립된 테스트 케이스를 등록하는 매크로
+  - **테스트 스위트**: 관련 테스트를 묶는 이름, 보통 검사 대상을 따라 지음(예: `UltrasonicTest`)
+  - **테스트 이름**: 그 묶음 안에서 확인하는 동작 하나(예: `ConvertsEchoToCm`)
+  - 결과는 `UltrasonicTest.ConvertsEchoToCm`처럼 합친 이름으로 출력됨
+  - `--gtest_filter=UltrasonicTest.*`로 묶음만 골라 실행 가능
 - `EXPECT_NEAR(값1, 값2, 허용 오차)`: 두 값의 차이가 허용 오차 이내인지 검증(부동소수점 비교용)
 
 ---
@@ -243,7 +309,7 @@ gtest_discover_tests(ultrasonic_test)
 - `project(... VERSION 1.4.2 ...)`: 프로젝트 버전, 뒤의 릴리스 자동화가 이 값을 읽어 태그 생성
 - `include(CTest)`: `BUILD_TESTING` 옵션(기본값 `ON`)과 `ctest` 연동 활성화
 - `FetchContent`: 구성(configure) 단계에서 지정한 버전의 소스를 내려받아 함께 빌드
-- **버전 고정 이유**: GoogleTest 1.17 이상은 C++17을 요구하므로 C++14 기준인 이 강의는 1.15.2 사용
+- **버전 고정 이유**: GoogleTest 1.17 이상은 C++17을 요구(C++14 기준 프로젝트는 1.15.2 사용)
 - `GTest::gtest_main`: `main()` 함수를 제공하므로 테스트 파일에 `main()` 작성 불필요
 - `gtest_discover_tests()`: 테스트 실행 파일의 테스트 케이스를 CTest에 자동 등록
 - **CI 연계**: 보드 없이 호스트 컴파일러로 센서 변환 식의 정확성 검증
@@ -252,11 +318,13 @@ gtest_discover_tests(ultrasonic_test)
 
 ## 커버리지 게이트 (Coverage Gate)
 
-![center](img/29-coverage-report.png)
+![h:160 center](img/29-coverage-report.png)
 
-- **코드 커버리지(Code Coverage)**: 테스트가 실제로 실행한 코드의 비율
-  - **라인 커버리지(Line Coverage)**: 실행된 소스 줄의 백분율, 이 강의의 기준 지표
-- **커버리지 게이트**: 합의한 기준(이 강의는 80%)보다 낮으면 CI를 실패 처리
+- **코드 커버리지(Code Coverage)**: 테스트가 실행한 코드의 비율을 나타내는 지표의 총칭
+  - **라인 커버리지(Line Coverage)**: 실행된 소스 줄의 비율
+  - **분기 커버리지(Branch Coverage)**: 조건문의 각 갈래(참·거짓)가 실행된 비율
+- **두 지표의 차이**: `if (x > 0) y = 1;`은 `x = 1`만 시험해도 라인 100%지만 거짓 갈래는 검증되지 않음
+- **커버리지 게이트**: 합의한 기준(예: 80%)보다 낮으면 CI를 실패 처리
 - **측정 도구**
   - `--coverage`: GCC(GNU Compiler Collection)·Clang이 실행 횟수 기록 코드를 삽입하도록 하는 옵션
   - `lcov`: 테스트 실행 후 생성된 `.gcda` 파일을 모아 `coverage.info` 생성
@@ -471,7 +539,7 @@ uses: aquasecurity/trivy-action@master
 
 ## 프로젝트 적용: 미니 CCTV (Why It Matters Here)
 
-![h:300 center](img/31-agpl-network.png)
+![h:200 center](img/31-agpl-network.png)
 
 - **대상**: 이 강의의 미니 CCTV(Closed-Circuit Television) 프로젝트가 사용하는 YOLOv8 객체 탐지 모델
   - YOLO(You Only Look Once): 이미지 한 장을 한 번만 처리해 객체 위치와 종류를 함께 예측하는 모델 계열
@@ -567,7 +635,7 @@ fi
 
 - **중복 방지**: 같은 버전의 태그가 이미 있으면 생성하지 않아 버전 미변경 시 실패 방지
 - **권한**: 태그를 푸시하려면 워크플로에 `permissions: contents: write` 지정
-- **트리거 제약**: 기본 `GITHUB_TOKEN`으로 푸시한 태그는 다른 워크플로를 실행시키지 않으므로 후속 작업을 같은 워크플로에서 실행
+- **트리거 제약**: 기본 `GITHUB_TOKEN`은 태그 푸시로 다른 워크플로를 실행하지 않으므로 후속 작업은 같은 워크플로에 포함
 
 ---
 
@@ -596,7 +664,7 @@ ssh USER@HOST 'sudo systemctl restart mep.service'
 - **`scp`·`ssh`**: SSH(Secure Shell) 암호화 연결로 파일을 복사하고 원격 명령 실행
 - **라이브러리 탐색 문제**: Linux 동적 로더는 실행 파일과 같은 디렉터리의 `.so`를 자동으로 찾지 않음
   - 오류 예: `error while loading shared libraries: libsensors.so`
-  - 해결: 링크 시 `-Wl,-rpath,'$ORIGIN'`으로 실행 파일 위치를 라이브러리 탐색 경로(rpath, run-time search path)에 기록
+  - 해결: 링크 시 `-Wl,-rpath,'$ORIGIN'` 옵션으로 실행 파일 위치를 런타임 라이브러리 검색 경로(rpath)에 추가
 - **실무 배포 형태**: 파일 복사는 설치 이력이 남지 않으므로 패키지(`.deb`)나 컨테이너 이미지 사용 권장
 
 ---
@@ -660,7 +728,7 @@ journalctl -u mep.service -f
 
 ## 운영과 회복 (Operations and Recovery) (Cont'd - 1)
 
-### 롤백(Rollback) 전략
+### 롤백 전략 (Rollback Strategy)
 
 - **필요성**: 현장 장치는 물리 접근이 어려우므로 원격에서 직전 안정 버전으로 되돌릴 수 있어야 함
 - **버전별 디렉터리**: 버전마다 별도 디렉터리에 설치하고 `current` 링크가 실행할 버전을 가리킴
@@ -674,4 +742,4 @@ sudo systemctl restart mep.service
 
 - **원자적 교체**: `mv -T`는 링크를 한 번에 바꾸므로 중간 상태가 없음
 - **되돌리기**: 같은 절차로 `current`를 이전 버전(`1.4.2`)으로 바꾸고 재시작
-- **운영체제 단위 갱신**: A/B 파티션 방식(RAUC, SWUpdate, Mender 등)은 새 파티션의 부팅 확인에 실패하면 이전 파티션으로 복귀하도록 구성 가능
+- **운영체제 단위 갱신**: A/B 파티션 방식은 부팅 확인 실패 시 이전 파티션으로 복귀 가능(RAUC·SWUpdate·Mender 등)
