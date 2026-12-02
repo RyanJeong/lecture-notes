@@ -437,7 +437,7 @@ for (initialization; condition; updation) {
 
 - 작은따옴표로 감싼 문자 하나
 - 문자 상수의 값은 문자 인코딩(character encoding)에 정의된 정수
-- e.g., ASCII를 사용하는 시스템에서 문자 상수 `'A'`의 값은 `0x41`(`65`)
+  - e.g., ASCII를 사용하는 시스템에서 문자 상수 `'A'`의 값은 `0x41`(`65`)
 
 ### 상수 주의사항
 
@@ -457,7 +457,8 @@ for (initialization; condition; updation) {
 [//]: # "INCLUDE: ./c/01/src/09_copy_1st.c"
 
 - `EOF`(end of file): 입력이 끝났음을 알리는 `stdio.h`의 음수 정수 상수
-- 리눅스·macOS 터미널에서 줄 맨 앞에서 `Ctrl + D`를 누르면 입력이 끝나 `getchar`가 `EOF`를 반환함(Windows는 `Ctrl + Z` 후 `Enter`)
+- 리눅스·macOS 터미널에서 줄 맨 앞에서 `Ctrl + D`를 누르면 `getchar`가 `EOF`를 반환
+  - Windows에서는 줄 맨 앞에서 `Ctrl + Z` 후 `Enter`
 
 ---
 
@@ -513,7 +514,9 @@ for (initialization; condition; updation) {
 - `int` 타입: 정수를 표현하는 타입
 - `char` 타입: 문자 하나(1바이트)를 표현하는 타입
 - `c`를 `char`가 아닌 `int`로 선언한 이유는 **`getchar`가 `EOF`도 반환하기 때문**
-  - `getchar`는 읽은 문자를 `unsigned char` 값(8비트 바이트 환경에서 `0` ~ `255`)으로 반환하거나, 입력이 끝나면 음수 `EOF`를 반환
+  - `getchar`는 읽은 문자를 `unsigned char` 값으로 반환
+    - 8비트 바이트 환경에서 `0` ~ `255`
+    - 입력이 끝나면 음수 `EOF`를 반환
   - 반환값은 257가지이므로 256가지 값만 표현하는 `char`로는 `EOF`와 문자를 구별할 수 없음
 
 ---

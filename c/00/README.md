@@ -59,7 +59,8 @@
 
 ## C (프로그래밍 언어)
 
-- 1972년 벨 연구소의 데니스 리치(Dennis Ritchie)가 DEC사의 PDP-11에서 동작할 운영체제(유닉스, UNIX)를 만들기 위해 개발한 언어
+- 1972년 벨 연구소의 데니스 리치(Dennis Ritchie)가 개발한 언어
+  - 목적: DEC사의 PDP-11에서 동작할 운영체제(유닉스, UNIX) 개발
 - 켄 톰슨(Ken Thompson)의 B(프로그래밍 언어)로부터 발전
 
 ![center](img/07-ritchie-and-thompson-with-pdp-11.png)

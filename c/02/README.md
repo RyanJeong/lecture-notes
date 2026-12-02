@@ -967,7 +967,7 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 - 논리 연산자로 연결된 표현식은 왼쪽부터 평가하며, 결과가 정해지면 즉시 평가를 멈춤
   - `&&`: 왼쪽 항이 거짓이면 오른쪽 항을 평가하지 않고 전체를 거짓(`0`)으로 결정
   - `⎮⎮`: 왼쪽 항이 참이면 오른쪽 항을 평가하지 않고 전체를 참(`1`)으로 결정
-- e.g., `i < lim - 1 && (c = getchar()) != EOF`는 배열이 가득 차면 `getchar`를 호출하지 않음
+  - e.g., `i < lim - 1 && (c = getchar()) != EOF`는 배열이 가득 차면 `getchar`를 호출하지 않음
 
 ---
 
@@ -1038,7 +1038,8 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 > A char, a short int, or an int bit-field, or their signed or unsigned varieties, or an object that has enumeration type, may be used in an expression wherever an int or unsigned int may be used. If an int can represent all values of the original type, the value is converted to an int; otherwise it is converted to an unsigned int. These are called the integral promotions.
 
-- 정수 승격(integral promotion): `int`보다 작은 정수 타입 피연산자를 연산 전에 `int` 또는 `unsigned int`로 바꾸는 변환
+- 정수 승격(integral promotion): `int`보다 작은 정수 타입 피연산자를 연산 전에 바꾸는 변환
+  - 변환 결과: `int` 또는 `unsigned int`
   1. 원래 타입의 모든 값을 `int`로 표현할 수 있으면 `int`로 변환
   2. 그렇지 않으면 `unsigned int`로 변환
 
@@ -1094,7 +1095,8 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 - 캐스트(cast): `(type) expression` 형태로 `expression`의 값을 `type`으로 변환
   - `(type)`은 캐스트 연산자(cast operator)이며, 다른 단항 연산자처럼 오른쪽에서 왼쪽으로 결합
 - 변환 의도를 코드에 명시함
-- 컴파일러는 암묵적 변환의 정보 손실에 경고를 낼 수 있으나(e.g., GCC `-Wconversion`), **캐스트는 의도한 변환으로 보고 경고하지 않음**
+- 컴파일러는 암묵적 변환의 정보 손실에 경고를 낼 수 있음(e.g., GCC `-Wconversion`)
+  - **캐스트는 의도한 변환으로 보고 경고하지 않음**
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 263 --to 265 --no-comment"
 
@@ -1356,7 +1358,8 @@ n: 3         (decimal)
 
 - **대부분의 연산자는 피연산자 평가 순서가 미지정**(unspecified, 표준이 여러 결과를 허용하고 구현이 선택)
   - 같은 코드라도 컴파일러에 따라 결과가 다를 수 있음
-- 시퀀스 포인트(sequence point): 그 이전의 부수 효과가 모두 완료되는 실행 지점(e.g., 문장 끝의 `;`, `&&`의 왼쪽 피연산자 평가 직후)
+- 시퀀스 포인트(sequence point): 그 이전의 부수 효과가 모두 완료되는 실행 지점
+  - e.g., 문장 끝의 `;`, `&&`의 왼쪽 피연산자 평가 직후
   - 두 시퀀스 포인트 사이에서 같은 객체를 두 번 이상 수정하거나, 수정하면서 다른 용도로 읽으면 미정의 동작
 - 평가 순서가 정해진 연산자: `&&`, `⎮⎮`, 쉼표 연산자(`,`), 조건 연산자(`?:`)
 

@@ -163,7 +163,8 @@ if (expression) [compound-statement] else [expression-statement]
 ## Else-If (Cont'd)
 
 - `else-if` 연쇄를 활용한 이진 탐색 구현
-  - `else-if` 연쇄: 조건을 위에서부터 차례로 검사하여 처음으로 참인 분기만 실행하고, 마지막 `else`는 나머지 모든 경우를 처리
+  - `else-if` 연쇄: 조건을 위에서부터 차례로 검사하여 처음으로 참인 분기만 실행
+    - 마지막 `else`는 나머지 모든 경우를 처리
 
 [//]: # "INCLUDE: ./c/03/src/00_binsearch.c"
 
