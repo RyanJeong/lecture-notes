@@ -152,8 +152,16 @@ host metrics (CPU, memory, temp) ---------+---> HTTP server
 - **결과**: 다른 기계에서 튜닝한 DB를 적용하면 컴파일은 되지만 대상 기계에서 느리게 실행될 수 있음
 - **원칙**: 배포할 기계와 같은 모델의 보드에서 튜닝
   - 호스트는 후보 생성과 컴파일, 대상 보드는 후보 실행과 측정을 맡는 원격 튜닝이 일반적
-- **비용**: 후보마다 실제로 실행해 측정하므로 보드와 모델에 따라 수 시간이 걸릴 수 있음
+- **비용**: 후보마다 실제로 실행해 측정하므로 기본 3000회 기준 라즈베리파이 4에서 1시간 이상 소요
 - **저장소의 선택**: 라즈베리파이 4에서 만든 튜닝 DB를 함께 제공하므로 이 실습에서는 재튜닝 불필요
+  - 다른 보드에서 재튜닝할 때: `--pi`에 보드 주소(필수), `--user`에 SSH 계정 지정
+  - `--pi-python`: 보드의 시스템 Python이 TVM을 불러오지 못할 때 쓰는 별도 인터프리터
+  - macOS 호스트에서는 로컬 네트워크 권한을 허용한 터미널에서 직접 실행
+
+```bash
+./scripts/tune-on-pi.sh --pi <pi-host> --user <user> \
+  --pi-python '$HOME/.local/cctv-tune/python/bin/python3.11'
+```
 
 ---
 
@@ -198,7 +206,7 @@ ctest --test-dir build --output-on-failure
 
 ```bash
 # 1. conversion virtualenv (host only, never on the Pi)
-python3 -m venv .venv-convert
+python3.11 -m venv .venv-convert
 .venv-convert/bin/pip install -r models/convert/requirements.txt
 # 2. export yolov8n.onnx at 320x320
 ./models/download.sh
@@ -217,11 +225,12 @@ python3 -m venv .venv-convert
 
 ## 실습 7 - 아티팩트 만들기 (Producing `dist/`) (Cont'd)
 
-- **1단계**: PyTorch와 TVM을 포함하므로 수 GB의 디스크가 필요한 변환 전용 가상 환경
+- **1단계**: Python 3.11로 만드는 변환 전용 가상 환경, PyTorch와 TVM을 포함해 수 GB 필요
 - **2단계**: Ultralytics 가중치를 320×320 입력의 `yolov8n.onnx`로 내보냄
 - **3단계**: 튜닝 DB를 적용해 aarch64용 연산 커널(`.o`)과 가중치를 `generated/`에 생성
   - `--input-shape`를 생략하면 기본값 `1,3,640,640`이 적용되어 라이브러리와 맞지 않음
-  - 컴파일 출력에 적용된 튜닝 스케줄 수가 표시되며, 0에 가까우면 DB가 적용되지 않은 것
+  - 컴파일 출력의 적용 스케줄 수가 0에 가까우면 DB가 적용되지 않은 것
+  - 저장소 DB의 적용 스케줄 수: `92 parallel`, `144 vectorized`
 - **4단계**: Docker Buildx로 두 모드를 크로스 빌드해 `dist/pi4-onnx`, `dist/pi4-native`에 저장
   - 실습 1처럼 호스트 OS와 무관하게 같은 빌드 환경에서 aarch64 바이너리 생성
 
@@ -230,19 +239,21 @@ python3 -m venv .venv-convert
 ## 실습 7 - 라즈베리파이에서 실행 (Running on the Pi)
 
 ```bash
-scp -r dist/pi4-onnx dist/pi4-native USER@raspberrypi.local:~/
+scp -r dist/pi4-onnx dist/pi4-native <user>@<pi-host>:~/
 
 # on the Pi: join the device groups, then log out and back in
 sudo usermod -aG video,audio "$USER"
-cd ~/pi4-native && ./cctv_app --port 8080 --static ./static
-# then open http://raspberrypi.local:8080/
+cd ~/pi4-native && ./cctv_app --port 8080 --token '<local-access-token>'
+# then open http://<pi-host>:8080/?token=<local-access-token>
 ```
 
-- **`USER`**: 라즈베리파이의 실제 계정명(2022년 이후 이미지는 기본 계정 `pi`를 만들지 않음)
+- **`<user>`, `<pi-host>`**: 라즈베리파이의 계정명과 주소(IP 또는 호스트 이름)
+  - 2022년 이후 이미지는 기본 계정 `pi`를 만들지 않음
 - **장치 확인**: 시작 배너에 `video source : v4l2:/dev/video0`이 보여야 정상
   - `synthetic` 또는 `silent`이면 장치를 열지 못했음을 뜻함
 - **동시 실행 금지**: 두 모드가 같은 카메라와 포트를 사용하므로 하나씩 실행
-- **접근 제한**: `--token`을 주면 `/stream`, `/status` 요청에 토큰 쿼리가 필요
+- **접근 제한**: `--token`을 주면 `/stream`, `/status`에 `?token=`이 없거나 틀릴 때 401 응답
+  - 생략하면 같은 네트워크의 누구나 영상을 볼 수 있음(시작 시 경고 출력)
   - TLS(Transport Layer Security) 없는 HTTP이므로 신뢰할 수 있는 로컬 네트워크에서만 사용
 
 ---
@@ -273,6 +284,7 @@ vcgencmd measure_temp
 | `video source : synthetic`   | 카메라를 열지 못함, `video` 그룹 확인      |
 | 시간이 지나며 프레임률 하락  | 열 스로틀링, 방열판·팬 장착                |
 | `native`만 느림              | 튜닝 DB 미적용, 컴파일 출력 확인           |
+| 앱 시작 시 재부팅            | 저전압, 5V/3A 전원·USB 전원 공급 허브 사용 |
 
 ---
 
@@ -295,9 +307,23 @@ vcgencmd measure_temp
 ## 실습 7 - 성능 비교 자동화 (Benchmark)
 
 ```bash
-python bench/compare.py --real-model   # build each mode, then measure
+# compare.py builds and runs on the host: compile the model for the host first
+.venv-convert/bin/python models/convert/tvm_compile.py \
+  --onnx models/onnx/yolov8n.onnx \
+  --input-name images --input-shape 1,3,320,320 \
+  --out yolov8n_tuned --target host \
+  --emit-embed src/backend_native/generated
+.venv-convert/bin/python bench/compare.py --real-model
 cat bench/reports/comparison.md
 ```
+
+- **호스트용 컴파일**: 3단계의 aarch64 커널은 호스트 빌드에 링크되지 않으므로 `--target host`로 다시 생성
+- **덮어쓰기 주의**: 같은 `generated/`를 쓰므로 라즈베리파이 아티팩트를 만들기 전에 3단계를 다시 실행
+- **해석 주의**: 튜닝 DB는 라즈베리파이용이므로 호스트의 `native` 수치로 보드 성능을 판단하지 않음
+
+---
+
+## 실습 7 - 성능 비교 자동화 (Benchmark) (Cont'd)
 
 - **측정 방법**: 두 모드를 각각 **별도로 빌드한 프로세스**에서 측정해 서로 영향을 주지 않게 함
 - **측정 항목**: 지연 시간, 최대 상주 메모리(peak RSS, Resident Set Size), 라이브러리 크기
@@ -360,6 +386,7 @@ cat bench/reports/comparison.md
 
 - 모델을 코드로 컴파일했을 때 **성능 외에** 무엇이 좋아지는가
 - 오토튜닝 DB가 없으면 왜 느린가, 그리고 왜 기계마다 달라야 하는가
+- 과제 5의 호스트 결과에서 `native`가 `onnx`보다 느린 이유를 튜닝 DB와 연결해 설명
 - 이 프로젝트를 상용으로 쓰려면 무엇을 해결해야 하는가
 
 ---
