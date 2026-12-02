@@ -130,7 +130,7 @@ check_code_font_size() {
     return 0
   fi
 
-  if ! pdftohtml -xml -stdout "${input}" >"${font_xml}" 2>/dev/null; then
+  if ! pdftohtml -i -xml -stdout "${input}" >"${font_xml}" 2>/dev/null; then
     error "Could not extract font sizes from ${input}."
     return 1
   fi
@@ -260,7 +260,7 @@ release_chapter() {
   cp "${input}" "release/${lang}/${ch}.pdf"
   info "Copied ${lang}/${ch}.pdf"
 
-  marp --pptx --allow-local-files --theme ./theme.css "${md_file}"
+  marp --pptx --allow-local-files --engine ./engine.js --theme ./theme.css "${md_file}"
   mv "${input_dir}/temp.pptx" "release/${lang}/${ch}.pptx"
   info "Generated ${lang}/${ch}.pptx"
 
