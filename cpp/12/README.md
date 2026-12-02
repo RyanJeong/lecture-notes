@@ -131,7 +131,8 @@
 - `<memory>` 헤더 파일 필요
 - 피관리 객체 생성과 `std::unique_ptr` 래핑을 한 번에 처리하는 함수(C++14부터 제공)
   - `new`를 직접 쓰지 않으므로 전달인자 평가 도중 예외가 발생해도 메모리 누수가 없음(예외 안전성)
-    - e.g., `F(std::unique_ptr<T>(new T), G())`에서 `new T` 이후 `G()`가 예외를 발생시키면 누수 가능
+    - e.g., `F(std::unique_ptr<T>(new T), G())`
+      - `new T` 이후 `G()`가 예외를 발생시키면 누수 가능
 
 [//]: # "INCLUDE: ./cpp/12/src/06_make_unique.cc --from 16 --to 28 --no-comment"
 
@@ -325,7 +326,8 @@
 - 참조 개수 외에 객체 수명 관리를 위한 메타데이터 저장소
   - 사용자 정의 삭제자(custom deleter): **피관리 객체 소멸 시 수행할 해제 방법**(기본값: `delete`)
     - 사용자가 정의한 삭제 함수 또는 객체를 저장(e.g., C API의 동적 해제)
-  - 사용자 정의 할당기(custom allocator): **제어 블록(또는 피관리 객체)의 메모리 할당 및 해제 방법**(기본값: `std::allocator`)
+  - 사용자 정의 할당기(custom allocator): **제어 블록(또는 피관리 객체)의 메모리 할당 및 해제 방법**
+    - 기본값: `std::allocator`
     - `std::allocate_shared<T>`는 전달한 할당기로 제어 블록과 피관리 객체를 할당
     - 사용자가 정의한 메모리 할당기를 저장(e.g., 성능 향상을 위한 메모리 풀)
 - `std::shared_ptr`와 `std::weak_ptr`가 제어 블록을 공유하므로, 저장된 메타데이터를 공통으로 활용

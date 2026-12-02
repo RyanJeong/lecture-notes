@@ -90,7 +90,8 @@
 
 [//]: # "INCLUDE: ./cpp/03/src/_snippet.cc --from 21 --to 21 --no-comment"
 
-  - GCC 오류 메시지: `cannot bind non-const lvalue reference of type 'int&' to an rvalue of type 'int'`
+- GCC 오류 메시지
+  - `cannot bind non-const lvalue reference of type 'int&' to an rvalue of type 'int'`
 - 상수 *lvalue* 참조는 *rvalue*에도 바인딩 가능
   - `const T&` 형태는 *lvalue*, *rvalue* 모두 참조 가능
 

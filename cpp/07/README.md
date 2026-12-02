@@ -8,7 +8,7 @@
 
 ---
 
-## 연산자 오버로딩 (Operator Overloading)
+## 연산자 오버로딩이란 (What Is Operator Overloading)
 
 - 클래스 타입 객체에 대해 연산자의 동작을 정의하는 것
 

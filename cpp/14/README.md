@@ -51,7 +51,8 @@
   - 알고리즘 함수들은 컨테이너를 직접 알지 못함
   - 오직 반복자를 통해서만 데이터에 접근
   - 컨테이너를 `vector`에서 `list`로 변경해도 탐색(`find`) 코드 **수정 불필요**
-    - 단, `std::sort`는 random access iterator를 요구하므로 `list`에서는 `list::sort` 멤버 함수를 사용해야 함
+    - 단, `std::sort`는 random access iterator를 요구
+      - `list`에서는 `list::sort` 멤버 함수를 사용해야 함
 
 ---
 
@@ -398,13 +399,13 @@
 - 평균: 삽입, 삭제, 검색 $O(1)$
 - 최악: 해시 충돌 많을 시 $O(n)$
 
-| Feature        | Ordered                 | Unordered                    |
-| :------------- | :---------------------- | :--------------------------- |
-| **Structure**  | Balanced BST (typically red-black tree) | Hash Table                   |
-| **Sorting**    | Auto-sorted             | Not sorted                   |
-| **Complexity** | Guaranteed $O(\log N)$  | Average $O(1)$, worst $O(n)$ |
-| **Memory**     | Tree overhead           | Bucket overhead              |
-| **Selection**  | Sorted traversal needed | Speed priority               |
+| Feature | Ordered | Unordered |
+| :--- | :--- | :--- |
+| **Structure** | Balanced BST (typically red-black tree) | Hash Table |
+| **Sorting** | Auto-sorted | Not sorted |
+| **Complexity** | Guaranteed $O(\log N)$ | Average $O(1)$, worst $O(n)$ |
+| **Memory** | Tree overhead | Bucket overhead |
+| **Selection** | Sorted traversal needed | Speed priority |
 
 ---
 

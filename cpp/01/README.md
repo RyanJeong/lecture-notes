@@ -28,17 +28,17 @@
 
 ### Coding Conventions
 
-| Item                 | C (K&R style)               | C++ (Google C++ Style Guide) |
-| -------------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| Indentation          | 4 spaces                    | 2 spaces                                                                          |
-| Function brace style | Opening brace on a new line | Opening brace on the same line as function signature                              |
-| Function names       | `snake_case`                | `PascalCase` for **all functions** (free functions + methods)                     |
-| Variable names       | `snake_case`                | `snake_case` (same as C)                                                          |
-| Pointer style        | `int *ptr;`                 | `int* ptr;`                                                                       |
-| Header files         | `<stdio.h>`                 | `<iostream>`, `<string>` (no `.h` extension)                                      |
-| Comment style        | `/* block */`               | `// line` (preferred), `/* block */`                                              |
-| `main()` args        | `int main(void)`            | `int main()` recommended                                                          |
-| Null pointer         | `NULL`                      | `nullptr` recommended                                                             |
+| Item | C (K&R style) | C++ (Google C++ Style Guide) |
+| --- | --- | --- |
+| Indentation | 4 spaces | 2 spaces |
+| Function brace style | Opening brace on a new line | Opening brace on the same line as function signature |
+| Function names | `snake_case` | `PascalCase` for **all functions** (free functions + methods) |
+| Variable names | `snake_case` | `snake_case` (same as C) |
+| Pointer style | `int *ptr;` | `int* ptr;` |
+| Header files | `<stdio.h>` | `<iostream>`, `<string>` (no `.h` extension) |
+| Comment style | `/* block */` | `// line` (preferred), `/* block */` |
+| `main()` args | `int main(void)` | `int main()` recommended |
+| Null pointer | `NULL` | `nullptr` recommended |
 
 ---
 

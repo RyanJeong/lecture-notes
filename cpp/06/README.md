@@ -611,7 +611,8 @@ Derived::Print
   - 모호성(ambiguity)과 중복 데이터 문제가 발생함
   - e.g., `Person` 기반의 `Student`, `Professor`를 상속하는 `TA`는 두 개의 `name`을 멤버로 가지게 됨
 - 해결 방법:
-  - 가상 기반(virtual base) 클래스 사용: 다중 상속 시 공통 기반 클래스의 중복을 방지하기 위해 `virtual` 키워드로 지정한 상속 형태
+  - 가상 기반(virtual base) 클래스 사용: `virtual` 키워드로 지정한 상속 형태
+    - 목적: 다중 상속 시 공통 기반 클래스의 중복 방지
   - 믹스인 클래스(mixin class) 패턴 사용
 
 ---
@@ -747,7 +748,8 @@ Derived::Print
 
 [//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 27 --to 32 --no-comment"
 
-- `Derived1`과 `Derived2`가 모두 `Base`를 가상 상속했으므로, `Base` 서브객체는 `MostDerived` 내에 **단 한 번** 존재
+- `Derived1`과 `Derived2`가 모두 `Base`를 가상 상속
+  - 따라서 `Base` 서브객체는 `MostDerived` 내에 **단 한 번** 존재
   - `Base` 서브객체는 객체의 가장 끝 부분(0x1308)에 배치됨
 
 ---
