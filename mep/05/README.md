@@ -48,7 +48,7 @@
 
 ---
 
-## 병렬성의 종류 (Cont'd - 1)
+## 병렬성의 종류 (Kinds of Parallelism) (Cont'd)
 
 ### 용어와 예 (Terms and Examples)
 
@@ -72,7 +72,7 @@
 
 ---
 
-## SIMD란 (Cont'd - 1)
+## SIMD란 (What SIMD Is) (Cont'd - 1)
 
 ![h:300 center](img/02-simd-datapath.png)
 
@@ -83,7 +83,7 @@
 
 ---
 
-## SIMD란 (Cont'd - 2)
+## SIMD란 (What SIMD Is) (Cont'd - 2)
 
 ### 명령어 형식과 인트린식 (Instruction Format and Intrinsics)
 
@@ -110,7 +110,7 @@
 
 ---
 
-## SIMD 확장과 벡터 레지스터 (Cont'd - 1)
+## SIMD 확장과 벡터 레지스터 (SIMD Extensions and Vector Registers) (Cont'd)
 
 ### 128비트 레지스터의 레인 분할
 
@@ -147,7 +147,7 @@
 
 ---
 
-## NEON 구현 (Cont'd - 1)
+## NEON 구현 (NEON Implementation) (Cont'd - 1)
 
 [//]: # "INCLUDE: ./mep/05/src/01_rgb_to_float_neon.cc --from 24 --to 43 --no-comment"
 
@@ -156,7 +156,7 @@
 
 ---
 
-## NEON 구현 (Cont'd - 2)
+## NEON 구현 (NEON Implementation) (Cont'd - 2)
 
 [//]: # "INCLUDE: ./mep/05/src/01_rgb_to_float_neon.cc --from 47 --to 66 --no-comment"
 
@@ -165,7 +165,7 @@
 
 ---
 
-## NEON 구현 (Cont'd - 3)
+## NEON 구현 (NEON Implementation) (Cont'd - 3)
 
 [//]: # "INCLUDE: ./mep/05/src/01_rgb_to_float_neon.cc --from 70 --to 90 --no-comment"
 
@@ -173,7 +173,7 @@
 
 ---
 
-## NEON 구현 (Cont'd - 4)
+## NEON 구현 (NEON Implementation) (Cont'd - 4)
 
 ### 컴파일 결과 (AArch64 Clang 14, `-O2 -mcpu=cortex-a72`)
 
@@ -202,7 +202,7 @@
 
 ---
 
-## 성능 비교 (Cont'd - 1)
+## 성능 비교 (Performance Comparison) (Cont'd)
 
 - **나머지 픽셀**: 픽셀 수가 8의 배수가 아니면 남은 픽셀은 이어지는 스칼라 루프에서 처리
 - **에너지 관점**: 같은 작업을 빨리 끝내면 슬립 상태로 일찍 전환 가능(Race-to-Sleep, 1장 참조)
@@ -222,21 +222,21 @@
 
 ---
 
-## 실제 성능 측정 (Cont'd - 1)
+## 실제 성능 측정 (Benchmarking) (Cont'd)
 
 ```bash
 # Compile benchmark with scalar auto-vectorization disabled
 clang++ -std=c++14 -O3 -mcpu=cortex-a72 \
   -fno-vectorize -fno-slp-vectorize \
-  mep/05/src/00_rgb_to_float_scalar.cc \
-  mep/05/src/01_rgb_to_float_neon.cc \
-  mep/05/src/02_rgb_to_float_benchmark.cc \
+  00_rgb_to_float_scalar.cc \
+  01_rgb_to_float_neon.cc \
+  02_rgb_to_float_benchmark.cc \
   -o /tmp/mep05-benchmark
 /tmp/mep05-benchmark
 ```
 
 - `-fno-vectorize`: 루프 자동 벡터화를 꺼서 스칼라 기준선이 SIMD 코드로 바뀌지 않게 함
-- `-fno-slp-vectorize`: [SLP(Superword-Level Parallelism)](https://www.cs.cornell.edu/courses/cs6120/2020fa/blog/slp/) 벡터화도 끔
+- `-fno-slp-vectorize`: SLP(Superword-Level Parallelism) 벡터화도 끔
   - **SLP 벡터화**: 루프가 아니어도 나란히 놓인 같은 종류의 스칼라 연산 여러 개를 SIMD 명령어 하나로 묶는 최적화
 - NEON 인트린식은 **직접 작성한 벡터 명령어**이므로 두 옵션의 영향을 받지 않음
 
@@ -248,31 +248,31 @@ clang++ -std=c++14 -O3 -mcpu=cortex-a72 \
 
 ---
 
-## 벤치마크 구현 (Cont'd - 1)
+## 벤치마크 구현 (Benchmark Implementation) (Cont'd - 1)
 
 [//]: # "INCLUDE: ./mep/05/src/02_rgb_to_float_benchmark.cc --from 23 --to 44"
 
 ---
 
-## 벤치마크 구현 (Cont'd - 2)
+## 벤치마크 구현 (Benchmark Implementation) (Cont'd - 2)
 
 [//]: # "INCLUDE: ./mep/05/src/02_rgb_to_float_benchmark.cc --from 45 --to 66"
 
 ---
 
-## 벤치마크 구현 (Cont'd - 3)
+## 벤치마크 구현 (Benchmark Implementation) (Cont'd - 3)
 
 [//]: # "INCLUDE: ./mep/05/src/02_rgb_to_float_benchmark.cc --from 67 --to 88"
 
 ---
 
-## 벤치마크 구현 (Cont'd - 4)
+## 벤치마크 구현 (Benchmark Implementation) (Cont'd - 4)
 
 [//]: # "INCLUDE: ./mep/05/src/02_rgb_to_float_benchmark.cc --from 89 --to 110"
 
 ---
 
-## 벤치마크 구현 (Cont'd - 5)
+## 벤치마크 구현 (Benchmark Implementation) (Cont'd - 5)
 
 [//]: # "INCLUDE: ./mep/05/src/02_rgb_to_float_benchmark.cc --from 111"
 
@@ -318,7 +318,7 @@ endif()
 
 ---
 
-## 연계 실습 - CMake 빌드 설정 (Cont'd - 1)
+## 연계 실습 - CMake 빌드 설정 (Build Configuration) (Cont'd)
 
 ```bash
 # Configure and build out-of-source Release targets with Clang
@@ -365,7 +365,7 @@ clang++ -O3 -mcpu=cortex-a72 -Rpass-missed=loop-vectorize image.cc -c
 
 ---
 
-## 컴파일러 자동 벡터화 (Cont'd - 1)
+## 컴파일러 자동 벡터화 (Auto-Vectorization) (Cont'd - 1)
 
 ### 자동 벡터화 실패 주요 원인
 
@@ -379,7 +379,7 @@ clang++ -O3 -mcpu=cortex-a72 -Rpass-missed=loop-vectorize image.cc -c
 
 ---
 
-## 컴파일러 자동 벡터화 (Cont'd - 2)
+## 컴파일러 자동 벡터화 (Auto-Vectorization) (Cont'd - 2)
 
 ### 예: 벡터화되는 루프와 되지 않는 루프
 
@@ -387,19 +387,19 @@ clang++ -O3 -mcpu=cortex-a72 -Rpass-missed=loop-vectorize image.cc -c
 
 ---
 
-## 컴파일러 자동 벡터화 (Cont'd - 3)
+## 컴파일러 자동 벡터화 (Auto-Vectorization) (Cont'd - 3)
 
 [//]: # "INCLUDE: ./mep/05/src/03_vectorize_report.cc --from 21 --to 37 --no-comment"
 
 ---
 
-## 컴파일러 자동 벡터화 (Cont'd - 4)
+## 컴파일러 자동 벡터화 (Auto-Vectorization) (Cont'd - 4)
 
 ### 진단 결과 (AArch64 Clang 14, `-O2 -mcpu=cortex-a72`)
 
 ```bash
 clang++ -O2 -mcpu=cortex-a72 -Rpass=loop-vectorize \
-  -Rpass-missed=loop-vectorize -c mep/05/src/03_vectorize_report.cc
+  -Rpass-missed=loop-vectorize -c 03_vectorize_report.cc
 ```
 
 | 함수 | 결과 | 원인 |
@@ -425,24 +425,14 @@ clang++ -O2 -mcpu=cortex-a72 -Rpass=loop-vectorize \
 
 ---
 
-## 최적화 수준과 타깃 지정 (Optimization Flags)
+## 타깃 지정과 부동소수점 옵션 (Target and Floating-Point Flags)
 
-| 컴파일 옵션 | 최적화 특성 | 권장 선택 기준 |
-| :--- | :--- | :--- |
-| **`-O0`** | 최적화 없음, 소스 코드와 기계어의 대응이 쉬움 | 디버깅 |
-| **`-O2`** | 코드 크기를 크게 늘리지 않는 최적화 대부분 적용 | 일반 배포 바이너리 |
-| **`-O3`** | `-O2` + 적극적인 인라이닝·루프 변환 | 연산 속도가 중요할 때(코드 크기 증가 가능) |
-| **`-Os`** | 코드 크기(footprint) 우선 최적화 | Flash 용량이 작을 때 |
-| **`-flto`** | 링크 시점 최적화(LTO): 소스 파일 경계를 넘어 인라이닝 | 빌드 시간·메모리 증가를 감수할 때 |
+- **최적화 수준**: `-O0`·`-O2`·`-O3`·`-Os`·`-flto`의 특성은 3장과 4장 참조, 이 장의 벤치마크는 `-O3` 사용
 
 ```bash
 # Use Cortex-A72 instructions and schedule for its pipeline
 clang++ -O3 -mcpu=cortex-a72 image.cc -c
 ```
-
----
-
-## 최적화 수준과 타깃 지정 (Cont'd - 1)
 
 - **`-mcpu=cortex-a72`**: Cortex-A72가 지원하는 명령어 사용과 그 파이프라인에 맞춘 명령어 배치를 함께 지정
 - **`-mfpu=neon` 불필요**: AArch64에서 NEON은 필수 기능이므로 32비트 Arm용 옵션을 지정하지 않음
@@ -491,3 +481,11 @@ $$\text{Energy} = \text{Power} \times \text{Time}$$
 | **프레임률 확보** | 프레임당 처리 시간이 줄어 실시간 영상 처리에 필요한 FPS 달성 |
 
 - **스로틀링**(throttling): 칩 온도가 한계에 가까워지면 클록 주파수를 낮춰 발열을 줄이는 보호 동작
+
+---
+
+## 참고 자료 (References)
+
+- **Arm Intrinsics Reference (Neon)**: [https://developer.arm.com/architectures/instruction-sets/intrinsics/](https://developer.arm.com/architectures/instruction-sets/intrinsics/)
+- **Auto-Vectorization in LLVM**: [https://llvm.org/docs/Vectorizers.html](https://llvm.org/docs/Vectorizers.html)
+- **SLP Vectorization (Cornell CS 6120)**: [https://www.cs.cornell.edu/courses/cs6120/2020fa/blog/slp/](https://www.cs.cornell.edu/courses/cs6120/2020fa/blog/slp/)

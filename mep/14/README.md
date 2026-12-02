@@ -26,7 +26,7 @@
 
 ## 실습 5 - 센서 입력과의 차이 (What Changes)
 
-| 비교 항목 | 센서 입력(실습 03~04) | 오디오 스트리밍(실습 05) |
+| 비교 항목 | 센서 입력(실습 3~4) | 오디오 스트리밍(실습 5) |
 | :--- | :--- | :--- |
 | **데이터 발생량** | 1회 수 바이트 수준 | 초당 16,000 표본(32,000바이트) |
 | **수집 시점** | 소프트웨어 폴링 주기 | 하드웨어 표본화 주파수 클록 |
@@ -56,7 +56,7 @@
 
 ---
 
-## 실습 5 - PCM 기초 (Cont'd - 1)
+## 실습 5 - PCM 기초 (Pulse Code Modulation) (Cont'd)
 
 ### 프레임과 버퍼 (Frames and Buffers)
 
@@ -86,14 +86,14 @@
 
 ---
 
-## 실습 5 - ALSA란 (Cont'd - 1)
+## 실습 5 - ALSA란 (Advanced Linux Sound Architecture) (Cont'd)
 
 - **실습 표준**: **`plughw`** 채택
   - 이유: 마이크마다 다른 하드웨어 규격을 수용
   - 예: 48kHz 전용 마이크에 16kHz 요청
   - `hw`는 실패, `plughw`는 자동 리샘플링으로 성공
 - **리샘플링(Resampling)**: 초당 표본 수를 다른 값으로 변환
-  - 조건: 하드웨어 주파수와 애플리케이션 요청 주파수가 다를 때
+  - 조건: 하드웨어 주파수와 응용 프로그램의 요청 주파수가 다를 때
   - 방법: 표본 사이 값을 수학적 보간으로 계산
   - 주체: `libasound` 플러그인이 CPU 연산으로 처리
 
@@ -135,9 +135,9 @@ card 3: U0x46d0x825 [USB Device 0x46d:0x825], device 0: USB Audio [USB Audio]
 
 ---
 
-## 실습 5 - 장치 설정 방법 (Cont'd - 1)
+## 실습 5 - 장치 설정 방법 (Two Ways to Configure) (Cont'd)
 
-### [`snd_pcm_set_params()`](https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html#ga45d50841b307f2156fce1857bfac228c) 매개변수 구조
+### `snd_pcm_set_params()` 매개변수 구조
 
 | 매개변수 | 실습 설정값 | 기술적 의미 |
 | :--- | :--- | :--- |
@@ -214,7 +214,7 @@ $$\text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}$$
 
 ---
 
-## 실습 5-A - 데시벨 변환 (Cont'd - 1)
+## 실습 5-A - 데시벨 변환 (Decibels) (Cont'd - 1)
 
 - **청각 특성(베버-페히너 법칙)**: 소리 세기의 차이가 아닌 비율에 반응
   - 예: 조용한 방에서 들리는 바늘 소리가 공연장에서는 들리지 않음
@@ -227,7 +227,7 @@ $$\text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}$$
 
 ---
 
-## 실습 5-A - 데시벨 변환 (Cont'd - 2)
+## 실습 5-A - 데시벨 변환 (Decibels) (Cont'd - 2)
 
 - **비율의 덧셈화**: 진폭이 같은 비율로 변하면 dB 값은 같은 양만큼 변화
   - 수식: $\Delta\text{dB} = 20 \log_{10}(A_2 / A_1)$($A_1$: 변화 전, $A_2$: 변화 후 진폭)
@@ -240,7 +240,7 @@ $$\text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}$$
 
 ---
 
-## 실습 5-A - 데시벨 변환 (Cont'd - 3)
+## 실습 5-A - 데시벨 변환 (Decibels) (Cont'd - 3)
 
 - **데시벨의 기원**: 통신 선로의 전력 손실을 나타내던 단위 벨(Bel)의 1/10
   - 전력(Power): 단위 시간당 전달되는 에너지
@@ -254,7 +254,7 @@ $$\text{dB} = 10 \log_{10}\frac{A_2^2}{A_1^2} = 10 \log_{10}\left(\frac{A_2}{A_1
 
 ---
 
-## 실습 5-A - 데시벨 변환 (Cont'd - 4)
+## 실습 5-A - 데시벨 변환 (Decibels) (Cont'd - 4)
 
 | RMS | 최대 대비 | 선형 막대(50칸) | dBFS | dBFS 막대(50칸) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -313,7 +313,7 @@ $$\text{dB} = 10 \log_{10}\frac{A_2^2}{A_1^2} = 10 \log_{10}\left(\frac{A_2}{A_1
 
 ---
 
-## 실습 5-B - WAV 파일 구조 (Cont'd - 1)
+## 실습 5-B - WAV 파일 구조 (WAV Container) (Cont'd)
 
 ### 44바이트 헤더 구조 (44-Byte Header)
 
@@ -436,3 +436,9 @@ aplay record.wav
 - **진폭 산출 방식**: 단순 산술 평균 대신 RMS를 사용하는 음향학적 이유 분석
 - **오버런 처리**: 드라이버 버퍼 오버런 발생 시 프로세스 종료 대신 복구해야 하는 이유
 - **스트리밍 컨테이너**: 크기 필드를 사전 예측할 수 없는 헤더 구조의 장단점 및 대안 분석
+
+---
+
+## 참고 자료 (References)
+
+- **ALSA PCM Interface (alsa-lib)**: [https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html](https://www.alsa-project.org/alsa-doc/alsa-lib/group___p_c_m.html)

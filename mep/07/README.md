@@ -130,7 +130,7 @@
 ## 저장 암호화의 효과와 조건 (Encryption at Rest)
 
 - **저장소 암호화**: 파티션 전체를 암호화해 전원이 꺼진 장치의 **오프라인 파일 복사** 차단
-  - 리눅스에서는 LUKS 형식과 커널의 dm-crypt 기능으로 구성
+  - Linux에서는 LUKS 형식과 커널의 dm-crypt 기능으로 구성
 - **효과의 범위**: 잠금 해제 후에는 파일 권한이 있는 프로세스가 평문을 그대로 읽음
 - **키 관리 문제**: 사람이 암호를 입력하지 않는 임베디드 장치는 부팅 시 키를 자동으로 얻어야 함
   - 복호화 키를 같은 SD 카드에 평문으로 두면 암호화 효과 상실
@@ -144,8 +144,8 @@
 
 ### LUKS의 구조와 동작
 
-- **LUKS**(Linux Unified Key Setup): 암호화 파티션의 헤더 형식과 키 관리 방식을 정한 리눅스 표준 규격
-- **dm-crypt**(device-mapper crypt): 블록 장치를 읽고 쓸 때 자동으로 암호화·복호화하는 리눅스 커널 기능
+- **LUKS**(Linux Unified Key Setup): 암호화 파티션의 헤더 형식과 키 관리 방식을 정한 Linux 표준 규격
+- **dm-crypt**(device-mapper crypt): 블록 장치를 읽고 쓸 때 자동으로 암호화·복호화하는 Linux 커널 기능
 - **2단계 키 구조**: 데이터를 암호화하는 키와 사용자가 가진 암호를 분리
   - 마스터 키: 파티션 데이터 전체를 암호화하는 무작위 키, 헤더에 암호화된 상태로만 저장
   - 키 슬롯: 암호·키 파일로 마스터 키를 암호화해 보관하는 칸, 여러 개 등록 가능
@@ -437,7 +437,7 @@ strings -n 4 app | grep TFL3
 | **변환 도구** | 런타임 경유 시에만 필요 | 직접 호출에도 양자화 단계 필요 |
 
 - **런타임 경유**: 런타임이 읽는 모델 포맷이 정해지므로 그 포맷을 만드는 변환 도구가 필요
-- **직접 호출**: 그래프 구성·실행 순서·가중치 공급을 응용프로그램 코드가 담당
+- **직접 호출**: 그래프 구성·실행 순서·가중치 공급을 응용 프로그램 코드가 담당
 - **선택 기준**: 모델 교체가 잦으면 런타임 경유, 모델이 고정되고 자원이 부족하면 직접 호출 검토
 
 ---
@@ -511,7 +511,6 @@ strings -n 4 app | grep TFL3
 6. **수치 동등성 검증**: 테스트 벡터로 변환 전후 출력이 허용 오차 이내인지 확인
 7. **보안 계층 적용**: 바이너리 노출을 전제로 보안 부팅·저장 암호화·서명 검증 적용
 
-참고: [XNNPACK](https://github.com/google/XNNPACK) · [CMSIS-NN](https://github.com/ARM-software/CMSIS-NN) · [TensorFlow Lite Micro](https://github.com/tensorflow/tflite-micro)
 
 ---
 
@@ -555,3 +554,12 @@ strings -n 4 app | grep TFL3
 - **커널 구분**: XNNPACK·CMSIS-NN은 성능 가속 커널이며 보안 기능이 아님
 - **런타임 선택**: 신규 구현보다 검증된 런타임의 축소 빌드를 우선
 - **다층 방어**: 모델 보호는 하드웨어·OS 보안과 함께 적용해야 효과가 있음
+
+---
+
+## 참고 자료 (References)
+
+- **XNNPACK**: [https://github.com/google/XNNPACK](https://github.com/google/XNNPACK)
+- **CMSIS-NN**: [https://github.com/ARM-software/CMSIS-NN](https://github.com/ARM-software/CMSIS-NN)
+- **TensorFlow Lite Micro**: [https://github.com/tensorflow/tflite-micro](https://github.com/tensorflow/tflite-micro)
+- **Apache TVM 문서**: [https://tvm.apache.org/docs/](https://tvm.apache.org/docs/)

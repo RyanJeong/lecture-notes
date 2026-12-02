@@ -12,13 +12,13 @@
 
 ![center h:300](img/00-raspberry-pi.png)
 
-- **하드웨어 제어**: [라즈베리파이](https://en.wikipedia.org/wiki/Raspberry_Pi)의 **GPIO**로 센서를 읽고 LED·부저를 구동하는 실습
+- **하드웨어 제어**: 라즈베리파이의 **GPIO**로 센서를 읽고 LED·부저를 구동하는 실습
 - **빌드와 배포**: **크로스 컴파일**, **CMake**, **CI/CD**로 코드를 빌드하고 보드에 배포하는 과정 실습
 - **응용 시스템**: 센서·카메라·오디오를 결합한 IoT 시스템을 팀 프로젝트로 설계·구현
 
 ---
 
-## 수업 개요 (Cont'd - 1)
+## 수업 개요 (Course Overview) (Cont'd)
 
 ### 주요 용어 (Key Terms)
 
@@ -46,9 +46,10 @@
 
 ### 권장 사전 학습 자료
 
-- [Basic Unix commands](https://www.youtube.com/watch?v=3DA1grSp4mU)
-- [Basic Linux Navigation](https://www.youtube.com/watch?v=dzHscTzpAME)
-- [The vi Text Editor - Basic Intro](https://www.youtube.com/watch?v=KtTjamPKMhw)
+- **Basic Unix Commands**: 셸 기본 명령어 영상 강의
+- **Basic Linux Navigation**: Linux 디렉터리 이동 영상 강의
+- **The vi Text Editor - Basic Intro**: vi 편집기 기초 영상 강의
+- 영상 주소는 마지막 `참고 자료` 슬라이드에 정리
 
 ---
 
@@ -75,20 +76,20 @@
 
 | 실습 번호 | 실습 주제 | 주요 내용 |
 | :-------: | :-------- | :-------- |
-| **01** | 크로스 컴파일 | 빌드 환경 구축 및 타깃 보드 배포 |
-| **02** | 기본 입출력 및 PWM | LED, 택트 스위치, 소프트웨어 PWM, 상태 기계(FSM) |
-| **03** | 기초 센서 인터페이싱 | 온습도(DHT11), 조도(CdS), 초음파 거리 센서 제어 |
-| **04** | 센서 통합 웹 서버 | 센서 데이터 수집 및 실시간 경량 웹 서버 구축 |
-| **05** | 오디오 입출력 | ALSA 라이브러리 기반 녹음 및 오디오 파형 시각화 |
-| **06** | 카메라 영상 제어 | V4L2 기반 정지 영상 및 동영상 캡처 |
-| **07** | 웹캠 기반 CCTV | 실시간 스트리밍 및 원격 모니터링 시스템 구현 |
+| **1** | 크로스 컴파일 | 빌드 환경 구축 및 타깃 보드 배포 |
+| **2** | 기본 입출력 및 PWM | LED, 택트 스위치, 소프트웨어 PWM, 상태 기계(FSM) |
+| **3** | 기초 센서 인터페이싱 | 온습도(DHT11), 조도(CdS), 초음파 거리 센서 제어 |
+| **4** | 센서 통합 웹 서버 | 센서 데이터 수집 스레드와 경량 HTTP 서버 구축 |
+| **5** | 오디오 입출력 | ALSA 기반 입력 레벨(dBFS) 시각화 및 WAV 녹음 |
+| **6** | 카메라 영상 제어 | V4L2 기반 정지 영상 및 동영상 캡처 |
+| **7** | 웹캠 기반 CCTV | 객체 검출 결과의 웹 스트리밍, 두 가지 모델 배포 방식 비교 |
 
-- **실습 02~04**: 라즈베리파이의 GPIO와 SPI 버스를 이용한 하드웨어 제어
-- **실습 05~07**: Linux 커널의 오디오·영상 인터페이스를 이용한 멀티미디어 프로그래밍
+- **실습 2~4**: 라즈베리파이의 GPIO와 SPI 버스를 이용한 하드웨어 제어
+- **실습 5~7**: Linux 커널의 오디오·영상 인터페이스를 이용한 멀티미디어 프로그래밍
 
 ---
 
-## 실습 구성 (Cont'd - 1)
+## 실습 구성 (Lab Overview) (Cont'd)
 
 ### 실습 주제 용어 (Lab Terms)
 
@@ -109,20 +110,20 @@
 | 분류 | 품목 | 기본 수량 | 활용 실습 |
 | :--- | :--- | :-------: | :-------- |
 | **컨트롤러** | Raspberry Pi 4/400(전원 어댑터, microSD 포함) | 1 set | 전체 실습 |
-| **배선** | 브레드보드(Breadboard) | 1개 | 실습 01~06 |
-| **배선** | 점퍼 케이블(M-M, M-F) | 1 set(20핀 이상) | 실습 01~06 |
-| **출력** | 5mm LED(적/황/녹) | 3개 | 실습 01, 02, 04 |
-| **입력** | 택트 스위치(Push Button) | 2개 | 실습 01, 02 |
-| **센서** | 온습도 센서(DHT11, 단일 데이터선 통신) | 1개 | 실습 03, 06 |
-| **센서** | 조도 센서(CdS 포토레지스터) | 1개 | 실습 03, 04, 06 |
-| **변환** | MCP3008 ADC(10-bit, SPI 통신) | 1개 | 실습 03, 04, 06 |
-| **센서** | 초음파 센서(HC-SR04) | 1개 | 실습 03, 06 |
-| **출력** | 피에조 부저(Buzzer) | 1개 | 실습 02, 06 |
-| **영상·음성** | USB 웹캠(마이크 내장형) | 1개 | 실습 05~07 |
+| **배선** | 브레드보드(Breadboard) | 1개 | 실습 2~4 |
+| **배선** | 점퍼 케이블(M-M, M-F) | 1 set(20핀 이상) | 실습 2~4 |
+| **출력** | 5mm LED(적/황/녹) | 3개 | 실습 2 |
+| **입력** | 택트 스위치(Push Button) | 2개 | 실습 2 |
+| **센서** | 온습도 센서(DHT11, 단일 데이터선 통신) | 1개 | 실습 3, 4 |
+| **센서** | 조도 센서(CdS 포토레지스터) | 1개 | 실습 3, 4 |
+| **변환** | MCP3008 ADC(10-bit, SPI 통신) | 1개 | 실습 3, 4 |
+| **센서** | 초음파 센서(HC-SR04) | 1개 | 실습 3, 4 |
+| **출력** | 능동 부저(Active Buzzer) | 1개 | 실습 3 |
+| **영상·음성** | USB 웹캠(마이크 내장형) | 1개 | 실습 5~7 |
 
 ---
 
-## 조별 지급 교보재 (Cont'd - 1)
+## 조별 지급 교보재 (Lab Equipment) (Cont'd)
 
 ### 부품 관련 용어 (Component Terms)
 
@@ -140,12 +141,13 @@
 
 | 저항값 | 주요 용도 | 실습별 상세 소요 | 조별 지급 개수 |
 | :----- | :-------- | :--------------- | :------------: |
-| **330Ω**(또는 220Ω) | LED 전류 제한 | 01=3개, 02=2개, 04=1개 | 3개 |
-| **10kΩ** | 스위치 풀업 / CdS 전압 분배 | 01=2개, 03=1개, 04=1개 | 2개 |
-| **1kΩ** | HC-SR04 Echo 5V → 3.3V 분압(R1) | 03=1개, 06=1개 | 1개 |
-| **2kΩ** | HC-SR04 Echo 5V → 3.3V 분압(R2) | 03=1개, 06=1개 | 1개 |
+| **330Ω**(또는 220Ω) | LED 전류 제한 | 2=2개(확장 과제 3개) | 3개 |
+| **10kΩ** | 스위치 풀업 / CdS 전압 분배 | 2=2개, 3=1개, 4=1개 | 2개 |
+| **1kΩ** | HC-SR04 Echo 5V → 3.3V 분압(R1) | 3=1개, 4=1개 | 1개 |
+| **2kΩ** | HC-SR04 Echo 5V → 3.3V 분압(R2) | 3=1개, 4=1개 | 1개 |
 
 - **Echo 분압 이유**: 라즈베리파이 GPIO의 입력 전압 한계는 3.3V이며, 5V를 직접 연결하면 핀이 손상될 수 있음
+- **실습별 상세 소요**: `2=2개`는 실습 2에 2개 필요함을 뜻함
 - **분압 결과**: Echo(5V) → R1(1kΩ) → GPIO → R2(2kΩ) → GND 연결 시 GPIO 전압은 5V × 2/(1+2) ≈ 3.3V
 
 ---
@@ -187,6 +189,10 @@
 
 ## 참고 자료 (References)
 
+- **Basic Unix Commands (YouTube)**: [https://www.youtube.com/watch?v=3DA1grSp4mU](https://www.youtube.com/watch?v=3DA1grSp4mU)
+- **Basic Linux Navigation (YouTube)**: [https://www.youtube.com/watch?v=dzHscTzpAME](https://www.youtube.com/watch?v=dzHscTzpAME)
+- **The vi Text Editor - Basic Intro (YouTube)**: [https://www.youtube.com/watch?v=KtTjamPKMhw](https://www.youtube.com/watch?v=KtTjamPKMhw)
+- **Raspberry Pi (Wikipedia)**: [https://en.wikipedia.org/wiki/Raspberry_Pi](https://en.wikipedia.org/wiki/Raspberry_Pi)
 - **Raspberry Pi 공식 문서**: [https://www.raspberrypi.com/documentation/](https://www.raspberrypi.com/documentation/)
 - **libgpiod API 가이드**: [https://libgpiod.readthedocs.io/](https://libgpiod.readthedocs.io/)
 - **lgpio 라이브러리 문서**: [https://abyz.me.uk/lg/lgpio.html](https://abyz.me.uk/lg/lgpio.html)

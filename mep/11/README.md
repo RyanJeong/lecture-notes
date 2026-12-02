@@ -67,7 +67,7 @@
 
 ---
 
-## 실습 2 - 풀업 회로의 동작 (Cont'd)
+## 실습 2 - 풀업 회로의 동작 (Pull-Up) (Cont'd)
 
 - **플로팅 입력**: 어디에도 연결되지 않은 입력 핀은 전압이 정해지지 않아 주변 잡음에 따라 0·1이 불규칙하게 읽힘
   - 풀업이 없는 경우: 버튼을 누르지 않아도 LOW가 읽혀 가짜 입력 발생
@@ -207,7 +207,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 00_led_button.cc -o led -lgpiod
 
 ---
 
-## 실습 2-B - 소프트웨어 PWM과 하드웨어 PWM
+## 실습 2-B - 소프트웨어 PWM과 하드웨어 PWM (Software vs Hardware PWM)
 
 | 구분 | 소프트웨어 PWM | 하드웨어 PWM |
 | :--- | :--- | :--- |
@@ -232,7 +232,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 00_led_button.cc -o led -lgpiod
 
 ---
 
-## 실습 2-C - 왜 상태 기계인가 (Cont'd)
+## 실습 2-C - 왜 상태 기계인가 (Why a State Machine) (Cont'd)
 
 | 구성 요소 | 정의 | 이 실습의 적용 |
 | :--- | :--- | :--- |
@@ -257,7 +257,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 00_led_button.cc -o led -lgpiod
 
 ---
 
-## 실습 2-C - 상태 전이 (Cont'd)
+## 실습 2-C - 상태 전이 (State Transition) (Cont'd)
 
 ### 보행자 버튼 규칙
 

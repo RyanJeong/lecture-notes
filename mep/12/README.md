@@ -113,9 +113,12 @@ mep/
 cd mep/lab03/src
 
 # Build each lab application with appropriate libraries
-clang++ -std=c++14 -Wall -Wextra -I../../common 00_dht11_read.cc -o dht -lgpiod
-clang++ -std=c++14 -Wall -Wextra -I../../common 01_cds_light.cc -o light
-clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgpio -lgpiod
+clang++ -std=c++14 -Wall -Wextra -I../../common \
+        00_dht11_read.cc -o dht -lgpiod
+clang++ -std=c++14 -Wall -Wextra -I../../common \
+        01_cds_light.cc -o light
+clang++ -std=c++14 -Wall -Wextra -I../../common \
+        02_distance.cc -o distance -llgpio -lgpiod
 ```
 
 - **`01_cds_light.cc`**: 커널의 SPI 장치 파일(`/dev/spidev0.0`)을 직접 다루므로 추가 라이브러리 없음
@@ -133,7 +136,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-A - 예제 코드 (Cont'd - 1)
+## 실습 3-A - 예제 코드 (Example) (Cont'd - 1)
 
 [//]: # "INCLUDE: ./mep/12/src/00_dht11_read.cc --from 19 --to 36"
 
@@ -143,7 +146,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-A - 예제 코드 (Cont'd - 2)
+## 실습 3-A - 예제 코드 (Example) (Cont'd - 2)
 
 [//]: # "INCLUDE: ./mep/12/src/00_dht11_read.cc --from 37 --to 46"
 
@@ -153,7 +156,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-A - 예제 코드 (Cont'd - 3)
+## 실습 3-A - 예제 코드 (Example) (Cont'd - 3)
 
 [//]: # "INCLUDE: ./mep/12/src/00_dht11_read.cc --from 47 --to 64"
 
@@ -163,7 +166,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-A - 예제 코드 (Cont'd - 4)
+## 실습 3-A - 예제 코드 (Example) (Cont'd - 4)
 
 [//]: # "INCLUDE: ./mep/12/src/00_dht11_read.cc --from 65"
 
@@ -216,7 +219,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - SPI (Cont'd)
+## 실습 3-B - SPI (Serial Peripheral Interface) (Cont'd)
 
 ### SPI 모드 (SPI Modes)
 
@@ -253,7 +256,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - 예제 코드 (Cont'd - 1)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 1)
 
 [//]: # "INCLUDE: ./mep/12/src/01_cds_light.cc --from 12 --to 25"
 
@@ -262,7 +265,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - 예제 코드 (Cont'd - 2)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 2)
 
 [//]: # "INCLUDE: ./mep/12/src/01_cds_light.cc --from 26 --to 45"
 
@@ -271,7 +274,9 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - MCP3008 전송 형식 (Cont'd - 3)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 3)
+
+### MCP3008 전송 형식 (Transfer Format)
 
 | 바이트 | 송신(`tx`) | 수신(`rx`) |
 | :---: | :--- | :--- |
@@ -286,7 +291,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - 예제 코드 (Cont'd - 4)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 4)
 
 [//]: # "INCLUDE: ./mep/12/src/01_cds_light.cc --from 46 --to 63"
 
@@ -296,7 +301,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - 예제 코드 (Cont'd - 5)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 5)
 
 [//]: # "INCLUDE: ./mep/12/src/01_cds_light.cc --from 64 --to 80"
 
@@ -305,7 +310,7 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 02_distance.cc -o distance -llgp
 
 ---
 
-## 실습 3-B - 예제 코드 (Cont'd - 6)
+## 실습 3-B - 예제 코드 (Example) (Cont'd - 6)
 
 [//]: # "INCLUDE: ./mep/12/src/01_cds_light.cc --from 81"
 
@@ -328,7 +333,7 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 
 ---
 
-## 실습 3-C - 거리 측정의 원리 (Cont'd)
+## 실습 3-C - 거리 측정의 원리 (Time of Flight) (Cont'd)
 
 ### ECHO 신호의 전압 낮추기
 
@@ -366,7 +371,7 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 
 ---
 
-## 실습 3-C - 예제 코드 (Cont'd - 1)
+## 실습 3-C - 예제 코드 (Example) (Cont'd - 1)
 
 [//]: # "INCLUDE: ./mep/12/src/02_distance.cc --from 22 --to 33"
 
@@ -375,7 +380,7 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 
 ---
 
-## 실습 3-C - 예제 코드 (Cont'd - 2)
+## 실습 3-C - 예제 코드 (Example) (Cont'd - 2)
 
 [//]: # "INCLUDE: ./mep/12/src/02_distance.cc --from 34 --to 49"
 
@@ -386,7 +391,7 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 
 ---
 
-## 실습 3-C - 예제 코드 (Cont'd - 3)
+## 실습 3-C - 예제 코드 (Example) (Cont'd - 3)
 
 [//]: # "INCLUDE: ./mep/12/src/02_distance.cc --from 50 --to 62"
 
@@ -395,7 +400,7 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 
 ---
 
-## 실습 3-C - 예제 코드 (Cont'd - 4)
+## 실습 3-C - 예제 코드 (Example) (Cont'd - 4)
 
 [//]: # "INCLUDE: ./mep/12/src/02_distance.cc --from 63"
 
@@ -418,4 +423,13 @@ $$\text{Distance} = \frac{\text{Round-trip Time} \times \text{Speed of Sound}}{2
 - **온도에 따른 음속 보정**: 기온 변화에 따른 음속 변화와 거리 오차 계산
 - **바쁜 대기와 인터럽트**:
   1. HC-SR04의 ECHO 수신을 lgpio의 에지 콜백(alert) 방식으로 바꾸어 구현
-  2. 바쁜 대기 방식과 CPU 사용률([`top`](https://en.wikipedia.org/wiki/Top_(software))), 측정 안정성 비교
+  2. 바쁜 대기 방식과 CPU 사용률(`top`), 측정 안정성 비교
+
+---
+
+## 참고 자료 (References)
+
+- **MCP3008 제품 페이지 (Microchip)**: [https://www.microchip.com/en-us/product/MCP3008](https://www.microchip.com/en-us/product/MCP3008)
+- **Linux spidev 문서**: [https://www.kernel.org/doc/html/latest/spi/spidev.html](https://www.kernel.org/doc/html/latest/spi/spidev.html)
+- **lgpio 라이브러리 문서**: [https://abyz.me.uk/lg/lgpio.html](https://abyz.me.uk/lg/lgpio.html)
+- **top (Wikipedia)**: [https://en.wikipedia.org/wiki/Top_(software)](https://en.wikipedia.org/wiki/Top_(software))

@@ -1,6 +1,6 @@
 <!-- _class: lead -->
 
-# 마이크로임베디드프로그래밍 - 전체 보강
+# 마이크로임베디드프로그래밍
 
 ## 라이브러리 설계와 최적화
 
@@ -23,7 +23,7 @@
 
 ---
 
-## 라이브러리로 나누는 이유 (Cont'd - 1)
+## 라이브러리로 나누는 이유 (Why Libraries) (Cont'd)
 
 ### 라이브러리의 구성: 인터페이스와 구현
 
@@ -37,9 +37,9 @@
 
 ---
 
-## 연계 실습 - 03장 구조를 라이브러리로 확장 (Lab Overview)
+## 연계 실습 - 3장 구조를 라이브러리로 확장 (Lab Overview)
 
-- **출발점**: 03장 `hello_pi`의 CMake 구조(`CMakeLists.txt` + `src/`)
+- **출발점**: 3장 `hello_pi`의 CMake 구조(`CMakeLists.txt` + `src/`)
 - **추가 작업**: 센서 원시값을 섭씨로 바꾸는 함수를 `sensors` 라이브러리로 작성
 - **규칙**: 응용 프로그램은 공개 헤더만 포함하고 구현 파일은 직접 참조하지 않음
 
@@ -169,7 +169,7 @@ clang++ -std=c++14 main.cc -L. -lsensors -o app
 
 ---
 
-## 정적 링크의 처리 순서 (Cont'd - 1)
+## 정적 링크의 처리 순서 (Static Link Order) (Cont'd)
 
 ```bash
 # Success: main.o leaves SensorRead() unresolved, then the archive resolves it
@@ -303,7 +303,7 @@ Run time
 
 ---
 
-## 동적 링커의 라이브러리 선택 흐름 (Cont'd - 1)
+## 동적 링커의 라이브러리 선택 흐름 (Library Lookup) (Cont'd)
 
 ### 탐색 순서 (glibc `ld.so`)
 
@@ -315,7 +315,6 @@ Run time
 
 - **`ldconfig`**: `/etc/ld.so.conf`의 디렉터리를 검사해 캐시와 SONAME 링크를 갱신하는 명령
 - **CMake 빌드 트리**: `sensor_app`에 빌드 디렉터리를 `RUNPATH`로 기록하므로 바로 실행됨
-- **근거**: Linux man-pages ld.so(8) — "DESCRIPTION"
 
 ---
 
@@ -424,6 +423,98 @@ $ LD_LIBRARY_PATH=. ./app      # after replacing the library
 
 ---
 
+## PIC 사전 개념 - 가상 주소와 적재 기준 주소 (Virtual Address and Load Base)
+
+- **가상 주소**(virtual address): 프로세스가 명령어와 데이터에 접근할 때 쓰는 주소로, 실제 메모리 위치(물리 주소)와 다름
+- **MMU**(Memory Management Unit): 프로세스별 페이지 표를 이용해 가상 주소를 물리 주소로 변환하는 하드웨어
+  - **페이지**: 변환 단위인 고정 크기 메모리 블록(AArch64 Linux에서 4KiB가 일반적)
+- **적재**(load): 동적 링커가 `.so` 파일을 프로세스의 가상 주소 공간에 매핑하는 동작
+- **적재 기준 주소**(load base): `.so`가 매핑된 가상 주소 구간의 시작 주소
+  - **실행 중 주소**: 적재 기준 주소 + 파일 안 오프셋
+
+```text
+process A: load base 0xffff_b511_0000 --\
+                                         >-- same page of libpic.so
+process B: load base 0xffff_a590_0000 --/
+
+ReadScaled: file offset 0x654
+  process A: 0xffff_b511_0654    process B: 0xffff_a590_0654
+```
+
+- **같은 파일, 다른 주소**: 두 프로세스가 같은 `libpic.so`를 서로 다른 가상 주소에 적재(4KiB 정렬로 하위 12비트는 항상 0)
+- **예시 값**: 주소는 설명용이며 실행마다 달라짐
+
+---
+
+## PIC 사전 개념 - 명령어 속 주소와 결정 시점 (Address Binding)
+
+- **절대 주소 지정**: 명령어가 대상의 주소 값 자체를 가짐
+- **PC 상대 주소 지정**: 명령어가 현재 위치(PC)에서 대상까지의 거리를 가짐
+  - **성질**: 같은 `.so` 안의 두 위치는 적재 기준 주소가 달라져도 거리가 일정함
+  - 예: `ReadScaled`(파일 오프셋 `0x654`)와 GOT 슬롯(`0x10fc8`)의 거리는 어디에 적재해도 같음
+
+| 시점        | 확정되는 것                         | 아직 모르는 것                  |
+| ----------- | ----------------------------------- | ------------------------------- |
+| 컴파일      | 한 번역 단위 안의 명령어 배치       | 다른 번역 단위의 심볼 주소      |
+| 정적 링크   | `.so` 안 심볼의 파일 안 오프셋      | 적재 기준 주소                  |
+| 적재        | 적재 기준 주소, 외부 데이터의 주소  | 지연 바인딩하는 함수의 주소     |
+| 첫 호출     | 지연 바인딩하는 함수의 주소         | (모두 확정)                     |
+
+- **정적 링크 시점의 한계**: 적재 기준 주소를 모르므로 `L + 0x10fc8`처럼 절대 주소를 명령어에 쓸 수 없음
+
+---
+
+## PIC 사전 개념 - 재배치 (Relocation)
+
+- **재배치**(relocation): 심볼의 주소가 확정된 뒤 코드와 데이터 안의 주소 자리를 채우거나 고치는 작업
+- **재배치 항목**(relocation entry): 어느 위치를, 어떤 계산식으로, 어느 심볼 기준으로 채울지 적은 기록
+- **수행 주체**: 시점에 따라 두 가지
+  - **정적 링커**(`ld`): 링크 시점에 `.o`의 재배치 항목을 처리
+  - **동적 링커**(`ld.so`): 적재 시점에 `.so`와 실행 파일의 동적 재배치 항목(`.rela.dyn`, `.rela.plt`)을 처리
+
+```text
+objdump -dr pic.o    (address field is a placeholder 0, filled in later)
+   8: bl    0 <_Z7ReadRawi>      8: R_AARCH64_CALL26      _Z7ReadRawi
+   c: adrp  x9, 0 <g_offset>     c: R_AARCH64_ADR_GOT_PAGE g_offset
+```
+
+- **`R_AARCH64_*`**: AArch64에서 주소를 계산하는 방식을 이름으로 구분한 재배치 유형
+- **`.o` 파일의 `0`**: 컴파일러가 모르는 주소 자리에 넣은 임시값
+
+---
+
+## PIC 사전 개념 - 하나의 .so와 여러 적재 기준 주소 (Why PIC)
+
+- **ASLR**(Address Space Layout Randomization): 적재 기준 주소를 실행마다 무작위로 정해 공격자가 함수 주소를 예측하지 못하게 하는 보안 기법
+- **요구 1**: 라이브러리 코드 페이지는 물리 페이지 하나를 여러 프로세스가 공유(메모리 절약)
+- **요구 2**: 적재 기준 주소는 프로세스마다, 실행마다 달라짐
+
+| 구분                 | 절대 주소 코드(non-PIC)           | PIC                           |
+| -------------------- | --------------------------------- | ----------------------------- |
+| 명령어 속 주소       | 링크 시 가정한 적재 기준 주소로 계산한 절대 주소 | 현재 PC 기준 거리 |
+| 적재할 때 코드 수정  | 필요(텍스트 재배치)               | 불필요                        |
+| 코드 페이지          | 프로세스별 사본                   | 프로세스 간 공유              |
+
+- **해법**: 적재 기준 주소에 의존하는 값을 코드에서 빼고 쓰기 가능한 표(GOT)로 옮김
+
+---
+
+## PIC 사전 개념 - 고정 주소 할당 방식의 한계 (Fixed Address Approach)
+
+- **고정 주소 할당**: 라이브러리마다 주소 공간의 구간을 미리 배정하고, 로더가 항상 그 주소에 적재
+- **장점**: 적재 기준 주소가 항상 같으므로 코드 안에 절대 주소를 써도 수정할 필요가 없음
+
+| 문제               | 내용                                                        |
+| ------------------ | ----------------------------------------------------------- |
+| 주소 공간 낭비     | 라이브러리를 쓰지 않는 프로세스에도 구간이 예약됨           |
+| 구간 관리          | 라이브러리가 수정될 때마다 구간 크기와 중복 여부를 확인     |
+| 새 라이브러리 추가 | 기존 구간과 겹치지 않는 새 구간을 찾아야 함                 |
+| 규모 확장          | 라이브러리와 버전이 수백 개로 늘면 구간 관리가 어려워짐     |
+
+- **현대 시스템의 해법**: 공유 모듈의 코드 세그먼트를 링커가 수정하지 않아도 어느 주소에나 적재되도록 컴파일 → PIC
+
+---
+
 ## PIC - `-fPIC` 옵션과 위치 독립 코드 (Position-Independent Code)
 
 ```bash
@@ -431,15 +522,12 @@ clang++ -std=c++14 -fPIC -c sensors.cc -o sensors.o
 clang++ -shared sensors.o -o libsensors.so
 ```
 
-- **`-fPIC`**: 위치 독립 코드를 생성하는 컴파일 옵션
-- **주소 계산 방식**: 절대 주소 대신 PC 상대 주소와 GOT(전역 오프셋 테이블)를 사용
+- **PIC**(Position-Independent Code): 명령어가 적재 기준 주소에 의존하지 않아 어느 주소에 적재해도 수정 없이 실행되는 기계 코드
+- **`-fPIC`**: PIC를 생성하는 컴파일 옵션
+- **원리**: 주소 계산에서 변하지 않는 부분과 적재마다 달라지는 부분을 분리
+  - **변하지 않는 부분**: `.so` 안 위치 사이의 거리로, 명령어에 PC 상대 변위로 기록
+  - **달라지는 부분**: 실제 주소로, 쓰기 가능한 표(GOT)에 기록
 - **ELF 기반 Linux**: 공유 라이브러리에 들어가는 모든 오브젝트를 `-fPIC` 옵션으로 컴파일
-
-### PIC의 효과
-
-- **임의의 적재 주소**: 프로세스마다 다른 가상 주소에 같은 `.so`를 적재
-- **코드 페이지 공유**: 적재 후에도 코드가 바뀌지 않으므로 물리 페이지 하나를 공유
-- **ASLR**(Address Space Layout Randomization): 실행할 때마다 적재 주소를 무작위로 바꾸는 보안 기법
 
 ---
 
@@ -459,7 +547,7 @@ clang++ -shared sensors.o -o libsensors.so
 
 ---
 
-## PIC - PC 상대 주소 지정, GOT, PLT (Cont'd - 1)
+## PIC - PC 상대 주소 지정, GOT, PLT (Cont'd)
 
 - **PLT**(Procedure Linkage Table): 외부 함수의 주소를 코드에 직접 쓰지 않고 호출하는 코드 조각
 - **지연 바인딩**(lazy binding): 프로그램 시작 시가 아니라 함수를 처음 호출할 때 주소를 결정
@@ -475,6 +563,112 @@ external call   : call → PLT stub → PC-rel disp → GOT slot (.got.plt) → 
 - **숨김 심볼**: PC 상대 변위만으로 직접 접근
 - **외부 데이터**: 적재 시점에 동적 링커가 GOT 슬롯을 채움
 - **외부 함수**: 지연 바인딩으로 첫 호출 때 GOT 슬롯을 채움
+
+---
+
+## PIC 데이터 참조 (Data References)
+
+- **핵심 성질**: 오브젝트 모듈을 어느 주소에 적재해도 데이터 세그먼트는 코드 세그먼트와 같은 거리에 놓임
+  - **런타임 상수**: 코드 명령어와 변수 사이의 거리는 적재 위치와 무관하게 일정
+- **같은 `.so`가 정의하고 가로채기되지 않는 심볼**: 컴파일러가 PC 상대 참조를 직접 생성하고, 정적 링커가 링크 시점에 변위를 확정
+- **다른 모듈이 정의했거나 가로채기될 수 있는 심볼**: 컴파일 시점에 주소를 알 수 없으므로 GOT를 거쳐 접근
+
+---
+
+## PIC 데이터 참조 (Data References) (Cont'd)
+
+- **GOT**: 데이터 세그먼트 안의 8바이트 주소 항목 배열로, 참조하는 전역 객체(변수·함수)마다 항목 1개
+  - 컴파일러가 항목마다 재배치 레코드를 생성
+  - 동적 링커가 적재 시점에 항목을 객체의 절대 주소로 채움
+  - 전역 객체를 참조하는 오브젝트 모듈마다 GOT를 따로 가짐
+
+| 순서 | 동작                              | 값이 정해지는 시점                       |
+| ---- | --------------------------------- | ---------------------------------------- |
+| 1    | PC 상대 변위로 GOT 슬롯 위치 계산 | 변위는 링크 시점, 슬롯 위치는 실행 시점  |
+| 2    | 슬롯을 읽어 객체의 주소를 얻음    | 슬롯 내용은 적재 시점                    |
+| 3    | 그 주소로 객체를 읽거나 씀        | 실행 시점                                |
+
+- **비용**: 직접 PC 상대 접근보다 메모리 읽기(`ldr`)가 1회 늘어남
+
+---
+
+## PIC 함수 호출 - 지연 바인딩의 필요 (Function Calls)
+
+- **문제**: 공유 모듈이 정의한 함수는 어느 주소에든 적재될 수 있어 컴파일러가 런타임 주소를 알 수 없음
+- **단순한 방법**: 호출 명령어에 재배치 레코드를 만들고 적재 시점에 호출 명령어를 수정
+  - 호출 모듈의 코드 세그먼트를 수정하므로 PIC가 아님
+- **지연 바인딩**(lazy binding): 각 함수의 주소 바인딩을 그 함수가 처음 호출될 때까지 미룸
+  - **동기**: 응용 프로그램은 `libc.so` 등이 내보내는 수백~수천 개 함수 중 일부만 호출하므로 불필요한 재배치를 피함
+  - **비용**: 첫 호출에는 런타임 오버헤드가 있으나, 이후 호출은 GOT를 거친 간접 점프만 필요
+- **구현**: 데이터 세그먼트의 GOT와 코드 세그먼트의 PLT가 상호 작용
+
+---
+
+## PIC 함수 호출 - PLT와 GOT의 구조 (PLT and GOT Layout)
+
+| 구조 | 위치          | 항목                                                              |
+| ---- | ------------- | ----------------------------------------------------------------- |
+| PLT  | 코드 세그먼트 | 고정 크기 코드 항목의 배열                                        |
+| GOT  | 데이터 세그먼트 | 8바이트 주소 항목의 배열(PLT와 함께 쓰는 GOT)                   |
+
+- **PLT[0]**: 동적 링커로 점프하는 특수 항목
+- **PLT[1] 이후**: 호출하는 공유 라이브러리 함수마다 항목 1개
+- **GOT[0], GOT[1]**: 동적 링커가 함수 주소를 해석할 때 쓰는 정보
+- **GOT[2]**: 동적 링커의 진입점
+- **GOT[3] 이후**: 함수마다 슬롯 1개로, 각 슬롯에 대응하는 PLT 항목이 있음
+- **초기 상태**: 슬롯이 함수 주소가 아니라 PLT의 해석 코드 쪽을 가리킴
+  - x86-64(CSAPP)는 같은 PLT 항목의 두 번째 명령어, AArch64는 PLT[0]의 주소
+
+---
+
+## PIC 함수 호출 - 첫 호출의 주소 해석 (First Call)
+
+```text
+call site --> PLT[n] --> jump via GOT[n] (not resolved yet)
+                              |
+                              v
+                          PLT[0] --> dynamic linker (via GOT[2])
+                                          | 1) find the run-time address of the function
+                                          | 2) overwrite GOT[n] with that address
+                                          v
+                                       function
+```
+
+| 단계 | 동작                                                                          |
+| ---- | ----------------------------------------------------------------------------- |
+| 1    | 호출 코드가 함수가 아니라 해당 PLT 항목을 호출                                |
+| 2    | PLT 항목이 GOT 슬롯을 통해 간접 점프하며, 아직 해석 전이라 PLT 쪽으로 되돌아옴 |
+| 3    | 해석할 함수를 식별하는 정보를 전달하고 PLT[0]으로 점프                        |
+| 4    | PLT[0]이 GOT[2]를 통해 동적 링커로 점프                                       |
+| 5    | 동적 링커가 함수 주소를 찾아 GOT 슬롯을 덮어쓰고 함수로 제어를 넘김           |
+
+---
+
+## PIC 함수 호출 - 이후 호출 (Subsequent Calls)
+
+```text
+call site --> PLT[n] --> jump via GOT[n] (= function address) --> function
+```
+
+- **동적 링커 개입 없음**: GOT 슬롯이 이미 함수 주소를 가지고 있어 PLT 항목이 곧바로 함수로 점프
+- **코드 수정 없음**: 갱신되는 곳은 쓰기 가능한 GOT뿐이므로 코드 페이지의 공유가 유지됨
+- **즉시 바인딩**: `-Wl,-z,now` 또는 `LD_BIND_NOW=1`로 적재 시점에 모든 함수를 바인딩
+  - **효과**: 첫 호출의 지연이 사라지고, 바인딩이 끝난 GOT를 읽기 전용으로 바꿀 수 있음(Full RELRO)
+  - **부작용**: 프로그램 시작 시간이 늘어남
+
+---
+
+## PIC - 동작 과정 네 단계 (Four Steps)
+
+| 단계        | 주체               | PIC에서 일어나는 일                                                  |
+| ----------- | ------------------ | -------------------------------------------------------------------- |
+| 컴파일   | 컴파일러           | `-fPIC`: 외부 데이터는 GOT를 읽는 `adrp`+`ldr`, 외부 함수는 `bl`로 생성하고 재배치 항목을 남김 |
+| 링크     | `ld`               | `-shared`: GOT·PLT를 `.so`에 배치하고 PC 상대 변위를 확정, 동적 재배치 항목을 기록 |
+| 적재     | `ld.so`            | 적재 기준 주소를 알게 된 뒤 GOT 슬롯에 실제 주소를 기록               |
+| 실행     | CPU                | 명령어가 GOT 슬롯을 읽어 얻은 실제 주소로 접근                        |
+
+- **GOT 슬롯을 채우는 시점**: `R_AARCH64_GLOB_DAT`는 적재 시점, `R_AARCH64_JUMP_SLOT`은 첫 호출 시점
+- **적재 시점에 쓰는 곳**: GOT뿐이며 코드(`.text`)는 링크 이후 바뀌지 않음
 
 ---
 
@@ -497,28 +691,6 @@ _Z10ReadScaledi:
 - **`g_scale`**(숨김): `adrp` + `ldr` 2개 명령으로 값을 읽음
 - **`g_offset`**(외부): GOT에서 주소를 먼저 읽으므로 `ldr`이 1개 더 필요
 - **기준**: Clang 14 `--target=aarch64-linux-gnu -O2 -fPIC -S`, 프롤로그·에필로그 생략
-
----
-
-## PIC - 두 적재 주소에서 같은 주소 계산 (Same Code, Two Bases)
-
-```text
-library offsets: instruction = 0x1200, GOT slot = 0x4000
-PC-relative displacement: 0x4000 - 0x1200 = 0x2e00
-
-process A: load base L = 0x7f20_4000_0000
-  PC  = L + 0x1200  = 0x7f20_4000_1200
-  GOT = PC + 0x2e00 = 0x7f20_4000_4000
-
-process B: load base L = 0x7f91_8000_0000
-  PC  = L + 0x1200  = 0x7f91_8000_1200
-  GOT = PC + 0x2e00 = 0x7f91_8000_4000
-```
-
-- **적재 기준 주소**(load base): 동적 링커가 라이브러리 첫 적재 구간에 배정한 가상 주소
-- **ASLR**: 프로세스마다 다른 load base를 선택
-- **명령어의 `0x2e00`**: 두 프로세스에서 동일하며, 실행 중 PC 값만 다름
-- **각 GOT 슬롯**: 해당 프로세스의 실제 전역 변수·함수 주소를 보관
 
 ---
 
@@ -582,6 +754,77 @@ object; recompile with -fPIC
 
 ---
 
+## PIC 예제 - 접근 방식 비교 (Access Comparison)
+
+```text
+-fno-pic  (the code computes the address of g_offset itself)
+  adrp x9, 0     R_AARCH64_ADR_PREL_PG_HI21   g_offset
+  ldr  w9, [x9]  R_AARCH64_LDST32_ABS_LO12_NC g_offset   -> int value
+
+-fPIC     (the code goes through a GOT slot)
+  adrp x9, 0     R_AARCH64_ADR_GOT_PAGE       g_offset
+  ldr  x9, [x9]  R_AARCH64_LD64_GOT_LO12_NC   g_offset   -> slot content (address)
+  ldr  w9, [x9]                                          -> int value
+```
+
+- **`-fno-pic`**: `g_offset`의 링크 시점 위치를 명령어가 직접 지정하므로 다른 `.so`가 대신 제공할 수 있는 심볼에는 쓸 수 없음
+- **`-fPIC`**: 명령어는 GOT 슬롯만 지정하고, `g_offset`의 주소는 슬롯에서 읽으므로 `ldr`이 1개 늘어남
+- **기준**: `00_pic_access.cc`를 AArch64 Clang 14 `-O2`로 컴파일한 오브젝트 파일의 재배치 항목
+
+---
+
+## PIC 예제 - 링크된 명령어의 주소 계산 (Address Calculation)
+
+```text
+ReadScaled at file offset 0x654 (example values)
+65c: bl    560 <_Z7ReadRawi@plt>   call the PLT entry at offset 0x560
+660: adrp  x9, 10000               x9 = (PC & ~0xfff) + 0x10000
+668: ldr   x9, [x9, #4040]         load from x9 + 0xfc8 = offset 0x10fc8
+670: ldr   w9, [x9]                load g_offset through the loaded address
+```
+
+- **`0x10000`과 `4040`(`0xfc8`)**: 링커가 명령어에 기록한 상수로, 합이 `g_offset` 슬롯의 오프셋 `0x10fc8`
+- **`adrp`의 기계어 `0x90000089`**: PC가 속한 페이지에서 16페이지(`0x10000`) 뒤를 가리키는 값
+- **적재 기준 주소**: 명령어 어디에도 없음
+
+---
+
+## PIC 예제 - 두 적재 기준 주소에서 같은 명령어 실행 (Same Code, Two Bases)
+
+```text
+adrp x9, 10000            (machine code 0x90000089, same in every process)
+ldr  x9, [x9, #4040]      (machine code 0xf947e529, same in every process)
+
+process A: load base L = 0xffff_9bca_0000   (example value)
+  PC page   = (L + 0x660) & ~0xfff = 0xffff_9bca_0000
+  adrp x9   = PC page + 0x10000    = 0xffff_9bcb_0000
+  GOT slot  = x9 + 0xfc8           = 0xffff_9bcb_0fc8
+
+process B: load base L = 0xffff_8993_0000   (example value)
+  PC page   = 0xffff_8993_0000
+  adrp x9   = 0xffff_8994_0000
+  GOT slot  = 0xffff_8994_0fc8
+```
+
+- **적재 기준 주소 조건**: 페이지 경계에 정렬되어 있어 `(L + 0x660) & ~0xfff`가 `L`과 같음
+- **명령어**: 두 프로세스에서 같은 기계어이며, 실행 중 PC 값만 다름
+- **GOT 슬롯**: 각 프로세스의 `g_offset` 실제 주소를 보관
+
+---
+
+## PIC 정리 - 참조 종류별 처리 (Summary)
+
+| 참조 대상                    | 예(`00_pic_access.cc`) | 접근 방식                       | 동적 재배치                      |
+| ---------------------------- | ---------------------- | ------------------------------- | -------------------------------- |
+| 같은 `.so`의 숨김 심볼       | `g_scale`              | PC 상대 직접 접근               | 없음(링크 시점에 확정)           |
+| 다른 모듈의 데이터           | `g_offset`             | PC 상대 → GOT 슬롯 → 데이터     | `GLOB_DAT`, 적재 시점            |
+| 다른 모듈의 함수             | `ReadRaw`              | PLT 항목 → GOT 슬롯 → 함수      | `JUMP_SLOT`, 첫 호출 시점        |
+
+- **공통 원리**: 코드는 적재 기준 주소를 모르고, 적재마다 달라지는 값은 쓰기 가능한 GOT 슬롯에만 기록
+- **결과**: 코드 페이지는 수정되지 않으므로 여러 프로세스가 공유하고 ASLR로 임의의 주소에 적재 가능
+
+---
+
 ## ABI - API 선언과 이진 계약 (API vs ABI)
 
 ```cpp
@@ -621,7 +864,7 @@ Itanium C++ ABI symbol: _Z10SensorReadiPf
 
 ---
 
-## ABI - AArch64 호출 규약 예시 (Cont'd - 1)
+## ABI - AArch64 호출 규약 예시 (Calling Convention) (Cont'd)
 
 - **이름 맹글링**(name mangling): 함수 이름에 매개변수 타입을 덧붙여 심볼 이름을 만드는 규칙
   - 예: `SensorRead(int, float*)` → `_Z10SensorReadiPf`
@@ -667,7 +910,7 @@ void SensorDestroy(struct SensorCtx* context);
 
 ---
 
-## ABI 노출을 줄이는 설계 (Cont'd - 1)
+## ABI 노출을 줄이는 설계 (Opaque Handle) (Cont'd)
 
 ```c
 // src/sensor.c: implementation compiled only by the library
@@ -749,7 +992,7 @@ class Sensor {
 
 ---
 
-## 공개 헤더와 의존성 (Cont'd - 1)
+## 공개 헤더와 의존성 (Header Dependencies) (Cont'd)
 
 ### 전방 선언으로 의존성 줄이기
 
@@ -894,11 +1137,12 @@ binary: 184 KiB
 | 연산 커널   | `-O3` 후보 | 처리량·전력      |
 | 플래시 제약 | `-Os`      | 크기·속도 손실   |
 
+- **옵션별 특성**: 3장의 최적화 플래그 비교 참조, 이 절은 그 차이를 측정으로 확인
 - **원칙**: 옵션을 바꿀 때마다 같은 입력으로 다시 측정
 
 ---
 
-## 최적화 수준 (Cont'd - 1)
+## 최적화 수준 (Optimization Levels) (Cont'd)
 
 [//]: # "INCLUDE: ./mep/04/src/01_scale_samples.cc"
 
@@ -949,7 +1193,7 @@ endif()
 
 ---
 
-## LTO (Cont'd - 1)
+## LTO (Link-Time Optimization) (Cont'd)
 
 ### 예: `main.cc` + `convert.cc`의 `main()` 비교
 
@@ -993,7 +1237,7 @@ size build/libsensors.so
 
 ---
 
-## 불필요한 코드 제거 (Cont'd - 1)
+## 불필요한 코드 제거 (Dead-Strip) (Cont'd)
 
 ```cmake
 add_compile_options(-ffunction-sections -fdata-sections)
@@ -1048,7 +1292,7 @@ extern "C" MEP_API int mep_sensor_read(int handle, float* out);
 
 ---
 
-## 심볼 가시성 (Cont'd - 1)
+## 심볼 가시성 (Symbol Visibility) (Cont'd)
 
 ```bash
 nm -D --defined-only libsensors.so
@@ -1086,7 +1330,7 @@ objcopy --add-gnu-debuglink=app.debug app
 
 ---
 
-## Strip과 디버그 심볼 보관 (Cont'd - 1)
+## Strip과 디버그 심볼 보관 (Strip and Debug Symbols) (Cont'd)
 
 | 파일             | 크기     |
 | ---------------- | -------- |
@@ -1114,3 +1358,12 @@ objcopy --add-gnu-debuglink=app.debug app
 | 검증 | 타깃 적재와 디버그 심볼 보관           | 타깃 실행·소스 버전 연결      |
 
 > 순서: **설계 → 배포 계약 → 링크 방식 선택 → 측정 → 최적화 적용 → 타깃 검증**
+
+---
+
+## 참고 자료 (References)
+
+- Computer Systems: A Programmer's Perspective, 3rd ed.(CSAPP) §7.10 — "Dynamic Linking with Shared Libraries"
+- Computer Systems: A Programmer's Perspective, 3rd ed.(CSAPP) §7.12 — "Position-Independent Code (PIC)"
+- **ld.so(8) (Linux man-pages)**: [https://man7.org/linux/man-pages/man8/ld.so.8.html](https://man7.org/linux/man-pages/man8/ld.so.8.html)
+- **Itanium C++ ABI**: [https://itanium-cxx-abi.github.io/cxx-abi/abi.html](https://itanium-cxx-abi.github.io/cxx-abi/abi.html)

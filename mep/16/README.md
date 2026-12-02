@@ -11,7 +11,7 @@
 ## 실습 7 - 무엇을 만드는가 (What It Is)
 
 - **정의**: USB 웹캠 영상에서 물체를 검출하고 결과를 **웹 페이지로 제공**하는 소형 CCTV(Closed-Circuit Television)
-- **저장소**: [github.com/RyanJeong/mep-cctv](https://github.com/RyanJeong/mep-cctv)
+- **저장소**: GitHub의 `RyanJeong/mep-cctv`(주소는 `참고 자료` 슬라이드)
 
 | 구성 요소   | 내용                                                      |
 | ----------- | --------------------------------------------------------- |
@@ -36,7 +36,7 @@
 
 ---
 
-## 실습 7 - 용어 정리 (Key Terms) (Cont'd - 1)
+## 실습 7 - 용어 정리 (Key Terms) (Cont'd)
 
 - **ONNX**(Open Neural Network Exchange): 모델의 연산 그래프와 가중치를 저장하는 표준 파일 형식(`.onnx`)
 - **ONNX Runtime**: `.onnx` 파일을 읽어 추론을 수행하는 Microsoft의 라이브러리
@@ -50,7 +50,7 @@
 
 | 이 프로젝트의 요소      | 배운 곳 |
 | ----------------------- | ------- |
-| 도커 크로스 컴파일      | 실습 1  |
+| Docker 크로스 컴파일      | 실습 1  |
 | 공유 상태와 스레드 분리 | 실습 4  |
 | HTTP로 결과 내보내기    | 실습 4  |
 | ALSA 오디오 캡처와 RMS  | 실습 5  |
@@ -59,7 +59,7 @@
 
 - **ALSA**(Advanced Linux Sound Architecture), **V4L2**(Video4Linux2), **MJPEG**(Motion JPEG)
 - **새 요소**: 모델 변환·튜닝, 배포 자동화(CI/CD), 라이선스 경계
-  - 강의 "모델 변환과 기술 보안", "CI/CD, 라이선스, 배포"의 내용을 실제 프로젝트에 적용
+  - 7장 "모델 변환과 기술 보안", 8장 "CI/CD, 라이선스, 배포"의 내용을 실제 프로젝트에 적용
 
 ---
 
@@ -144,7 +144,7 @@ host metrics (CPU, memory, temp) ---------+---> HTTP server
 
 ---
 
-## 실습 7 - 컴파일만으로는 빨라지지 않는다 (Autotuning) (Cont'd - 1)
+## 실습 7 - 컴파일만으로는 빨라지지 않는다 (Autotuning) (Cont'd)
 
 ### 스케줄은 측정한 기계에만 최적 (Schedules Belong to the Machine)
 
@@ -166,7 +166,7 @@ host metrics (CPU, memory, temp) ---------+---> HTTP server
 | 호스트       | 모델 변환, 크로스 빌드 | Docker(Buildx), Python 변환 환경, 여유 디스크 수 GB |
 | 라즈베리파이 | 실행만                 | 64비트 OS, 시스템 glibc와 ALSA 라이브러리           |
 
-- **glibc**(GNU C Library): 리눅스의 표준 C 라이브러리
+- **glibc**(GNU C Library): Linux의 표준 C 라이브러리
 - **자체 포함 아티팩트**: 필요한 라이브러리를 폴더 안에 함께 두고 `$ORIGIN` 런패스로 찾음
   - **런패스(RPATH)**: 실행 파일에 기록된 공유 라이브러리 검색 경로
   - **`$ORIGIN`**: 실행 파일이 있는 디렉터리, 폴더째 옮겨도 `LD_LIBRARY_PATH` 설정 불필요
@@ -215,7 +215,7 @@ python3 -m venv .venv-convert
 
 ---
 
-## 실습 7 - 아티팩트 만들기 (Producing `dist/`) (Cont'd - 1)
+## 실습 7 - 아티팩트 만들기 (Producing `dist/`) (Cont'd)
 
 - **1단계**: PyTorch와 TVM을 포함하므로 수 GB의 디스크가 필요한 변환 전용 가상 환경
 - **2단계**: Ultralytics 가중치를 320×320 입력의 `yolov8n.onnx`로 내보냄
@@ -262,7 +262,7 @@ vcgencmd measure_temp
 
 ---
 
-## 실습 7 - 전력과 발열 (Power and Heat) (Cont'd - 1)
+## 실습 7 - 전력과 발열 (Power and Heat) (Cont'd)
 
 ### 문제 해결 (Troubleshooting)
 
@@ -309,7 +309,7 @@ cat bench/reports/comparison.md
 
 ## 실습 7 - CI/CD (GitHub Actions)
 
-- **연결**: "CI/CD, 라이선스, 배포"에서 다룬 파이프라인을 이 저장소에 적용
+- **연결**: 8장 "CI/CD, 라이선스, 배포"에서 다룬 파이프라인을 이 저장소에 적용
 - **구성 확인**: 저장소의 `.github/workflows/`에서 워크플로별 작업 확인
 
 | 구분             | 예                                                            |
@@ -334,7 +334,7 @@ cat bench/reports/comparison.md
 
 ---
 
-## 실습 7 - 라이선스 경계 (License) (Cont'd - 1)
+## 실습 7 - 라이선스 경계 (License) (Cont'd)
 
 ### 기억할 경계 (Obligations)
 
@@ -375,3 +375,12 @@ cat bench/reports/comparison.md
 
 - **PWM**(Pulse Width Modulation): 펄스의 폭으로 평균 출력을 조절하는 방식
 - **SPI**(Serial Peripheral Interface): 클록 선을 공유하는 동기식 직렬 통신 방식
+
+---
+
+## 참고 자료 (References)
+
+- **mep-cctv 저장소**: [https://github.com/RyanJeong/mep-cctv](https://github.com/RyanJeong/mep-cctv)
+- **Ultralytics License**: [https://www.ultralytics.com/license](https://www.ultralytics.com/license)
+- **ONNX Runtime**: [https://onnxruntime.ai/](https://onnxruntime.ai/)
+- **Apache TVM 문서**: [https://tvm.apache.org/docs/](https://tvm.apache.org/docs/)

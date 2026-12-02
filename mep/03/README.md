@@ -231,8 +231,6 @@ target_link_libraries(Tool PRIVATE AnotherLibrary SomeLibrary)
 
 > 기본값은 **`PRIVATE`**: `PUBLIC`을 남용하면 타깃 간 결합도가 높아짐
 
-- 출처: <https://decovar.dev/blog/2023/07/22/cmake-target-link-libraries-scopes/>
-
 ---
 
 ## 최소 예제 (Minimal Example)
@@ -417,8 +415,8 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 
 ```bash
 # Generate AArch64 assembly at -O2 and -O3
-aarch64-linux-gnu-g++ -std=c++14 -O2 -S mep/03/src/01_vector_add.cc -o vector_add_o2.s
-aarch64-linux-gnu-g++ -std=c++14 -O3 -S mep/03/src/01_vector_add.cc -o vector_add_o3.s
+aarch64-linux-gnu-g++ -std=c++14 -O2 -S 01_vector_add.cc -o vector_add_o2.s
+aarch64-linux-gnu-g++ -std=c++14 -O3 -S 01_vector_add.cc -o vector_add_o3.s
 ```
 
 | 컴파일러 | `-O2`의 `AddArrays()` | `-O3`의 `AddArrays()` |
@@ -521,7 +519,7 @@ sysroot/
 - **툴체인 파일**: 크로스 컴파일에 사용할 컴파일러와 탐색 규칙을 지정하는 CMake 스크립트
 
 ```cmake
-# cmake/toolchains/aarch64-linux-gnu.cmake
+# Minimal toolchain file (the lab version appears later in this chapter)
 set(CMAKE_SYSTEM_NAME      Linux)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
 
@@ -591,15 +589,16 @@ readelf -h build-pi/app | grep Machine
 
 ## Docker 설치 (Installing Docker)
 
-| 호스트 OS | 설치 링크 및 가이드 |
+| 호스트 OS | 설치 대상 |
 | :--- | :--- |
-| **Windows** | [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) |
-| **macOS** | [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) |
-| **Linux** | [Docker Engine 설치 안내](https://docs.docker.com/engine/install/) |
+| **Windows** | Docker Desktop for Windows |
+| **macOS** | Docker Desktop for Mac |
+| **Linux** | Docker Engine |
 
 - **Windows·macOS**: Docker Desktop이 내부 Linux 가상 머신에서 컨테이너를 실행
 - **Linux**: Docker Engine과 Buildx 플러그인(`docker buildx` 명령)을 설치
 - **설치 확인**: `docker run --rm hello-world`가 안내 메시지를 출력하면 정상
+- **설치 안내 문서**: 운영체제별 주소는 마지막 `참고 자료` 슬라이드에 정리
 
 ---
 
@@ -631,7 +630,7 @@ readelf -h build-pi/app | grep Machine
 
 ## Docker 이미지 빌드 (Building the Image)
 
-- **작업 디렉터리**: `mep/03`
+- **작업 디렉터리**: `Dockerfile`이 있는 실습 프로젝트의 최상위 디렉터리(`cross-build/`)
 - `docker buildx build`: 현재 디렉터리의 `Dockerfile`로 이미지를 생성
 - `--platform`: 빌드 도구를 실행할 컨테이너의 CPU 아키텍처 지정
 - `-t`: 이미지 이름과 태그 지정(`이름:태그`)
@@ -692,7 +691,7 @@ docker run --rm --platform linux/amd64 \
 - 크로스 빌드 실습 프로젝트의 디렉터리 구조
 
 ```text
-mep/03/
+cross-build/
 ├── CMakeLists.txt                           # Project build definition
 ├── src/00_hello_pi.cc                       # Application source
 ├── cmake/toolchains/aarch64-linux-gnu.cmake # Cross-toolchain config
@@ -826,3 +825,13 @@ docker run --rm --platform linux/amd64 \
 - `touch`: 파일 내용은 그대로 두고 수정 시각만 갱신
 - **결과**: `00_hello_pi.cc.o`만 다시 컴파일하고 `hello_pi`를 다시 링크
 - **변경이 없는 경우**: 컴파일과 링크를 모두 생략
+
+---
+
+## 참고 자료 (References)
+
+- **CMake Target Link Libraries Scopes (decovar.dev)**: [https://decovar.dev/blog/2023/07/22/cmake-target-link-libraries-scopes/](https://decovar.dev/blog/2023/07/22/cmake-target-link-libraries-scopes/)
+- **cmake-toolchains(7)**: [https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html)
+- **Docker Desktop for Windows**: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/)
+- **Docker Desktop for Mac**: [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
+- **Docker Engine 설치 안내**: [https://docs.docker.com/engine/install/](https://docs.docker.com/engine/install/)

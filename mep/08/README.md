@@ -43,7 +43,7 @@
 
 ---
 
-## CI/CD란 (What CI/CD Is) (Cont'd - 1)
+## CI/CD란 (What CI/CD Is) (Cont'd)
 
 ### 도입 효과
 
@@ -229,7 +229,7 @@ strategy:
 
 ---
 
-## 빌드 매트릭스 (Build Matrix) (Cont'd - 1)
+## 빌드 매트릭스 (Build Matrix) (Cont'd)
 
 ### 매트릭스가 검증하는 범위
 
@@ -259,7 +259,7 @@ strategy:
 ## 단위 테스트 (Unit Testing)
 
 - **단위 테스트**: 함수·클래스 하나를 독립적으로 호출해 출력이 명세와 같은지 검증
-- [**GoogleTest**](https://google.github.io/googletest/): Google이 개발해 널리 쓰이는 C++ 테스트 프레임워크
+- **GoogleTest**: Google이 개발해 널리 쓰이는 C++ 테스트 프레임워크
 
 ```cpp
 #include <gtest/gtest.h>
@@ -304,7 +304,7 @@ gtest_discover_tests(ultrasonic_test)
 
 ---
 
-## GoogleTest 빌드 설정 (GoogleTest Build Setup) (Cont'd - 1)
+## GoogleTest 빌드 설정 (GoogleTest Build Setup) (Cont'd)
 
 - `project(... VERSION 1.4.2 ...)`: 프로젝트 버전, 뒤의 릴리스 자동화가 이 값을 읽어 태그 생성
 - `include(CTest)`: `BUILD_TESTING` 옵션(기본값 `ON`)과 `ctest` 연동 활성화
@@ -334,7 +334,7 @@ gtest_discover_tests(ultrasonic_test)
 
 ---
 
-## 커버리지 게이트 (Coverage Gate) (Cont'd - 1)
+## 커버리지 게이트 (Coverage Gate) (Cont'd)
 
 ```bash
 # Build with coverage instrumentation and run tests
@@ -409,7 +409,7 @@ lcov --summary coverage.info 2>&1 | awk '
 
 ---
 
-## SBOM — 무엇이 들어 있는가 (Software Bill of Materials) (Cont'd - 1)
+## SBOM — 무엇이 들어 있는가 (Software Bill of Materials) (Cont'd)
 
 ### SBOM 생성
 
@@ -464,7 +464,7 @@ uses: aquasecurity/trivy-action@master
 
 ---
 
-## 액션 고정 (Pinning Actions) (Cont'd - 1)
+## 액션 고정 (Pinning Actions) (Cont'd)
 
 ### 실제 사고와 고정의 범위
 
@@ -495,7 +495,7 @@ uses: aquasecurity/trivy-action@master
 
 ---
 
-## 라이선스 분류 (License Categories) (Cont'd - 1)
+## 라이선스 분류 (License Categories) (Cont'd)
 
 ### 퍼미시브 라이선스 (Permissive)
 
@@ -505,8 +505,8 @@ uses: aquasecurity/trivy-action@master
 
 ### 약한 카피레프트 (LGPL)
 
-- **동적 링크(`.so`)**: 사용자가 라이브러리를 교체할 수 있으므로 응용프로그램 소스 공개 의무 없음
-- **정적 링크(`.a`)**: 사용자가 수정한 라이브러리로 다시 링크할 수 있도록 응용프로그램의 오브젝트 파일(`.o`) 등 제공
+- **동적 링크(`.so`)**: 사용자가 라이브러리를 교체할 수 있으므로 응용 프로그램 소스 공개 의무 없음
+- **정적 링크(`.a`)**: 사용자가 수정한 라이브러리로 다시 링크할 수 있도록 응용 프로그램의 오브젝트 파일(`.o`) 등 제공
 
 ---
 
@@ -516,7 +516,7 @@ uses: aquasecurity/trivy-action@master
 
 - **적용 시점**: 사내 사용에는 의무가 없고, 외부에 바이너리를 **배포**할 때 적용
 - **대응 소스(Corresponding Source)**: 바이너리를 만드는 데 필요한 전체 소스와 빌드·설치 스크립트
-- **임베디드 예**: Raspberry Pi OS 이미지를 넣은 장치를 판매하면 리눅스 커널(GPL-2.0) 등이 대응 소스 제공 대상
+- **임베디드 예**: Raspberry Pi OS 이미지를 넣은 장치를 판매하면 Linux 커널(GPL-2.0) 등이 대응 소스 제공 대상
 
 ### 네트워크 카피레프트 (AGPL-3.0)
 
@@ -525,7 +525,7 @@ uses: aquasecurity/trivy-action@master
 
 ---
 
-## 카피레프트 (Copyleft) (Cont'd - 1)
+## 카피레프트 (Copyleft) (Cont'd)
 
 ### GPL-3.0의 설치 정보 조항
 
@@ -639,7 +639,7 @@ fi
 
 ---
 
-## 릴리스 자동화 (Automated Release) (Cont'd - 1)
+## 릴리스 자동화 (Automated Release) (Cont'd)
 
 ### 태그 이후 작업
 
@@ -694,7 +694,7 @@ WantedBy=multi-user.target
 
 ---
 
-## 서비스 등록 (systemd Service) (Cont'd - 1)
+## 서비스 등록 (systemd Service) (Cont'd)
 
 ```bash
 # Create a dedicated system account, then enable and start the service
@@ -726,7 +726,7 @@ journalctl -u mep.service -f
 
 ---
 
-## 운영과 회복 (Operations and Recovery) (Cont'd - 1)
+## 운영과 회복 (Operations and Recovery) (Cont'd)
 
 ### 롤백 전략 (Rollback Strategy)
 
@@ -743,3 +743,14 @@ sudo systemctl restart mep.service
 - **원자적 교체**: `mv -T`는 링크를 한 번에 바꾸므로 중간 상태가 없음
 - **되돌리기**: 같은 절차로 `current`를 이전 버전(`1.4.2`)으로 바꾸고 재시작
 - **운영체제 단위 갱신**: A/B 파티션 방식은 부팅 확인 실패 시 이전 파티션으로 복귀 가능(RAUC·SWUpdate·Mender 등)
+
+---
+
+## 참고 자료 (References)
+
+- **GitHub Actions 문서**: [https://docs.github.com/actions](https://docs.github.com/actions)
+- **GoogleTest User's Guide**: [https://google.github.io/googletest/](https://google.github.io/googletest/)
+- **Semantic Versioning 2.0.0**: [https://semver.org/](https://semver.org/)
+- **CVE-2025-30066 (NVD)**: [https://nvd.nist.gov/vuln/detail/CVE-2025-30066](https://nvd.nist.gov/vuln/detail/CVE-2025-30066)
+- **GNU General Public License v3.0**: [https://www.gnu.org/licenses/gpl-3.0.html](https://www.gnu.org/licenses/gpl-3.0.html)
+- **GNU Affero General Public License v3.0**: [https://www.gnu.org/licenses/agpl-3.0.html](https://www.gnu.org/licenses/agpl-3.0.html)

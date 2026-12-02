@@ -62,7 +62,7 @@ CPU --LDR/STR addr--> [Bus: address decoder]
 
 ### 관찰 가능한 동작 (Observable Behavior)
 
-- **[as-if](https://en.cppreference.com/cpp/language/as_if) 규칙**: 컴파일러는 관찰 가능한 동작만 그대로 유지하면, 나머지 코드는 자유롭게 삭제·병합·재배치할 수 있음
+- **as-if 규칙**: 컴파일러는 관찰 가능한 동작만 그대로 유지하면, 나머지 코드는 자유롭게 삭제·병합·재배치할 수 있음
 - **관찰 가능한 동작**: 표준이 정한 보존 대상으로, 최적화 후에도 프로그램에 적힌 그대로 일어나야 함
   - `volatile` 객체에 대한 읽기·쓰기, 파일 기록, 터미널 입출력 등
 
@@ -74,7 +74,6 @@ CPU --LDR/STR addr--> [Bus: address decoder]
 
 - **`volatile`의 역할**: 최적화를 끄는 장치가 아니라, 어떤 읽기·쓰기가 보존 대상인지 컴파일러에 알리는 장치
   - 보존되는 것은 `volatile` 객체에 대한 읽기·쓰기뿐이며, 그 밖의 코드는 계속 최적화됨
-- **근거**: C++14 (ISO/IEC 14882:2014) §1.9 — "Program execution"
 
 ---
 
@@ -233,7 +232,7 @@ clang++ -O2 06_signal_flag_demo.cc -o /tmp/v
 
 ---
 
-## `volatile`이 하지 않는 것 (Cont'd - 1)
+## `volatile`이 하지 않는 것 (What It Does NOT Do) (Cont'd - 1)
 
 ### 원자성 (Atomicity)
 
@@ -254,7 +253,7 @@ clang++ -O2 06_signal_flag_demo.cc -o /tmp/v
 
 ---
 
-## `volatile`이 하지 않는 것 (Cont'd - 2)
+## `volatile`이 하지 않는 것 (What It Does NOT Do) (Cont'd - 2)
 
 ### 메모리 배리어 (Memory Barrier)
 
@@ -268,7 +267,7 @@ clang++ -O2 06_signal_flag_demo.cc -o /tmp/v
 
 ---
 
-## `volatile`이 하지 않는 것 (Cont'd - 3)
+## `volatile`이 하지 않는 것 (What It Does NOT Do) (Cont'd - 3)
 
 ### 스레드 안전성 (Thread Safety)
 
@@ -339,7 +338,7 @@ clang++ -std=c++14 -O2 -pthread \
 
 ---
 
-## 메모리 순서 (Cont'd - 1)
+## 메모리 순서 (Memory Ordering) (Cont'd - 1)
 
 ### `relaxed`: 이벤트 카운터 (Event Counter)
 
@@ -354,7 +353,7 @@ clang++ -std=c++14 -O2 -pthread \
 
 ---
 
-## 메모리 순서 (Cont'd - 2)
+## 메모리 순서 (Memory Ordering) (Cont'd - 2)
 
 ### `release`·`acquire`: 데이터 전달 (Publishing Data)
 
@@ -368,7 +367,7 @@ clang++ -std=c++14 -O2 -pthread \
 
 ---
 
-## 메모리 순서 (Cont'd - 3)
+## 메모리 순서 (Memory Ordering) (Cont'd - 3)
 
 ### `seq_cst`(Sequentially-Consistent): 서로의 플래그 확인 (Checking Each Other's Flag)
 
@@ -414,3 +413,12 @@ clang++ -std=c++14 -O2 -pthread \
 - `volatile`: 컴파일러가 읽기·쓰기를 생략하거나 병합하지 않도록 함
 - `std::atomic`: 원자성과 메모리 순서(Memory Ordering) 보장
 - **구분 사용**: 두 수단은 서로를 대체하지 않으며 목적에 따라 선택
+
+---
+
+## 참고 자료 (References)
+
+- C++14 (ISO/IEC 14882:2014) §1.9 — "Program execution"
+- C++14 (ISO/IEC 14882:2014) §1.10 — "Multi-threaded executions and data races"
+- C++14 (ISO/IEC 14882:2014) §29.3 — "Order and consistency"
+- **The as-if Rule (cppreference)**: [https://en.cppreference.com/w/cpp/language/as_if](https://en.cppreference.com/w/cpp/language/as_if)

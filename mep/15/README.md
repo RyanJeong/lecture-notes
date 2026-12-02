@@ -41,7 +41,7 @@
 
 ## 실습 6 - V4L2란 (Video4Linux2)
 
-- **V4L2**: 웹캠·캡처 보드 등을 다루는 리눅스 커널의 표준 영상 입출력 인터페이스
+- **V4L2**: 웹캠·캡처 보드 등을 다루는 Linux 커널의 표준 영상 입출력 인터페이스
 - **장치 파일**: 카메라는 `/dev/video0` 같은 문자 디바이스로 노출
 - **`ioctl()`**: 장치 파일에 요청 코드와 구조체를 전달해 장치별 동작을 수행하는 시스템 콜
 - **제어 방법**: `open()`으로 장치를 연 뒤 형식 설정과 버퍼 교환을 모두 `ioctl()` 요청으로 수행
@@ -94,7 +94,7 @@ program                          driver
 
 ---
 
-## 실습 6 - 왜 MJPEG인가 (Why MJPEG) (Cont'd - 1)
+## 실습 6 - 왜 MJPEG인가 (Why MJPEG) (Cont'd)
 
 - **YUYV**: 밝기 Y와 색차 U·V의 바이트 순서 `Y0 U0 Y1 V0`를 나타내는 형식 이름
 - **YUYV 장단점**: JPEG 압축 손실·디코딩은 없지만, 비압축 데이터의 전송량이 큼
@@ -119,14 +119,13 @@ program                          driver
 mep/
 ├── common/
 │   └── signal_stop.hpp
-└── 15/
-    └── src/
-        ├── 00_photo_capture.cc
-        └── 01_video_record.cc
+└── lab06/src/
+    ├── 00_photo_capture.cc
+    └── 01_video_record.cc
 ```
 
 ```bash
-cd mep/15/src
+cd mep/lab06/src
 clang++ -std=c++14 -Wall -Wextra -I../../common 00_photo_capture.cc -o photo
 clang++ -std=c++14 -Wall -Wextra -I../../common 01_video_record.cc -o videorec
 ```
@@ -644,3 +643,10 @@ ffplay record.avi
 - SOI·EOI 검사만으로 내부 데이터의 무결성까지 보장할 수 있는가
   - 양 끝 표식이 온전해도 중간 바이트 손상은 검사를 통과
   - 일부 뷰어가 열어 주더라도 온전한 파일이라는 뜻은 아님
+
+---
+
+## 참고 자료 (References)
+
+- **V4L2 API 문서 (Linux kernel)**: [https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
+- **AVI RIFF File Reference (Microsoft)**: [https://learn.microsoft.com/en-us/windows/win32/directshow/avi-riff-file-reference](https://learn.microsoft.com/en-us/windows/win32/directshow/avi-riff-file-reference)

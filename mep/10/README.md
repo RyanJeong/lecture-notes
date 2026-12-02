@@ -19,7 +19,7 @@
 
 | 구분 | 요구 환경 및 상세 내용 |
 | :--- | :--------------------- |
-| **호스트 PC** | x86_64 리눅스(또는 Docker를 실행할 수 있는 환경) |
+| **호스트 PC** | x86_64 Linux(또는 Docker를 실행할 수 있는 환경) |
 | **타깃 보드** | 같은 로컬 네트워크에 연결된 라즈베리파이(Raspberry Pi OS 64-bit) |
 | **확인 정보** | 타깃 보드의 IP 주소와 SSH 로그인 계정·비밀번호 |
 
@@ -94,14 +94,14 @@ file hello_pi
 
 ---
 
-## 실습 1 - 아키텍처 확인 (Verify the Target) (Cont'd - 1)
+## 실습 1 - 아키텍처 확인 (Verify the Target) (Cont'd)
 
 ### 실행 오류와 원인
 
 - **아키텍처 불일치**: x86_64 실행 파일을 라즈베리파이에서 실행하면 셸이 오류를 출력
   - `cannot execute binary file: Exec format error`
 - **C 라이브러리 버전 불일치**: 호스트 툴체인의 glibc가 타깃보다 새로우면 실행 시 `GLIBC_2.xx not found` 오류
-  - **glibc**: 리눅스의 표준 C 라이브러리(`libc.so.6`)이며, 동적 링크된 실행 파일은 타깃의 glibc를 사용
+  - **glibc**: Linux의 표준 C 라이브러리(`libc.so.6`)이며, 동적 링크된 실행 파일은 타깃의 glibc를 사용
   - **확인 방법**: `aarch64-linux-gnu-objdump -T hello_pi | grep GLIBC`로 요구하는 최고 버전 확인
   - 예: 이 예제를 Ubuntu 24.04 컨테이너(방법 C)에서 빌드하면 최고 요구 버전은 `GLIBC_2.34`
 
@@ -117,7 +117,7 @@ file hello_pi
 
 ---
 
-## 실습 1 - 방법 B: CMake 툴체인 파일 사용 (Toolchain File) (Cont'd - 1)
+## 실습 1 - 방법 B: CMake 툴체인 파일 사용 (Toolchain File) (Cont'd)
 
 [//]: # "INCLUDE: ./mep/10/CMakeLists.txt"
 
@@ -137,7 +137,7 @@ file build-pi/hello_pi
 
 ---
 
-## 실습 1 - 방법 C: 도커 (Pinned Environment)
+## 실습 1 - 방법 C: Docker (Pinned Environment)
 
 - **Docker**: 운영체제 위에서 격리된 실행 환경(컨테이너)을 만들어 프로그램을 실행하는 도구
 - **이미지**: 컨테이너를 만드는 데 쓰는 읽기 전용 템플릿이며, `Dockerfile`로 정의
@@ -147,7 +147,7 @@ file build-pi/hello_pi
 
 ---
 
-## 실습 1 - 방법 C: 도커 (Pinned Environment) (Cont'd - 1)
+## 실습 1 - 방법 C: Docker (Pinned Environment) (Cont'd)
 
 ### `Dockerfile`의 구성
 
@@ -161,7 +161,7 @@ file build-pi/hello_pi
 
 ---
 
-## 실습 1 - 방법 C: 도커 빌드 (Building in a Container)
+## 실습 1 - 방법 C: Docker 빌드 (Building in a Container)
 
 ```bash
 cd mep/lab01
@@ -208,7 +208,7 @@ chmod +x hello_pi               # restore the executable bit if needed
 
 ---
 
-## 실습 1 - 전송과 실행 (Transfer and Run) (Cont'd - 1)
+## 실습 1 - 전송과 실행 (Transfer and Run) (Cont'd)
 
 - **SSH**(Secure Shell): 네트워크로 다른 컴퓨터에 암호화된 연결을 맺어 명령을 실행하는 프로토콜
 - **`scp`**: SSH 연결로 파일을 복사하는 명령
@@ -248,4 +248,4 @@ aarch64-linux-gnu-g++ -std=c++14 src/helloworld.cc -o hello_pi \
 ### 고찰 항목
 
 - **빌드 시간 비교**: 직접 빌드와 크로스 빌드의 소요 시간 차이를 **초 단위 측정값**으로 제시
-- **빌드 방법 비교**: 방법 A(툴체인 직접 사용), B(CMake 툴체인 파일), C(도커)의 장단점과 적합한 상황을 설명
+- **빌드 방법 비교**: 방법 A(툴체인 직접 사용), B(CMake 툴체인 파일), C(Docker)의 장단점과 적합한 상황을 설명

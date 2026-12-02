@@ -172,7 +172,6 @@ web:       reads -> temp 26 (this sweep) + distance 8 (last sweep)
 
 - **`join()`**: 수집 스레드가 종료 플래그를 확인하고 끝날 때까지 기다림
 - **`join()`이 없으면**: 실행 중인 스레드를 가진 `std::thread` 객체가 소멸할 때 `std::terminate()`가 호출되어 프로그램이 비정상 종료
-  - 근거: C++14 (ISO/IEC 14882:2014) §30.3.1.3 — "thread destructor"
 - **소멸 순서**: `join()` 이후에 `snapshot`, `server`, `sensors`가 생성의 역순으로 소멸하므로 수집 스레드가 해제된 객체에 접근하지 않음
 
 ---
@@ -276,3 +275,10 @@ curl http://localhost:8080/api
 
 - **동작**: 1초마다 `/api`를 요청하여 받은 JSON으로 표를 다시 그림
 - **실패 채널**: `ok`가 `false`인 채널은 값 대신 빨간색 `--` 출력
+
+---
+
+## 참고 자료 (References)
+
+- C++14 (ISO/IEC 14882:2014) §30.3.1.3 — "thread destructor"
+- C++14 (ISO/IEC 14882:2014) §30.4.2.1 — "Class template lock_guard"

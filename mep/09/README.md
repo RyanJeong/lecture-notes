@@ -20,7 +20,7 @@
 
 ---
 
-## 실습 공통 규칙 (Common Rules) (Cont'd - 1)
+## 실습 공통 규칙 (Common Rules) (Cont'd)
 
 ### 보고서 제출 안내
 
@@ -50,7 +50,7 @@ mep/
 
 ---
 
-## 공통 개발 흐름 (Workflow) (Cont'd - 1)
+## 공통 개발 흐름 (Workflow) (Cont'd)
 
 ```bash
 cd mep/lab02/src
@@ -77,14 +77,14 @@ gpioinfo -c gpiochip0    # libgpiod v2: inspect the selected chip
 | `libgpiod-dev` | 문자 디바이스 기반 GPIO 제어 라이브러리(v2 C API) |
 | `gpiod` | GPIO 진단 명령(`gpioinfo`, `gpiodetect` 등) |
 | `liblgpio-dev` | 마이크로초 단위 타이밍이 필요한 센서 제어 라이브러리(예: HC-SR04) |
-| `libasound2-dev` | 리눅스 오디오 계층 ALSA를 C에서 제어하는 라이브러리(오디오 실습) |
+| `libasound2-dev` | Linux 오디오 계층 ALSA를 C에서 제어하는 라이브러리(오디오 실습) |
 | `alsa-utils` | 오디오 장치 진단 명령(`arecord`, `aplay`) |
-| `v4l-utils` | 리눅스 카메라 인터페이스 V4L2의 진단 명령(`v4l2-ctl`) |
+| `v4l-utils` | Linux 카메라 인터페이스 V4L2의 진단 명령(`v4l2-ctl`) |
 | `pkg-config` | 설치된 라이브러리의 버전과 컴파일·링크 옵션을 조회하는 도구 |
 
 ---
 
-## 패키지 설치 (Packages) (Cont'd - 1)
+## 패키지 설치 (Packages) (Cont'd)
 
 ```bash
 sudo apt update
@@ -96,8 +96,8 @@ sudo apt install -y \
 
 - **`-dev` 패키지**: 라이브러리의 헤더 파일과 링크용 파일을 담은 개발용 패키지
   - 예: `libgpiod-dev`가 없으면 `#include <gpiod.h>`에서 컴파일 실패
-- **ALSA**(Advanced Linux Sound Architecture): 리눅스 커널의 사운드 장치 드라이버와 사용자 공간 라이브러리
-- **V4L2**(Video4Linux2): 웹캠 같은 영상 장치를 `/dev/video0` 같은 장치 파일로 제어하는 리눅스 커널 인터페이스
+- **ALSA**(Advanced Linux Sound Architecture): Linux 커널의 사운드 장치 드라이버와 사용자 공간 라이브러리
+- **V4L2**(Video4Linux2): 웹캠 같은 영상 장치를 `/dev/video0` 같은 장치 파일로 제어하는 Linux 커널 인터페이스
 
 ---
 
@@ -179,7 +179,7 @@ sudo apt install -y \
 
 ## GPIO 기초 (Prerequisites) (Cont'd - 5)
 
-### 수명 주기 및 재설정
+### 수명과 재설정
 
 [//]: # "INCLUDE: ./mep/11/src/00_led_button.cc --from 27 --to 32 --no-comment"
 
@@ -272,7 +272,7 @@ sudo usermod -aG gpio,video,audio "$USER"
 
 ---
 
-## 실습 환경 확인 (Environment Check) (Cont'd - 1)
+## 실습 환경 확인 (Environment Check) (Cont'd)
 
 | 명령 | 기대 결과 |
 | ---- | --------- |
@@ -385,3 +385,10 @@ sudo usermod -aG gpio,video,audio "$USER"
 
 - **등록 신호**: Ctrl-C(`SIGINT`), `kill` 기본 신호(`SIGTERM`), SSH 세션 종료(`SIGHUP`)
 - **한계**: 네트워크가 끊겨 SSH가 비정상 종료되면 `SIGHUP`이 늦거나 오지 않고, `SIGKILL`은 처리기로 받을 수 없음
+
+---
+
+## 참고 자료 (References)
+
+- **libgpiod 문서**: [https://libgpiod.readthedocs.io/](https://libgpiod.readthedocs.io/)
+- **signal-safety(7) (Linux man-pages)**: [https://man7.org/linux/man-pages/man7/signal-safety.7.html](https://man7.org/linux/man-pages/man7/signal-safety.7.html)

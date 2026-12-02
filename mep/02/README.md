@@ -72,7 +72,7 @@
 - **용량**: 1GB, 2GB, 4GB, 8GB 모델이 있으며 기판에 납땜되어 있어 증설 불가
 - **휘발성**: 전원이 꺼지면 커널과 실행 중인 프로그램의 데이터가 모두 지워짐
 - **용량의 영향**: 여러 프로그램을 동시에 실행하거나 큰 C++ 프로젝트를 컴파일할 때 용량이 클수록 유리
-- **저장장치와 구분**: OS와 파일은 microSD 카드나 USB 저장장치에 저장
+- **저장 장치와 구분**: OS와 파일은 microSD 카드나 USB 저장 장치에 저장
 
 ---
 
@@ -80,12 +80,12 @@
 
 ![h:220 center](img/08-microsd.png)
 
-- **기본 저장장치**: OS 이미지(부트 파티션, 루트 파일시스템)와 사용자 데이터를 저장
+- **기본 저장 장치**: OS 이미지(부트 파티션, 루트 파일 시스템)와 사용자 데이터를 저장
 - **부트 파티션**(FAT32): GPU 펌웨어(`start4.elf`), 설정 파일 `config.txt`, 커널(`kernel8.img`) 저장
-- **루트 파티션**(ext4): `/bin`, `/etc`, `/home` 등 Linux 파일시스템 전체 저장
+- **루트 파티션**(ext4): `/bin`, `/etc`, `/home` 등 Linux 파일 시스템 전체 저장
 - **부트로더 위치**: Raspberry Pi 4의 부트로더는 SD 카드가 아닌 보드의 EEPROM에 저장
 - **카드 선택**: 쓰기 수명이 긴 고내구성(High Endurance) 카드 권장
-- **전원 차단 주의**: 언마운트하지 않고 전원을 끊으면 파일시스템이 손상될 수 있음
+- **전원 차단 주의**: 언마운트하지 않고 전원을 끊으면 파일 시스템이 손상될 수 있음
 
 ---
 
@@ -93,7 +93,7 @@
 
 - **이미지 기록 주의**: 기록 대상(Storage)을 잘못 고르면 PC의 다른 디스크 데이터가 지워짐
 - **쓰기가 잦은 경우**: USB SSD로 부팅하거나 로그를 `tmpfs`에 기록
-- **`tmpfs`**: RAM을 저장 공간으로 쓰는 파일시스템이며, 재부팅하면 내용이 지워짐
+- **`tmpfs`**: RAM을 저장 공간으로 쓰는 파일 시스템이며, 재부팅하면 내용이 지워짐
   - 예: `/tmp`를 `tmpfs`로 마운트하면 임시 파일 쓰기가 SD 카드에 기록되지 않음
 
 ---
@@ -131,7 +131,7 @@
 
 - **규격**: RJ45 포트, **IEEE 802.3ab 1000BASE-T**(기가비트 이더넷)
 - **링크 속도**: Cat5e 이상 케이블로 기가비트 스위치에 연결하면 1Gbps로 협상
-- **실제 전송 속도**: 프로토콜 오버헤드, 저장장치 속도, CPU 부하 때문에 1Gbps보다 낮음
+- **실제 전송 속도**: 프로토콜 오버헤드, 저장 장치 속도, CPU 부하 때문에 1Gbps보다 낮음
 - **용도**: 무선 간섭이 없어 SSH 원격 개발과 대용량 파일 전송에 적합
 
 ```bash
@@ -275,7 +275,7 @@ vcgencmd get_throttled         # Bitmask of current and past throttling events
 | **부팅 중단, 반복 재부팅** | 부팅 중 순간 전류 공급 부족 |
 | **저전압 경고**(번개 아이콘, 커널 로그) | 입력 전압이 4.63V(±5%) 미만으로 강하 |
 | **USB 장치 인식 실패** | USB 포트에 공급할 전류 부족 |
-| **파일시스템 손상 반복** | 쓰기 도중 전압 강하로 보드가 리셋됨 |
+| **파일 시스템 손상 반복** | 쓰기 도중 전압 강하로 보드가 리셋됨 |
 
 ---
 
@@ -662,7 +662,7 @@ clang++ -std=c++14 -Wall -Wextra -I./common main.cc -o run -lgpiod -llgpio -pthr
 
 ![h:150 center](img/23-rpi-imager.png)
 
-- OS 이미지는 공식 도구 [**Raspberry Pi Imager**](https://www.raspberrypi.com/software/)로 microSD 카드에 기록
+- OS 이미지는 공식 도구 **Raspberry Pi Imager**로 microSD 카드에 기록
 
 ### Raspberry Pi Imager를 통한 OS 설치 절차
 
@@ -777,13 +777,13 @@ sudo nmcli connection up "Campus Wi-Fi"
 
 - **DHCP**: 공유기가 접속한 장치에 IP 주소를 자동으로 할당하는 프로토콜이며, 할당에 쓰는 주소 범위를 DHCP 풀이라 함
 - **고정 주소 선택**: `192.168.0.42`처럼 DHCP 풀과 겹치지 않는 주소로 지정
-- **주소 고정 방법**: **[고정 IP](https://ohyaan.github.io/basic-operations/networking_setup_and_management_for_raspberry_pi/#static-ipv4-with-networkmanager)**, 공유기의 **DHCP 예약**, mDNS 이름(`<호스트명>.local`) 중 선택
+- **주소 고정 방법**: 위의 **고정 IP**, 공유기의 **DHCP 예약**, mDNS 이름(`<호스트명>.local`) 중 선택
 
 ---
 
 ## 안전한 종료와 SD 카드 (Shutdown and SD Card)
 
-- **종료 전 전원 차단의 위험**: 메모리의 쓰기 버퍼가 카드에 기록되기 전에 끊기면 파일시스템 손상·부팅 실패 발생
+- **종료 전 전원 차단의 위험**: 메모리의 쓰기 버퍼가 카드에 기록되기 전에 끊기면 파일 시스템 손상·부팅 실패 발생
 
 ```bash
 # Flush filesystem buffers and halt the system
@@ -797,6 +797,15 @@ sudo reboot
 
 - **P/E 사이클**(Program/Erase): 플래시 메모리 블록을 지우고 다시 쓸 수 있는 횟수이며, 한도가 있음
 - **쓰기를 줄이는 방법**(상용 제품):
-  - 임시 파일과 잦은 로그는 RAM 기반 파일시스템(`tmpfs`)에 기록
-  - 루트 파일시스템을 읽기 전용으로 마운트(예: `raspi-config`의 Overlay File System)
-  - 중요한 데이터는 외부 저장장치나 원격 서버로 주기적으로 전송
+  - 임시 파일과 잦은 로그는 RAM 기반 파일 시스템(`tmpfs`)에 기록
+  - 루트 파일 시스템을 읽기 전용으로 마운트(예: `raspi-config`의 Overlay File System)
+  - 중요한 데이터는 외부 저장 장치나 원격 서버로 주기적으로 전송
+
+---
+
+## 참고 자료 (References)
+
+- **Raspberry Pi 공식 문서**: [https://www.raspberrypi.com/documentation/](https://www.raspberrypi.com/documentation/)
+- **Raspberry Pi Imager**: [https://www.raspberrypi.com/software/](https://www.raspberrypi.com/software/)
+- **Static IPv4 with NetworkManager (ohyaan)**: [https://ohyaan.github.io/basic-operations/networking_setup_and_management_for_raspberry_pi/#static-ipv4-with-networkmanager](https://ohyaan.github.io/basic-operations/networking_setup_and_management_for_raspberry_pi/#static-ipv4-with-networkmanager)
+- **lgpio 라이브러리 문서**: [https://abyz.me.uk/lg/lgpio.html](https://abyz.me.uk/lg/lgpio.html)

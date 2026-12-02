@@ -18,7 +18,7 @@
 
 ---
 
-## 임베디드 시스템의 정의 (Cont'd - 1)
+## 임베디드 시스템의 정의 (Definition) (Cont'd)
 
 ### 범용 시스템과의 비교
 
@@ -43,7 +43,7 @@
 
 ---
 
-## 임베디드 시스템의 제약 (Cont'd - 1)
+## 임베디드 시스템의 제약 (Constraints) (Cont'd - 1)
 
 ### 실시간성 (Real-Time)
 
@@ -56,7 +56,7 @@
 
 ---
 
-## 임베디드 시스템의 제약 (Cont'd - 2)
+## 임베디드 시스템의 제약 (Constraints) (Cont'd - 2)
 
 ### 개발과 설계에 미치는 영향
 
@@ -82,7 +82,7 @@
 
 ---
 
-## 임베디드 시스템의 구성 (Cont'd - 1)
+## 임베디드 시스템의 구성 (Components) (Cont'd)
 
 ### 주요 주변장치 (Peripherals)
 
@@ -130,7 +130,7 @@
 
 ---
 
-## 임베디드 시스템의 응용 (Cont'd - 1)
+## 임베디드 시스템의 응용 (Applications) (Cont'd)
 
 ### 최근 기술 동향 (Recent Trends)
 
@@ -164,7 +164,7 @@
 
 ---
 
-## 베어메탈 (Cont'd - 1)
+## 베어메탈 (BM, Bare Metal) (Cont'd - 1)
 
 ```c
 int main() {
@@ -185,7 +185,7 @@ int main() {
 
 ---
 
-## 베어메탈 (Cont'd - 2)
+## 베어메탈 (BM, Bare Metal) (Cont'd - 2)
 
 ### 베어메탈과 Linux의 GPIO 접근 비교
 
@@ -200,7 +200,7 @@ int main() {
 
 ---
 
-## 베어메탈 (Cont'd - 3)
+## 베어메탈 (BM, Bare Metal) (Cont'd - 3)
 
 ### 장단점 비교 (Trade-Offs)
 
@@ -230,7 +230,7 @@ int main() {
 
 ---
 
-## RTOS (Cont'd - 1)
+## RTOS (Real-Time Operating System) (Cont'd - 1)
 
 ```c
 #include "FreeRTOS.h"
@@ -257,7 +257,7 @@ void NetworkTask(void* arg) {
 
 ---
 
-## RTOS (Cont'd - 2)
+## RTOS (Real-Time Operating System) (Cont'd - 2)
 
 ### FreeRTOS의 주요 기능
 
@@ -270,7 +270,7 @@ void NetworkTask(void* arg) {
 
 ---
 
-## RTOS (Cont'd - 3)
+## RTOS (Real-Time Operating System) (Cont'd - 3)
 
 ### 태스크 스케줄링 메커니즘 (Task Scheduling)
 
@@ -288,7 +288,7 @@ void NetworkTask(void* arg) {
 
 ---
 
-## 범용 OS (Cont'd - 1)
+## 범용 OS (General-Purpose OS) (Cont'd)
 
 ### 하드웨어 요구와 실시간성 한계
 
@@ -331,7 +331,7 @@ void NetworkTask(void* arg) {
 
 ---
 
-## 저전력 플랫폼 (Cont'd - 1)
+## 저전력 플랫폼 (Low-Power Platforms) (Cont'd - 1)
 
 ### 배터리 수명 추정 (Battery Life)
 
@@ -343,7 +343,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 
 ---
 
-## 저전력 플랫폼 (Cont'd - 2)
+## 저전력 플랫폼 (Low-Power Platforms) (Cont'd - 2)
 
 ### 전류 프로파일 분석 (Current Consumption vs Time)
 
@@ -364,7 +364,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 
 ---
 
-## 저전력 설계의 원칙 (Cont'd - 1)
+## 저전력 설계의 원칙 (Low-Power Design) (Cont'd)
 
 ### 운영체제와 저전력
 
@@ -380,9 +380,9 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 | **교육용 MCU** | Raspberry Pi Pico 2(RP2350) | 베어메탈 / RTOS |
 | **산업·범용 MCU** | STMicroelectronics STM32 | 베어메탈 / RTOS |
 | **무선 특화 MCU** | Espressif ESP32 | RTOS(ESP-IDF) |
-| **산업용 MPU** | NXP i.MX 시리즈 | Embedded Linux |
-| **고성능 SBC용 SoC** | Rockchip RK3588 | Embedded Linux / Android |
-| **엣지 AI 모듈** | NVIDIA Jetson | Embedded Linux(JetPack) |
+| **산업용 MPU** | NXP i.MX 시리즈 | 임베디드 Linux |
+| **고성능 SBC용 SoC** | Rockchip RK3588 | 임베디드 Linux / Android |
+| **엣지 AI 모듈** | NVIDIA Jetson | 임베디드 Linux(JetPack) |
 | **고성능 모바일 AP** | Qualcomm Snapdragon | Linux / Android |
 | **교육·프로토타이핑** | Raspberry Pi | Raspberry Pi OS(Linux) |
 
@@ -433,7 +433,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 
 | 항목 | 내용 |
 | :--- | :--- |
-| **하드웨어 구성** | Cortex-M33 2개 또는 RISC-V(Hazard3) 2개 중 선택해 부팅 + [PIO](https://tutoduino.fr/en/pio-rp2040-en/) |
+| **하드웨어 구성** | Cortex-M33 2개 또는 RISC-V(Hazard3) 2개 중 선택해 부팅 + PIO |
 | **소프트웨어 환경** | 베어메탈(C/C++ SDK), FreeRTOS, MicroPython |
 | **장점** | PIO가 CPU 개입 없이 정밀한 타이밍의 입출력 신호를 생성 |
 | **주요 적용 분야** | 임베디드 교육, 사용자 정의 통신 인터페이스 구현, 고속 신호 수집 |
@@ -468,7 +468,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 | 항목 | 내용 |
 | :--- | :--- |
 | **하드웨어 구성** | Arm 기반 Kryo CPU + Adreno GPU + Hexagon DSP/NPU |
-| **소프트웨어 환경** | Embedded Linux, Android, QNX(차량용 실시간 OS) |
+| **소프트웨어 환경** | 임베디드 Linux, Android, QNX(차량용 실시간 OS) |
 | **장점** | 작업 특성에 맞는 연산 장치에 일을 나눠 전력 대비 성능을 높임 |
 | **주요 적용 분야** | 서비스 로봇, 차량용 디지털 콕핏, XR 기기, 드론 |
 
@@ -502,7 +502,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 | 비교 항목 | NXP i.MX 시리즈 | Rockchip RK3588 |
 | :--- | :--- | :--- |
 | **프로세서** | Cortex-A53/A55 + 실시간 제어용 Cortex-M | Cortex-A76 4개 + A55 4개 + 6 TOPS NPU |
-| **지원 OS** | Linux(Yocto Project, Buildroot) | Embedded Linux, Android |
+| **지원 OS** | Linux(Yocto Project, Buildroot) | 임베디드 Linux, Android |
 | **장점** | 10~15년 장기 공급, CAN-FD·TSN 지원(일부 모델) | 8K 영상 하드웨어 코덱, 다중 카메라 입력 |
 | **적용 분야** | 산업 자동화 제어반, 의료 장비, 차량용 제어 모듈 | 고성능 SBC, 키오스크, 엣지 AI 게이트웨이 |
 
@@ -510,7 +510,7 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 
 ---
 
-## 임베디드 Linux SoC (Cont'd - 1)
+## 임베디드 Linux SoC (NXP i.MX / Rockchip RK3588) (Cont'd)
 
 ### 관련 용어
 
@@ -549,3 +549,12 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 5. **양산 수량이 많고 원가(BOM) 제약이 엄격**한가? → **기능에 맞춘 특화 SoC가 경제적**
 
 > 기능 요구(통신, UI)와 비기능 제약(실시간성, 소비 전력, 제조 원가)이 플랫폼 선택을 결정
+
+---
+
+## 참고 자료 (References)
+
+- **STM32F103C8 제품 페이지 (STMicroelectronics)**: [https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html)
+- **RP2350 Datasheet (Raspberry Pi Ltd)**: [https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+- **PIO on the RP2040 (tutoduino)**: [https://tutoduino.fr/en/pio-rp2040-en/](https://tutoduino.fr/en/pio-rp2040-en/)
+- **FreeRTOS 공식 문서**: [https://www.freertos.org/](https://www.freertos.org/)
