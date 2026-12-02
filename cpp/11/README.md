@@ -118,7 +118,7 @@
 - `<utility>` 헤더에 정의되어 있는 함수로, **전달인자가 이동될 수 있도록 *rvalue reference*로 타입 변환**
   - `std::move` 자체는 아무것도 이동하지 않으며, 실제 이동은 이동 생성자나 이동 대입 연산자가 수행
 
-[//]: # "INCLUDE: ./cpp/11/src/03_move.cc --from 7 --to 15 --no-comment"
+[//]: # "INCLUDE: ./cpp/11/src/03_move.cc --from 10 --to 18 --no-comment"
 
 ---
 

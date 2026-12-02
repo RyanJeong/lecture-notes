@@ -2,6 +2,9 @@
 #include <string>
 #include <utility>  // for std::move
 
+// The example discards results on purpose to show what std::move does not do.
+#pragma GCC diagnostic ignored "-Wunused-result"
+
 int main() {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   std::string s1 = "Hello, World!";

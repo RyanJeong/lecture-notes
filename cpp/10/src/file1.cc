@@ -14,9 +14,9 @@ void Foo() {
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-  input_stream.is_open();
-  output_stream.is_open();
-  input_output_stream.is_open();
+  if (!input_stream.is_open()) return;
+  if (!output_stream.is_open()) return;
+  if (!input_output_stream.is_open()) return;
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */

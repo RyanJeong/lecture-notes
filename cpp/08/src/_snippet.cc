@@ -5,7 +5,7 @@ void Snippet1() {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   try {
     std::string str("Hello");
-    str.at(10);  // This will throw std::out_of_range
+    std::cout << str.at(10);  // This will throw std::out_of_range
 
     std::stoi(str);  // This will throw std::invalid_argument, but it won't be
                      // executed because the previous line throws an exception.
