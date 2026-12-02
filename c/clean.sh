@@ -65,10 +65,12 @@ main() {
     remove_if_exists "${file}"
   done < <(find "${SCRIPT_DIR}" -type f -name "*.o" -print0)
 
-  # Remove extensionless executables (binary files without a dot in filename)
+  # Remove extensionless executables (Makefile build outputs). The execute bit
+  # and the name filters keep tracked files such as Dockerfile safe.
   while IFS= read -r -d '' file; do
     remove_if_exists "${file}"
-  done < <(find "${SCRIPT_DIR}" -type f ! -name '*.*' ! -name 'Makefile' -print0)
+  done < <(find "${SCRIPT_DIR}" -type f ! -name '*.*' ! -name 'Makefile' \
+    ! -name 'Dockerfile' -perm -u+x -print0)
 
   # Remove error_file_lists.txt
   while IFS= read -r -d '' file; do

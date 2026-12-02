@@ -20,7 +20,6 @@ class User {
 
 int main() {
   User u;
-  u.SetName("Alice");  // "Alice" is a string literal (has a static memory
-                       // address), passed as a reference (const char*&).
+  u.SetName("Alice");  // T is deduced as const char (&)[6].
   return 0;
 }

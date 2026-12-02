@@ -10,7 +10,7 @@ int main(void)
 {
     int value = 3;
 
-    /* `square(value)` is a caller. It returns a double; %f is needed */
+    /* main() is the caller; square(value) returns a double, so %f is used */
     printf("Square of %d is %.2f\n", value, square(value));
 
     return 0;

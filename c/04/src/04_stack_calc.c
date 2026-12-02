@@ -28,7 +28,7 @@ int main(void)
             break;
         case '-':
             op2 = pop();
-            push(pop() - op2); /* push(pop() - pop()): UB! */
+            push(pop() - op2); /* push(pop() - pop()): unspecified order */
             break;
         case '/':
             op2 = pop();

@@ -33,7 +33,7 @@ void snippet2(void)
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     /* Missing function declaration; both return types are assumed to be int */
     int foo_val = foo();    /* OK: foo() returns 100 */
-    double bar_val = bar(); /* Error: bar() returns garbage (not 3.14) */
+    double bar_val = bar(); /* UB: bar() is assumed to return int (not 3.14) */
 #endif                      /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
     (void) foo_val; /* To avoid unused variable warning */
@@ -94,8 +94,8 @@ void func(void)
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 /* file2.c */
 extern int g_foo; /* `extern` is required to use `g_foo` defined in file1.c */
-extern int g_bar; /* `g_bar` is not visible here because it has internal linkage
-                     -> compile error */
+extern int g_bar; /* `g_bar` has internal linkage in file1.c, so no definition
+                     is visible -> link error (undefined reference) */
 #endif            /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 0  /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
@@ -141,16 +141,16 @@ double get_pi(void)
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 /* my_math.i */
-double get_pi(void);
+int add(int a, int b);
 double get_pi(void)
 {
-    return 3.14;
+    return 3.14159;
 }
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 0  /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 /* grandparent.h */
-int func()
+int func(void)
 {
     return 100;
 }
@@ -169,17 +169,17 @@ int func()
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 /* grandparent.h */
-#ifndef __GRANDPARENT_H__
-#define __GRANDPARENT_H__
-int func()
+#ifndef GRANDPARENT_H
+#define GRANDPARENT_H
+int func(void)
 {
     return 100;
 }
-#endif /* __GRANDPARENT_H__ */
+#endif /* GRANDPARENT_H */
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 0              /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-#include <stdio.h> /* absolute path to a standard header file */
+#include <stdio.h> /* standard header: searched in system include paths */
 
 #include "my_proj.h" /* relative path to a user-defined header file */
 
@@ -230,7 +230,7 @@ void snippet6(int i, int j)
 void snippet7(int x)
 {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-    /* The two format-specifier strings of `printf` are actually the same */
+    /* The two format strings of `printf` are the same after concatenation */
     printf("Integer variable "
            "x"
            " is %d\n",
@@ -240,6 +240,9 @@ void snippet7(int x)
 }
 
 #if 0 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
+#define SYSV 1
+#define BSD 2
+#define MSDOS 3
 #define SYSTEM MSDOS
 
 #if SYSTEM == SYSV

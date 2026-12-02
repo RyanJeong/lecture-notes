@@ -7,7 +7,48 @@ on:
     branches: [main, dev]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes the running build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Unit tests for the repository scripts (see tests/README.md). They stub
+  # marp and poppler, so only the compilers used by check_syntax.sh are needed.
+  tests:
+    name: script tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install compilers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc g++ clang make
+
+      - name: Run tests
+        run: |
+          set -uo pipefail
+          failed=()
+          for t in tests/test_*.sh; do
+            echo "::group::${t}"
+            if bash "${t}"; then
+              echo "::endgroup::"
+            else
+              echo "::endgroup::"
+              echo "::error title=test failed::${t}"
+              failed+=("${t}")
+            fi
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            printf 'FAILED: %s\n' "${failed[@]}"
+            exit 1
+          fi
+
   # A course is any top-level directory owning a check_syntax.sh, so adding a
   # new course needs no change to this workflow.
   discover:
@@ -49,14 +90,21 @@ jobs:
         with:
           node-version: '22'
 
-      # poppler-utils : pdfinfo, pdftoppm  (check_and_release.sh)
+      # poppler-utils : pdfinfo, pdftohtml, pdftoppm  (check_and_release.sh)
       # imagemagick   : convert, identify  (check_and_release.sh)
       # fonts-noto-cjk: Korean glyphs; without them slides render as tofu
       #                 boxes and the content-area measurement is meaningless.
+      # gcc/g++/clang/make: c, cpp and mep check_syntax.sh (gcc, g++, clang++)
+      #                 and the Makefiles under src/. Installed explicitly
+      #                 rather than relying on the runner image.
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            gcc \
+            g++ \
+            clang \
+            make \
             poppler-utils \
             imagemagick \
             fonts-noto-cjk \
@@ -94,8 +142,6 @@ jobs:
 
           failed=()
           for dir in "${LANG_DIR}"/[0-9][0-9]; do
-            ch="$(basename "${dir}")"
-
             echo "::group::build ${dir}"
             if ./build.sh "${dir}/README.md" "${dir}/temp.md" "${dir}/temp.pdf"; then
               echo "::endgroup::"
@@ -136,8 +182,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: syntax-errors-${{ matrix.lang }}
-          path: |
-            c/error_file_lists.txt
-            cpp/error_file_lists.txt
+          path: ${{ matrix.lang }}/error_file_lists.txt
           if-no-files-found: ignore
           retention-days: 7

@@ -26,7 +26,7 @@ int main(void)
 /* getline: get line into s, return length */
 int getline(char s[], int lim)
 {
-    int c, i = 0;
+    int c = 0, i = 0;
 
     while ((--lim > 0) && ((c = getchar()) != EOF) && (c != '\n'))
         s[i++] = c;

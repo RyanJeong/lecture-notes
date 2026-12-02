@@ -10,7 +10,7 @@ int main(void)
     } u;
 
     u.i = 0x12345678;
-    /* &u.i: 0x08AF53DC, u.i: 12345678 */
+    /* little-endian, &u.i: 0x08AF53DC, u.i: 12345678 */
     /* &u.s: 0x08AF53DC, u.s: 5678 */
     /* &u.c: 0x08AF53DC, u.c: 78 */
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */

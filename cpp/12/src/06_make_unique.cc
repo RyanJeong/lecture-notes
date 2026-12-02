@@ -1,5 +1,5 @@
 #include <iostream>
-#include <memory>  // fot std::unique_ptr, std::make_unique
+#include <memory>  // for std::unique_ptr, std::make_unique
 
 class MyObject {
  public:

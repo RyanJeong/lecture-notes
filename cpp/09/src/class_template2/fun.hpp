@@ -1,5 +1,6 @@
 #pragma once
 
+#if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 template <typename T>
 class Fun {
   T data_;
@@ -11,6 +12,7 @@ class Fun {
   T get() const { return data_; }
   void set(const T& data) { data_ = data; }
 };
+#endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #if 0  /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 template <typename T>

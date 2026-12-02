@@ -13,7 +13,7 @@ class Student : public Person {
   double gpa_;
 
  public:
-  // Function override
+  // Redeclared: hides Person::set
   void set(int64_t id) { Person::set(id); }
 
   // Function overload

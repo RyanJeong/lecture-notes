@@ -7,7 +7,7 @@
 #   ./clean.sh
 #
 # Description:
-#   Run clean.sh for both c/ and cpp/ subdirectories.
+#   Run clean.sh in every course directory (any top-level <course>/clean.sh).
 #
 # Options:
 #   -h, --help   Show this help message

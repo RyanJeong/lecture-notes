@@ -21,9 +21,8 @@ class Student : public Person {
 int main() {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   Person* ptr = new Student("John", 3.8);
-  delete ptr;  // It does not correctly delete `Student` because the type of the
-               // `ptr` is `Person*`; destructor of `Student` is not called.
-               // Memory leak occurs.
+  delete ptr;  // Undefined behavior: `Person` has a non-virtual destructor,
+               // so deleting a `Student` through `Person*` is invalid.
 #endif         /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
   (void) ptr;  // Avoid unused variable warning.

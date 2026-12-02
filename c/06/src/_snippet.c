@@ -18,7 +18,7 @@ void snippet1(void)
     (void) p2; /* Suppress unused variable warning */
 
 #if 1        /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-    struct { /* Declare an anonymous structure tpye (not reuseable) */
+    struct { /* Declare an untagged structure type (not reusable) */
         int x;
         int y;
     } p3; /* Not reusable: the type has no name */
@@ -154,7 +154,7 @@ char *str = GREETINGS;            /* lookup("GREETINGS") -> "Hello, World!" */
 #endif                            /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
 #include <stdlib.h> /* for malloc() */
-
+#include <limits.h> /* for UINT_MAX */
 #define MAXLINES 1000 /* max #lines to be sorted */
 
 void snippet4(void)
@@ -241,13 +241,13 @@ void snippet6(void)
 }
 
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-/* ImU64: machine-independent 64-bit unsigned integer type using typedef */
-#ifdef _MSC_VER
-/* 64-bit unsigned integer for Microsoft compilers */
-typedef unsigned __int64 ImU64;
+/* U32: 32-bit unsigned integer type chosen by the data model */
+#if UINT_MAX == 0xFFFFFFFF
+/* unsigned int is 32 bits (ILP32, LP64, LLP64) */
+typedef unsigned int U32;
 #else
-/* 64-bit unsigned integer for other compilers */
-typedef unsigned long long ImU64;
+/* unsigned int is 16 bits; unsigned long is at least 32 bits */
+typedef unsigned long U32;
 #endif
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 

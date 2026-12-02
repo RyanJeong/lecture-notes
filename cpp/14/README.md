@@ -1,4 +1,5 @@
 <!-- _class: lead -->
+
 # 객체지향프로그래밍
 
 ## C++ STL (Standard Template Library)
@@ -9,14 +10,14 @@
 
 ## STL 개요 및 구조
 
-- C++ 표준 라이브러리의 핵심 파트
+- C++ 표준 라이브러리의 핵심 부분
 - 제네릭 프로그래밍(generic programming) 기법 적용
 - 재사용 가능한 클래스와 함수의 집합
 
 ### STL 핵심 가치
 
 - **Reusability**: 컨테이너는 `int`, `string`, 사용자 정의 클래스 등 모든 데이터 타입 지원
-- **Efficiency**: 템플릿 사용으로 컴파일 타임에 코드 생성 → 런타임 오버헤드 최소화
+- **Efficiency**: 템플릿 사용으로 컴파일 시점에 코드 생성 → 런타임 오버헤드 최소화
 - **Modularity**: 컨테이너(데이터 저장)와 알고리즘(데이터 처리)이 반복자 인터페이스를 통해 분리
   - *N*개의 컨테이너와 *M*개의 알고리즘이 주어졌을 때, *N+M*의 노력으로 *N×M*개 조합 구현 가능
 
@@ -50,13 +51,14 @@
   - 알고리즘 함수들은 컨테이너를 직접 알지 못함
   - 오직 반복자를 통해서만 데이터에 접근
   - 컨테이너를 `vector`에서 `list`로 변경해도 탐색(`find`) 코드 **수정 불필요**
-    - 단, `std::sort`는 random access iterator를 요구하므로 `list`에서는 `list::sort` 멤버 함수를 사용해야 함
+    - 단, `std::sort`는 random access iterator를 요구
+      - `list`에서는 `list::sort` 멤버 함수를 사용해야 함
 
 ---
 
 ## Iterators (반복자) (Cont'd - 1)
 
-[//]: # (INCLUDE: ./cpp/14/src/iter.hpp --from 4 --to 26 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/iter.hpp --from 4 --to 26 --no-comment"
 
 ---
 
@@ -64,11 +66,12 @@
 
 ![center](img/02-image-2.png)
 
-- **Input Iterator(입력 반복자)**: 컨테이너에서 순방향으로 읽기만 가능
-- **Output Iterator(출력 반복자)**: 컨테이너에 순방향으로 쓰기만 가능
-- **Forward Iterator(전진 반복자)**: 순방향으로 읽기/쓰기 모두 가능
-- **Bidirectional Iterator(양방향 반복자)**: 양방향으로 읽기/쓰기 모두 가능
-- **Random Access Iterator(임의 접근 반복자)**: 배열처럼 임의 위치에서 읽기/쓰기/비교 모두 가능
+- **Input Iterator(입력 반복자)**: 순방향 단일 패스 읽기 지원
+- **Output Iterator(출력 반복자)**: 순방향 단일 패스 쓰기 지원
+- **Forward Iterator(전진 반복자)**: 순방향 다중 패스 이동 지원
+- **Bidirectional Iterator(양방향 반복자)**: 순방향과 역방향 이동 지원
+- **Random Access Iterator(임의 접근 반복자)**: 상수 시간 임의 이동과 거리 계산 지원
+- 요소 수정 가능 여부는 반복자 카테고리가 아니라 참조 타입의 상수성에 따라 결정
 
 ---
 
@@ -76,15 +79,15 @@
 
 ### 반복자 카테고리 및 기능
 
-- 하드웨어적 제약이나 자료구조의 특징에 따라 지원하는 연산이 상이
+- 자료구조의 특징에 따라 지원하는 연산이 다름
 
-| Category | Read | Write | Movement | Speed | Container Examples |
-| :--- | :---: | :---: | :--- | :--- | :--- |
-| **Input** | ✓ | ✗ | Forward (`i++`) | Sequential | `istream_iterator` |
-| **Output** | ✗ | ✓ | Forward (`i++`) | Sequential | `ostream_iterator` |
-| **Forward** | ✓ | ✓ | Forward (`i++`) | Sequential | `forward_list` |
-| **Bidirectional** | ✓ | ✓ | Both (`i++`, `i--`) | Sequential | `list`, `map`, `set` |
-| **Random Access** | ✓ | ✓ | Both + Jump (`i+n`, `i[n]`) | Direct | `vector`, `deque`, `array` |
+| Category          | Read | Write | Movement                    | Speed      | Container Examples         |
+| :---------------- | :--: | :---: | :-------------------------- | :--------- | :------------------------- |
+| **Input**         |  ✓   |   ✗   | Forward (`i++`)             | Sequential | `istream_iterator`         |
+| **Output**        |  ✗   |   ✓   | Forward (`i++`)             | Sequential | `ostream_iterator`         |
+| **Forward**       |  ✓   |   ✓   | Forward (`i++`)             | Sequential | `forward_list`             |
+| **Bidirectional** |  ✓   |   ✓   | Both (`i++`, `i--`)         | Sequential | `list`, `map`, `set`       |
+| **Random Access** |  ✓   |   ✓   | Both + Jump (`i+n`, `i[n]`) | Direct     | `vector`, `deque`, `array` |
 
 ### 주의사항
 
@@ -109,7 +112,7 @@
 
 ## Sequence Containers (시퀀스 컨테이너) (Cont'd - 1)
 
-[//]: # (INCLUDE: ./cpp/14/src/vector.hpp --from 4 --to 24 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/vector.hpp --from 4 --to 24 --no-comment"
 
 ---
 
@@ -132,7 +135,7 @@
 
 ## Sequence Containers (시퀀스 컨테이너) (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/14/src/00_vector.cc)
+[//]: # "INCLUDE: ./cpp/14/src/00_vector.cc"
 
 ---
 
@@ -148,7 +151,7 @@
 
 ## Sequence Containers (시퀀스 컨테이너) (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/14/src/deque.hpp --from 6 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/deque.hpp --from 6 --to 25 --no-comment"
 
 ---
 
@@ -160,7 +163,7 @@
 - Random access iterator 제공
 - 벡터처럼 인덱스 접근 가능하나, 중간 삽입/삭제는 여전히 느림
 
-[//]: # (INCLUDE: ./cpp/14/src/01_deque.cc)
+[//]: # "INCLUDE: ./cpp/14/src/01_deque.cc"
 
 ---
 
@@ -176,7 +179,7 @@
 
 ## Sequence Containers (시퀀스 컨테이너) (Cont'd - 8)
 
-[//]: # (INCLUDE: ./cpp/14/src/list.hpp --from 4 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/list.hpp --from 4 --to 25 --no-comment"
 
 ---
 
@@ -185,7 +188,7 @@
 ### `std::list` 특징
 
 - Bidirectional iterator 제공(random access 불가)
-- 임의 접근(`[]`) 불가능 - $O(n)$ 소요
+- 첨자 연산(`[]`)을 제공하지 않으며 반복 이동을 통한 접근은 $O(n)$
 - 반복자(위치)만 알면 삽입/삭제 매우 빠름($O(1)$)
 - 앞/뒤 모두 $O(1)$ 추가/삭제 가능
 
@@ -204,7 +207,7 @@
 
 ## Sequence Containers (시퀀스 컨테이너) (Cont'd - 11)
 
-[//]: # (INCLUDE: ./cpp/14/src/02_list.cc)
+[//]: # "INCLUDE: ./cpp/14/src/02_list.cc"
 
 ---
 
@@ -212,12 +215,12 @@
 
 ### 선택 기준
 
-| Scenario | Container Choice | Reason |
-| :--- | :--- | :--- |
-| Frequent index access | `vector` | $O(1)$ access speed |
-| Front/back insertion/deletion | `deque` | Both $O(1)$ |
-| Modification in middle only | `list` | Insertion/deletion $O(1)$ |
-| Iterator stability needed | `list` | Only deleted node invalidated |
+| Scenario                      | Container Choice | Reason                        |
+| :---------------------------- | :--------------- | :---------------------------- |
+| Frequent index access         | `vector`         | $O(1)$ access speed           |
+| Front/back insertion/deletion | `deque`          | Both $O(1)$                   |
+| Modification in middle only   | `list`           | Insertion/deletion $O(1)$     |
+| Iterator stability needed     | `list`           | Only deleted node invalidated |
 
 #### Iterator Stability
 
@@ -236,13 +239,13 @@
 - **기존 컨테이너의 기능을 제한하여 특정 자료구조처럼 동작하도록 만든 래퍼(wrapper) 클래스**
   - 반복자를 제공하지 않고, `find()`, `sort()` 등 알고리즘 사용 불가
 
-### `std::stack` - LIFO (Last In First Out)
+### `std::stack` - LIFO (Last-In, First-Out)
 
 - 기본 자료구조: `deque`
   - `vector`, `list`로 변경 가능
 - 맨 위(top)에서만 추가/삭제
 
-[//]: # (INCLUDE: ./cpp/14/src/stack.hpp --from 6 --to 17 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/stack.hpp --from 6 --to 17 --no-comment"
 
 ---
 
@@ -250,19 +253,19 @@
 
 - 스택을 활용한 괄호 쌍 검증
 
-[//]: # (INCLUDE: ./cpp/14/src/03_stack.cc)
+[//]: # "INCLUDE: ./cpp/14/src/03_stack.cc"
 
 ---
 
 ## Container Adapters (컨테이너 어댑터) (Cont'd - 2)
 
-### `std::queue` - FIFO (First In First Out)
+### `std::queue` - FIFO (First-In, First-Out)
 
 - 기본 자료구조: `deque`
   - `list`로 변경 가능(`vector`는 불가능, front 제거 기능 없음)
 - Front에서 삭제, back에서 추가
 
-[//]: # (INCLUDE: ./cpp/14/src/queue.hpp --from 6 --to 16 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/queue.hpp --from 6 --to 16 --no-comment"
 
 ---
 
@@ -270,13 +273,13 @@
 
 - 큐를 활용한 미로 탈출
 
-[//]: # (INCLUDE: ./cpp/14/src/04_queue.cc --to 21)
+[//]: # "INCLUDE: ./cpp/14/src/04_queue.cc --to 21"
 
 ---
 
 ## Container Adapters (컨테이너 어댑터) (Cont'd - 4)
 
-[//]: # (INCLUDE: ./cpp/14/src/04_queue.cc --from 22)
+[//]: # "INCLUDE: ./cpp/14/src/04_queue.cc --from 22"
 
 ---
 
@@ -294,7 +297,7 @@
 
 ## Container Adapters (컨테이너 어댑터) (Cont'd - 6)
 
-[//]: # (INCLUDE: ./cpp/14/src/priority_queue.hpp --from 8 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/priority_queue.hpp --from 8 --to 25 --no-comment"
 
 ---
 
@@ -302,7 +305,7 @@
 
 - Max-heap 예시
 
-[//]: # (INCLUDE: ./cpp/14/src/05_priority_queue-max-heap.cc)
+[//]: # "INCLUDE: ./cpp/14/src/05_priority_queue-max-heap.cc"
 
 ---
 
@@ -310,7 +313,7 @@
 
 - Min-heap 예시
 
-[//]: # (INCLUDE: ./cpp/14/src/06_priority_queue-min-heap.cc)
+[//]: # "INCLUDE: ./cpp/14/src/06_priority_queue-min-heap.cc"
 
 ---
 
@@ -318,12 +321,12 @@
 
 - 컨테이너 어댑터 기능 비교
 
-| Function | Stack | Queue | Priority Queue | Description |
-| :--- | :---: | :---: | :---: | :--- |
-| **Push** | ✓ | ✓ | ✓ | Insert data |
-| **Pop** | ✓ | ✓ | ✓ | Remove data (no return value) |
-| **Top** | ✓ | ✗ | ✓ | Access top element |
-| **Front/Back** | ✗ | ✓ | ✗ | Access queue front/back |
+| Function       | Stack | Queue | Priority Queue | Description                   |
+| :------------- | :---: | :---: | :------------: | :---------------------------- |
+| **Push**       |   ✓   |   ✓   |       ✓        | Insert data                   |
+| **Pop**        |   ✓   |   ✓   |       ✓        | Remove data (no return value) |
+| **Top**        |   ✓   |   ✗   |       ✓        | Access top element            |
+| **Front/Back** |   ✗   |   ✓   |       ✗        | Access queue front/back       |
 
 ---
 
@@ -331,17 +334,18 @@
 
 - Key를 이용해 데이터를 저장하고 검색하는 컨테이너
 
-### Ordered Containers: `std::map` 과 `std::set`
+### Ordered Containers: `std::map`과 `std::set`
 
-- 균형 이진 트리(red-black tree)를 사용하여 **항상 정렬된 상태 유지**
+- 비교 함수에 따라 **항상 정렬된 상태 유지**
+- 일반적으로 균형 이진 탐색 트리로 구현되지만 구체적인 자료구조는 표준이 규정하지 않음
 - 삽입, 삭제, 검색 모두 $O(\log N)$
 
-| Feature | `map` | `set` |
-| :--- | :--- | :--- |
-| **Stored Data** | Key-Value pair | Key only |
-| **Duplicates** | No key duplicates | No duplicates |
-| **Access** | `m[key]` or `m.at(key)` | Iterator only |
-| **Use Case** | Dictionary, variable storage | Set, duplicate removal |
+| Feature         | `map`                        | `set`                  |
+| :-------------- | :--------------------------- | :--------------------- |
+| **Stored Data** | Key-Value pair               | Key only               |
+| **Duplicates**  | No key duplicates            | No duplicates          |
+| **Access**      | `m[key]` or `m.at(key)`      | Iterator only          |
+| **Use Case**    | Dictionary, variable storage | Set, duplicate removal |
 
 ---
 
@@ -359,7 +363,7 @@
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/14/src/map.hpp --from 4 --to 23 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/map.hpp --from 4 --to 23 --no-comment"
 
 ---
 
@@ -367,15 +371,15 @@
 
 ### `operator[]`의 두 가지 의미
 
-[//]: # (INCLUDE: ./cpp/14/src/07_map_indexing.cc)
+[//]: # "INCLUDE: ./cpp/14/src/07_map_indexing.cc"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 5)
 
-- 사용자 정의형을 담는 `std::map` 객체
+- 사용자 정의 타입을 담는 `std::map` 객체
 
-[//]: # (INCLUDE: ./cpp/14/src/08_map.cc)
+[//]: # "INCLUDE: ./cpp/14/src/08_map.cc"
 
 ---
 
@@ -383,13 +387,13 @@
 
 - 단어 빈도수 분석
 
-[//]: # (INCLUDE: ./cpp/14/src/09_word_freq.cc)
+[//]: # "INCLUDE: ./cpp/14/src/09_word_freq.cc"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 7)
 
-### Unordered Containers: `std::unordered_map` 과 `std::unordered_set`
+### Unordered Containers: `std::unordered_map`과 `std::unordered_set`
 
 - 해시 테이블(Hash Table)을 사용하며, **정렬되지 않음**
 - 평균: 삽입, 삭제, 검색 $O(1)$
@@ -397,7 +401,7 @@
 
 | Feature | Ordered | Unordered |
 | :--- | :--- | :--- |
-| **Structure** | Red-Black Tree | Hash Table |
+| **Structure** | Balanced BST (typically red-black tree) | Hash Table |
 | **Sorting** | Auto-sorted | Not sorted |
 | **Complexity** | Guaranteed $O(\log N)$ | Average $O(1)$, worst $O(n)$ |
 | **Memory** | Tree overhead | Bucket overhead |
@@ -413,33 +417,33 @@
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 9)
 
-- 사용자 정의형을 담는 `std::unordered_map` 객체
+- 사용자 정의 타입을 담는 `std::unordered_map` 객체
 
-[//]: # (INCLUDE: ./cpp/14/src/10_unordered_map.cc --to 19)
+[//]: # "INCLUDE: ./cpp/14/src/10_unordered_map.cc --to 19"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 10)
 
-[//]: # (INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 20 --to 27)
+[//]: # "INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 20 --to 27"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 11)
 
-[//]: # (INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 28 --to 43)
+[//]: # "INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 28 --to 43"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 12)
 
-[//]: # (INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 44 --to 63)
+[//]: # "INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 44 --to 63"
 
 ---
 
 ## Associative Containers (연관 컨테이너) (Cont'd - 13)
 
-[//]: # (INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 64)
+[//]: # "INCLUDE: ./cpp/14/src/10_unordered_map.cc --from 64"
 
 ---
 
@@ -447,12 +451,11 @@
 
 ### 알고리즘의 특징
 
-- `<algorithm>` 헤더에 정의된 템플릿 함수이며, **컨테이너 멤버 함수가 아닌 전역 함수**
-- **반복자 범위**(`begin`, `end`)를 인자로 받아 동작하며, **컨테이너의 내부 구조에 무관하게 작동**
+- `<algorithm>` 헤더에 정의된 함수 템플릿이며, **컨테이너의 멤버 함수가 아닌 `std` 이름 공간의 비멤버 함수**
+- **반복자 범위**(`begin`, `end`)를 전달인자로 받아 동작하며, **컨테이너의 내부 구조에 무관하게 작동**
 
-[//]: # (INCLUDE: ./cpp/14/src/snippet_algo.hpp --from 7 --to 15 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/14/src/snippet_algo.hpp --from 20 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/snippet_algo.hpp --from 7 --to 15 --no-comment"
+[//]: # "INCLUDE: ./cpp/14/src/snippet_algo.hpp --from 20 --to 25 --no-comment"
 
 ---
 
@@ -460,13 +463,13 @@
 
 ### 대표 알고리즘 - 검색
 
-| Algorithm | Function | Complexity | Notes |
-| :--- | :--- | :---: | :--- |
-| `find(first, last, val)` | Search value | $O(n)$ | Return first match |
-| `find_if(first, last, pred)` | Search by condition | $O(n)$ | Return first satisfying condition |
-| `binary_search(first, last, val)` | Binary search | $O(\log n)$ | Requires sorted range |
-| `lower_bound(first, last, val)` | Find lower bound | $O(\log n)$ | First position >= value |
-| `count(first, last, val)` | Count elements | $O(n)$ | Count matching value |
+| Algorithm                         | Function            | Complexity  | Notes                             |
+| :-------------------------------- | :------------------ | :---------: | :-------------------------------- |
+| `find(first, last, val)`          | Search value        |   $O(n)$    | Return first match                |
+| `find_if(first, last, pred)`      | Search by condition |   $O(n)$    | Return first satisfying condition |
+| `binary_search(first, last, val)` | Binary search       | $O(\log n)$ | Requires sorted range             |
+| `lower_bound(first, last, val)`   | Find lower bound    | $O(\log n)$ | First position >= value           |
+| `count(first, last, val)`         | Count elements      |   $O(n)$    | Count matching value              |
 
 ---
 
@@ -474,14 +477,14 @@
 
 ### 대표 알고리즘 - 정렬 및 수정
 
-| Algorithm | Function | Complexity | Notes |
-| :--- | :--- | :---: | :--- |
-| `sort(first, last)` | Sort | $O(n \log n)$ | Random Access Iterator required |
-| `stable_sort(first, last)` | Stable sort | $O(n \log n)$ | Preserve order of equal elements |
-| `reverse(first, last)` | Reverse | $O(n)$ | In-place modification |
-| `shuffle(first, last, rng)` | Random shuffle | $O(n)$ | RNG required |
-| `copy(first, last, dest)` | Copy | $O(n)$ | Destination must have capacity |
-| `transform(first, last, dest, op)` | Transform | $O(n)$ | Apply op to each element |
+| Algorithm                          | Function       |  Complexity   | Notes                            |
+| :--------------------------------- | :------------- | :-----------: | :------------------------------- |
+| `sort(first, last)`                | Sort           | $O(n \log n)$ | Random Access Iterator required  |
+| `stable_sort(first, last)`         | Stable sort    | $O(n \log n)$ | Preserve order of equal elements |
+| `reverse(first, last)`             | Reverse        |    $O(n)$     | In-place modification            |
+| `shuffle(first, last, rng)`        | Random shuffle |    $O(n)$     | RNG required                     |
+| `copy(first, last, dest)`          | Copy           |    $O(n)$     | Destination must have capacity   |
+| `transform(first, last, dest, op)` | Transform      |    $O(n)$     | Apply op to each element         |
 
 ---
 
@@ -489,12 +492,12 @@
 
 ### 대표 알고리즘 - 범위 연산
 
-| Algorithm | Function | Complexity |
-| :--- | :--- | :---: |
-| `min_element(first, last)` | Find minimum | $O(n)$ |
-| `max_element(first, last)` | Find maximum | $O(n)$ |
-| `all_of(first, last, pred)` | All satisfy condition | $O(n)$ |
-| `any_of(first, last, pred)` | Any satisfy condition | $O(n)$ |
+| Algorithm                   | Function              | Complexity |
+| :-------------------------- | :-------------------- | :--------: |
+| `min_element(first, last)`  | Find minimum          |   $O(n)$   |
+| `max_element(first, last)`  | Find maximum          |   $O(n)$   |
+| `all_of(first, last, pred)` | All satisfy condition |   $O(n)$   |
+| `any_of(first, last, pred)` | Any satisfy condition |   $O(n)$   |
 
 ---
 
@@ -504,23 +507,22 @@
 
 - 함수 포인터
 
-[//]: # (INCLUDE: ./cpp/14/src/11_algo.cc --from 7 --to 7 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/11_algo.cc --from 7 --to 7 --no-comment"
+[//]: # "INCLUDE: ./cpp/14/src/11_algo.cc --from 12 --to 13 --no-comment"
 
-[//]: # (INCLUDE: ./cpp/14/src/11_algo.cc --from 12 --to 13 --no-comment)
+- STL 내장 함수 객체(비교자, comparator, `<functional>` 헤더 필요)
 
-- STL 내장 함수 객체(comparator)(`<functional>` 헤더 파일 필요)
+[//]: # "INCLUDE: ./cpp/14/src/11_algo.cc --from 20 --to 21 --no-comment"
 
-[//]: # (INCLUDE: ./cpp/14/src/11_algo.cc --from 20 --to 21 --no-comment)
+- 람다 표현식(권장)
 
-- Lambda 표현식(권장)
-
-[//]: # (INCLUDE: ./cpp/14/src/11_algo.cc --from 28 --to 29 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/11_algo.cc --from 28 --to 29 --no-comment"
 
 ---
 
 ## Algorithms (알고리즘) (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/14/src/12_custom_sort.cc)
+[//]: # "INCLUDE: ./cpp/14/src/12_custom_sort.cc"
 
 ---
 
@@ -528,12 +530,12 @@
 
 ### Key Difference: Object Creation Location
 
-| Aspect | Push | Emplace |
-| :--- | :--- | :--- |
-| **Operation** | Create temporary → Copy to container | Create directly in container |
-| **Copy/Move** | 1 copy occurs | 0 copies (direct construction) |
-| **Efficiency** | Low | High |
-| **Syntax** | Pass object | Pass constructor arguments |
+| Aspect         | Push                         | Emplace                                     |
+| :------------- | :--------------------------- | :------------------------------------------ |
+| **Operation**  | Insert an existing object    | Construct from arguments at insertion point |
+| **Copy/Move**  | Copy or move the argument    | Usually direct construction                 |
+| **Efficiency** | Depends on argument and type | Can avoid a temporary object                |
+| **Syntax**     | Pass object                  | Pass constructor arguments                  |
 
 ---
 
@@ -541,7 +543,7 @@
 
 ### How Push Works
 
-[//]: # (INCLUDE: ./cpp/14/src/13_appendix_a1.cc)
+[//]: # "INCLUDE: ./cpp/14/src/13_appendix_a1.cc"
 
 ---
 
@@ -549,25 +551,25 @@
 
 ### How Emplace Works
 
-[//]: # (INCLUDE: ./cpp/14/src/14_appendix_a2.cc)
+[//]: # "INCLUDE: ./cpp/14/src/14_appendix_a2.cc"
 
 ---
 
 ## Appendix A. Push vs Emplace (Cont'd - 3)
 
-### Emplace Functions By Container
+### Emplace Functions by Container
 
-| Container | Push | Emplace |
-| :--- | :--- | :--- |
-| **Vector** | `push_back(obj)` | `emplace_back(args)` |
-| | `insert(pos, obj)` | `emplace(pos, args)` |
-| **Deque** | `push_back(obj)` | `emplace_back(args)` |
-| | `push_front(obj)` | `emplace_front(args)` |
-| | `insert(pos, obj)` | `emplace(pos, args)` |
-| **List** | `push_back(obj)` | `emplace_back(args)` |
-| | `push_front(obj)` | `emplace_front(args)` |
-| | `insert(pos, obj)` | `emplace(pos, args)` |
-| **Map/Set** | `insert(obj)` | `emplace(args)` |
+| Container   | Push               | Emplace               |
+| :---------- | :----------------- | :-------------------- |
+| **Vector**  | `push_back(obj)`   | `emplace_back(args)`  |
+|             | `insert(pos, obj)` | `emplace(pos, args)`  |
+| **Deque**   | `push_back(obj)`   | `emplace_back(args)`  |
+|             | `push_front(obj)`  | `emplace_front(args)` |
+|             | `insert(pos, obj)` | `emplace(pos, args)`  |
+| **List**    | `push_back(obj)`   | `emplace_back(args)`  |
+|             | `push_front(obj)`  | `emplace_front(args)` |
+|             | `insert(pos, obj)` | `emplace(pos, args)`  |
+| **Map/Set** | `insert(obj)`      | `emplace(args)`       |
 
 ---
 
@@ -575,103 +577,102 @@
 
 ### Practical Example
 
-[//]: # (INCLUDE: ./cpp/14/src/15_appendix_a3.cc --to 16)
+[//]: # "INCLUDE: ./cpp/14/src/15_appendix_a3.cc --to 16"
 
 ---
 
 ## Appendix A. Push vs Emplace (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 17 --to 30)
+[//]: # "INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 17 --to 30"
 
 ---
 
 ## Appendix A. Push vs Emplace (Cont'd - 6)
 
-[//]: # (INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 31 --to 45)
+[//]: # "INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 31 --to 45"
 
 ---
 
 ## Appendix A. Push vs Emplace (Cont'd - 7)
 
-[//]: # (INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 46)
+[//]: # "INCLUDE: ./cpp/14/src/15_appendix_a3.cc --from 46"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns
 
-### 1. Iterate By Value (Copy)
+### 1. Iterate by Value (Copy)
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 6 --to 18 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 6 --to 18 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 1)
 
-### 2. Iterate By Reference (Mutable)
+### 2. Iterate by Reference (Mutable)
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 24 --to 37 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 24 --to 37 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 2)
 
-### 3. Iterate By Const Reference (Efficient, Read-Only)
+### 3. Iterate by Const Reference (Efficient, Read-Only)
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 43 --to 56 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 43 --to 56 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 3)
 
-### 4. Iterate With Type Deduction (`auto`)
+### 4. Iterate with Type Deduction (`auto`)
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 65 --to 73 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 65 --to 73 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 4)
 
-### Usage Patterns By Container - Vector
+### Usage Patterns by Container - Vector
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 85 --to 94 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 85 --to 94 --no-comment"
 
-### Usage Patterns By Container - List
+### Usage Patterns by Container - List
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 99 --to 102 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 99 --to 102 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 5)
 
-### Usage Patterns By Container - Map
+### Usage Patterns by Container - Map
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 107 --to 110 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 107 --to 110 --no-comment"
 
-### Usage Patterns By Container - Set
+### Usage Patterns by Container - Set
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 115 --to 117 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 115 --to 117 --no-comment"
 
 ---
 
 ## Appendix B. Range-Based For Loop Patterns (Cont'd - 6)
 
-### Internal Implementation
+### Conceptual Transformation
 
-- Range-based `for` loop is automatically transformed to iterator-based loop by the compiler.
-
-#### Original Code
+- C++14 범위 기반 `for` 문의 동작을 단순화한 반복자 기반 표현
 
 ```text
 for (declaration : range)
   body;
 ```
 
-#### Compiler transformation
+#### Compiler Transformation
 
 ```text
 {
-  auto begin = range.begin();
-  auto end = range.end();
+  auto&& range_ref = range;
+  auto begin = std::begin(range_ref);
+  auto end = std::end(range_ref);
   for (; begin != end; ++begin) {
     declaration = *begin;
     body;
@@ -685,11 +686,21 @@ for (declaration : range)
 
 ### Performance Comparison
 
-[//]: # (INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 123 --to 132 --no-comment)
+[//]: # "INCLUDE: ./cpp/14/src/16_appendix_b.cc --from 123 --to 132 --no-comment"
 
-| Situation | Recommended Syntax |
-| :--- | :--- |
-| Read-only, large objects | `for (const auto& x : container)` |
-| Modification needed | `for (auto& x : container)` |
-| Primitives (int, pointers) | `for (auto x : container)` |
-| Explicit type | `for (const MyClass& x : container)` |
+| Situation                  | Recommended Syntax                   |
+| :------------------------- | :----------------------------------- |
+| Read-only, large objects   | `for (const auto& x : container)`    |
+| Modification needed        | `for (auto& x : container)`          |
+| Primitives (int, pointers) | `for (auto x : container)`           |
+| Explicit type              | `for (const MyClass& x : container)` |
+
+---
+
+## 참고 자료 (References)
+
+- C++ Programming: An Object-Oriented Approach (Forouzan & Gilberg, 2019) §19 — "Standard Template Library (STL)"
+- C++14 (ISO/IEC 14882:2014) §6.5.4 — "The range-based for statement"
+- C++14 (ISO/IEC 14882:2014) §23 — "Containers library"
+- C++14 (ISO/IEC 14882:2014) §24.2 — "Iterator requirements"
+- C++14 (ISO/IEC 14882:2014) §25 — "Algorithms library"

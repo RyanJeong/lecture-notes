@@ -1,4 +1,5 @@
 <!-- _class: lead -->
+
 # 객체지향프로그래밍
 
 ## 클래스 간의 관계
@@ -19,7 +20,7 @@
 
 ---
 
-## [UML (Unified Modeling Language)](https://en.wikipedia.org/wiki/Unified_Modeling_Language)
+## UML (Unified Modeling Language)
 
 ![center](img/01-Figure_UML_Diagrams.png)
 
@@ -33,9 +34,9 @@
 
 ---
 
-## [UML (Unified Modeling Language)](https://en.wikipedia.org/wiki/Unified_Modeling_Language) (Cont'd)
+## UML (Unified Modeling Language) (Cont'd)
 
-### [PlantUML](https://plantuml.com/)
+### PlantUML
 
 - 텍스트 기반 문법으로 UML 다이어그램을 빠르고 쉽게 작성할 수 있는 도구
 - 코드를 통해 다양한 다이어그램 시각화
@@ -76,13 +77,13 @@ Car -- Person : < owns
 
 - 두 클래스는 *is-a* 관계로 표현됨
   - A horse *is an* animal.
-  - `Animal` 은 기반 클래스(일반적인 의미)
+  - `Animal`은 기반 클래스(일반적인 의미)
   - `Horse`는 기반 클래스로부터 구체화된 파생 클래스(구체적인 의미)
 - 파생 클래스(derived class)는 기반 클래스(base class)로부터 구체화한 결과물
 - 클래스 다이어그램에서 상속 표현 시 두 클래스 사이에 실선으로 된 화살표를 사용
   - 파생 클래스(`Horse`)가 기반 클래스(`Animal`)를 가리킴
   - 속이 빈 삼각형 화살촉(`─▷`)이 기반 클래스를 향하도록 표현
-    - 관계에서의 주어(파생 클래스)로부터 대상(부모 클래스)을 가리키도록 표현
+    - 관계에서의 주어(파생 클래스)로부터 대상(기반 클래스)을 가리키도록 표현
 - 기반 클래스를 슈퍼클래스(superclass), 파생 클래스를 서브클래스(subclass)라고 부르기도 함
 
 ---
@@ -91,11 +92,12 @@ Car -- Person : < owns
 
 ### 상속 특징
 
-- **파생 클래스는 기반 클래스의 모든 멤버를 사용할 수 있음**
-  - 기반 클래스의 생성자, 소멸자, 대입 연산자는 예외로 상속되지 않음
+- 파생 클래스는 기반 클래스의 접근 가능한 멤버를 사용할 수 있음
+  - 기반 클래스의 `private` 멤버에는 직접 접근 불가
+  - 생성자, 소멸자, 대입 연산자는 일반 멤버처럼 상속되지 않음
 - 파생 클래스는 기반 클래스에서 상속한 내용에 필요에 따라 데이터 멤버 또는 멤버 함수 추가 가능
 - 상속은 세 가지 형태로 할 수 있음
-  - 접근 지정자는 생략될 수 있으며, 생략 시 `private` 상속(the default inheritance)
+  - `class`로 정의한 파생 클래스에서 접근 지정자를 생략하면 `private` 상속(`struct`는 `public` 상속)
 
 ![center](img/05-Figure_11_4.png)
 
@@ -113,7 +115,7 @@ Car -- Person : < owns
   - `Person` 클래스는 기반 클래스, `Student` 클래스는 파생 클래스
   - `Person` 클래스는 주민등록번호를 저장할 데이터 멤버(`identity`) 필요
   - `Student` 클래스는 주민등록번호와 학점을 저장할 데이터 멤버(`identity`, `gpa`) 필요
-    - `identity` 는 기반 클래스로부터 상속됨
+    - `identity`는 기반 클래스로부터 상속됨
     - `Student` 클래스에 `gpa`만 추가하면 됨
 
 ---
@@ -122,13 +124,13 @@ Car -- Person : < owns
 
 - `inheritance.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/00_inheritance.cc --to 18)
+[//]: # "INCLUDE: ./cpp/05/src/00_inheritance.cc --to 18"
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 4)
 
-[//]: # (INCLUDE: ./cpp/05/src/00_inheritance.cc --from 20)
+[//]: # "INCLUDE: ./cpp/05/src/00_inheritance.cc --from 20"
 
 ---
 
@@ -141,9 +143,9 @@ Car -- Person : < owns
   - 중간 부분: 클래스의 속성(데이터 멤버) 표현
   - 하단 부분: 클래스의 행위(멤버 함수) 표현
 - 중간과 하단 부분에서의 클래스 멤버 가시성 표기법(visibility notation):
-  - `+` :  `public`
-  - `-` :  `private`
-  - `#` :  `protected`
+  - `+` : `public`
+  - `-` : `private`
+  - `#` : `protected`
 
 #### 클래스 기호에서의 데이터 멤버와 멤버 함수 형식
 
@@ -160,7 +162,7 @@ Car -- Person : < owns
 
 ![center](img/07-Figure_11_6.png)
 
-- **생성자, 소멸자는 상속하지 않으므로 클래스 다이어그램에 표현하지 않음**
+- **생성자, 소멸자는 상속되지 않으므로 클래스 다이어그램에 표현하지 않음**
 
 ---
 
@@ -172,8 +174,8 @@ Car -- Person : < owns
 
 ![center](img/08-Figure_11_7.png)
 
-- 기반 클래스 객체는 데이터 멤버 `identity` 를 가짐
-- 파생 클래스 객체는 데이터 멤버 `gpa` 와 **상속한 기반 클래스 멤버인 `identity`를 가짐**
+- 기반 클래스 객체는 데이터 멤버 `identity`를 가짐
+- 파생 클래스 객체는 데이터 멤버 `gpa`와 **상속한 기반 클래스 멤버인 `identity`를 가짐**
 - `identity`는 `private` 멤버이므로, 기반 클래스 범위(base class scope)에서만 접근 가능
 - **파생 클래스 객체는 파생 클래스 범위(derived class scope)를 가짐**
   - 파생 클래스 메서드는 `identity`에 접근 불가
@@ -197,15 +199,22 @@ Car -- Person : < owns
 
 ## 상속 (Inheritance) (Cont'd - 9)
 
-### 오버라이드 함수 (Overridden Member Functions)
+### 같은 이름의 멤버 함수와 이름 숨김 (Name Hiding)
 
-- **상속 관계에 있는** 기반 클래스와 파생 클래스의 함수 시그니처(매개변수 형태)가 서로 같은 경우
-
-[//]: # (INCLUDE: ./cpp/05/src/01_override.cc --from 5 --to 21 --no-comment)
+- 파생 클래스에 같은 이름의 함수를 선언하면 기반 클래스의 같은 이름 함수가 모두 가려짐
+  - `set(double)`만 있으면 `student.set(123456789L)`도 `Student::set(double)` 호출
+  - 따라서 `Student`는 `set(int64_t)`를 다시 선언해 `Person::set`에 위임
+- **가상 함수**를 같은 시그니처로 다시 정의하는 경우만 오버라이딩(다형성 챕터)
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 10)
+
+[//]: # "INCLUDE: ./cpp/05/src/01_override.cc --from 5 --to 21 --no-comment"
+
+---
+
+## 상속 (Inheritance) (Cont'd - 11)
 
 ### 클래스 범위 (Class Scope)
 
@@ -219,43 +228,43 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 11)
+## 상속 (Inheritance) (Cont'd - 12)
 
 ### 클래스 범위에 따른 멤버 함수 호출 규칙
 
 - 컴파일러가 멤버 함수를 처리하는 절차는 다음과 같음:
-  1. 컴파일러는 멤버 함수를 호출한 객체의 클래스 범위에 호출하고자 하는 함수가 있는지 확인한다.
-  2. 호출 가능한 함수가 없다면 해당 객체의 상위 클래스에 호출하고자 하는 함수가 있는지 확인한다.
-  3. 여전히 호출 가능한 함수가 없다면 기반 클래스에 도달할 때까지 2번 과정을 반복한다.
-  4. 기반 클래스에도 호출하고자 하는 함수가 없다면 컴파일 오류가 발생한다.
+  1. 컴파일러는 멤버 함수를 호출한 객체의 클래스 범위에 호출하고자 하는 함수가 있는지 확인함
+  2. 호출 가능한 함수가 없다면 직접 기반 클래스에 호출하고자 하는 함수가 있는지 확인함
+  3. 여전히 호출 가능한 함수가 없다면 최상위 기반 클래스에 도달할 때까지 2번 과정을 반복함
+  4. 최상위 기반 클래스에도 호출하고자 하는 함수가 없다면 컴파일 오류가 발생함
 
-[//]: # (INCLUDE: ./cpp/05/src/01_override.cc --from 26 --to 30 --no-comment)
-
----
-
-## 상속 (Inheritance) (Cont'd - 12)
-
-### 오버라이드 함수 활용 - 작업 위임 (Delegation of Duty)
-
-- 파생 클래스는 작업의 일부를 상위 클래스에 위임(delegation of duty) 가능
-
-### 작업 위임의 예: 함수 오버라이드와 작업 위임을 사용해 공통된 이름의 멤버 함수 사용
-
-[//]: # (INCLUDE: ./cpp/05/src/02_delegate.cc --from 5 --to 11 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/01_override.cc --from 26 --to 30 --no-comment"
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 13)
 
-[//]: # (INCLUDE: ./cpp/05/src/02_delegate.cc --from 15 --to 27 --no-comment)
+### 함수 재사용 - 작업 위임 (Delegation of Duty)
 
-- 공통된 이름의 멤버 함수 `set`, `Print`은 호스트 객체에 따라 올바른 멤버 함수가 선택됨
+- 파생 클래스는 작업의 일부를 기반 클래스에 위임(delegation of duty) 가능
 
-[//]: # (INCLUDE: ./cpp/05/src/02_delegate.cc --from 32 --to 36 --no-comment)
+### 작업 위임의 예: 기반 클래스 함수와 작업 위임을 사용해 공통된 이름의 멤버 함수 사용
+
+[//]: # "INCLUDE: ./cpp/05/src/02_delegate.cc --from 5 --to 11 --no-comment"
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 14)
+
+[//]: # "INCLUDE: ./cpp/05/src/02_delegate.cc --from 15 --to 27 --no-comment"
+
+- 공통된 이름의 멤버 함수 `set`, `Print`은 호스트 객체에 따라 올바른 멤버 함수가 선택됨
+
+[//]: # "INCLUDE: ./cpp/05/src/02_delegate.cc --from 32 --to 36 --no-comment"
+
+---
+
+## 상속 (Inheritance) (Cont'd - 15)
 
 ### 상속되지 않는 멤버
 
@@ -267,6 +276,7 @@ Car -- Person : < owns
   3. 복사 생성자
   4. 소멸자
   5. 대입 연산자(연산자 오버로딩 학습 시 소개)
+  - C++11의 `using Base::Base;`(상속 생성자)로 기반 클래스 생성자를 가져올 수는 있음
 
 - 따라서 파생 클래스의 생성자는 기반 클래스의 데이터 멤버 초기화 불가
   - 일반적으로 클래스는 데이터 멤버를 `private`으로 지정(캡슐화)
@@ -275,7 +285,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 15)
+## 상속 (Inheritance) (Cont'd - 16)
 
 ### 상속에서의 생성과 소멸
 
@@ -291,7 +301,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 16)
+## 상속 (Inheritance) (Cont'd - 17)
 
 ### 기반 클래스 타입 객체와 파생 클래스 타입 객체의 초기화 과정
 
@@ -299,35 +309,35 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 17)
+## 상속 (Inheritance) (Cont'd - 18)
 
 ### 상속에서의 생성과 소멸 예시
 
-[//]: # (INCLUDE: ./cpp/05/src/inheritance/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/05/src/inheritance/Makefile --reference"
 
 - `person.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/inheritance/person.hpp)
-
----
-
-## 상속 (Inheritance) (Cont'd - 18)
-
-- `student.hpp`
-
-[//]: # (INCLUDE: ./cpp/05/src/inheritance/student.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/inheritance/person.hpp"
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 19)
 
-- `main.cc`
+- `student.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/inheritance/main.cc)
+[//]: # "INCLUDE: ./cpp/05/src/inheritance/student.hpp"
 
 ---
 
 ## 상속 (Inheritance) (Cont'd - 20)
+
+- `main.cc`
+
+[//]: # "INCLUDE: ./cpp/05/src/inheritance/main.cc"
+
+---
+
+## 상속 (Inheritance) (Cont'd - 21)
 
 ### Protected 멤버
 
@@ -339,7 +349,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 21)
+## 상속 (Inheritance) (Cont'd - 22)
 
 ### Protected vs Private
 
@@ -350,21 +360,21 @@ Car -- Person : < owns
 
 - `final` 키워드를 사용한 클래스는 다른 클래스가 상속할 수 없음
 
-[//]: # (INCLUDE: ./cpp/05/src/_snippet.cc --from 2 --to 4 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/_snippet.cc --from 2 --to 4 --no-comment"
 
 - 파생 클래스에 `final` 키워드를 적용해 해당 파생 클래스가 더 이상 상속되지 못하도록 막을 수 있음
 
-[//]: # (INCLUDE: ./cpp/05/src/_snippet.cc --from 8 --to 11 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/_snippet.cc --from 8 --to 11 --no-comment"
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 22)
+## 상속 (Inheritance) (Cont'd - 23)
 
 ### 상속 원칙 - 리스코프 치환 원칙 (Liskov Substitution Principle)
 
 > This principle says that an object of a superclass **must always be substitutable** by an object of a subclass without altering any of the properties of the superclass.
 
-- Barbara Liskov에 의해 개발된 설계 원칙 중 하나
+- LSP(Liskov Substitution Principle): Barbara Liskov가 제시한 설계 원칙
 - 슈퍼클래스와 서브클래스는 서로 *is-a* 관계로 표현되어야 함
   - A student *is a* person.
 - LSP를 잘 지킨 예: `Animal` 슈퍼클래스와 `Bird` 서브클래스
@@ -381,7 +391,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 23)
+## 상속 (Inheritance) (Cont'd - 24)
 
 ### 상속 트리
 
@@ -393,7 +403,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 24)
+## 상속 (Inheritance) (Cont'd - 25)
 
 ### 상속의 세 가지 유형
 
@@ -403,7 +413,7 @@ Car -- Person : < owns
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 25)
+## 상속 (Inheritance) (Cont'd - 26)
 
 ### Public 상속
 
@@ -414,20 +424,20 @@ Car -- Person : < owns
 - 기반 클래스의 `public` 멤버는 파생 클래스 외부에서 차단되며, 내부와 하위 클래스에서는 `protected`로 접근 가능
   - 외부 인터페이스가 제한되므로 실제로는 거의 사용되지 않음
 
-[//]: # (INCLUDE: ./cpp/05/src/_snippet.cc --from 17 --to 28 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/_snippet.cc --from 17 --to 28 --no-comment"
 
 ---
 
-## 상속 (Inheritance) (Cont'd - 26)
+## 상속 (Inheritance) (Cont'd - 27)
 
 ### Private 상속
 
 - 상속 시 상속할 클래스의 접근 지정자를 생략할 경우 적용되는 유형
 - 기반 클래스의 `public`과 `protected` 멤버는 모두 파생 클래스 내부에서만 `private`으로 접근 가능
 - 외부와 하위 클래스에서 접근할 수 없으며, 주로 구현 재사용 목적으로 제한적으로 사용됨
-  - 이러한 상속 관계를 *is-implemented-using* 관계라고 함
+  - 이러한 상속 관계를 *is-implemented-in-terms-of* 관계라고 함
 
-[//]: # (INCLUDE: ./cpp/05/src/_snippet.cc --from 32 --to 44 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/_snippet.cc --from 32 --to 44 --no-comment"
 
 ---
 
@@ -442,9 +452,9 @@ Car -- Person : < owns
   - 서로 연관되는 관계이므로 *is-related-to* 관계임
 - 연관 관계는 한 클래스가 다른 클래스의 객체를 데이터 멤버로 보유해 참조하는 관계
 - 클래스 다이어그램에서 연관을 표현하는 방법
-  1. 양방향 연관은 실선(`───`)으로 표현한다.
-  2. 단방향 연관은 주체가 되는 클래스로부터 연관 되는 클래스를 향하여 화살표(`→`)로 표현한다.
-  3. 필요하다면 화살표에 역할 이름(role name, e.g., `lives at`)을 표현한다.
+  1. 양방향 연관은 실선(`───`)으로 표현함
+  2. 단방향 연관은 주체가 되는 클래스로부터 연관되는 클래스를 향하여 화살표(`→`)로 표현함
+  3. 필요하다면 화살표에 역할 이름(role name, e.g., `lives at`)을 표현함
 
 ---
 
@@ -470,7 +480,7 @@ Car -- Person : < owns
 
 - A student can *take between 0 and 5* courses.
 
-[//]: # (INCLUDE: ./cpp/05/src/03_association.cc)
+[//]: # "INCLUDE: ./cpp/05/src/03_association.cc"
 
 ---
 
@@ -478,7 +488,7 @@ Car -- Person : < owns
 
 - A course can *be taken by between 0 and 40* students.
 
-[//]: # (INCLUDE: ./cpp/05/src/_snippet.cc --from 48 --to 68 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/_snippet.cc --from 48 --to 68 --no-comment"
 
 ---
 
@@ -508,7 +518,7 @@ Car -- Person : < owns
     - A person *has a* birth date.
     - A person *has multiple* email addresses.
     - A person *has multiple* addresses.
-- **소유 관계에서 소유물의 생애 주기(lifetime)는 소유자의 생애 주기와 독립적**
+- **소유 관계에서 소유물의 수명(lifetime)는 소유자의 수명와 독립적**
   - 소유자와 소유물은 서로 독립적으로 생성되고 소멸될 수 있음
 
 ---
@@ -517,11 +527,11 @@ Car -- Person : < owns
 
 ### 소유 관계 예시
 
-[//]: # (INCLUDE: ./cpp/05/src/aggregation/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/05/src/aggregation/Makefile --reference"
 
 - `date.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/aggregation/date.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/aggregation/date.hpp"
 
 ---
 
@@ -529,7 +539,7 @@ Car -- Person : < owns
 
 - `date.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/aggregation/date.cc)
+[//]: # "INCLUDE: ./cpp/05/src/aggregation/date.cc"
 
 ---
 
@@ -537,7 +547,7 @@ Car -- Person : < owns
 
 - `person.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/aggregation/person.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/aggregation/person.hpp"
 
 ---
 
@@ -545,7 +555,7 @@ Car -- Person : < owns
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/aggregation/main.cc)
+[//]: # "INCLUDE: ./cpp/05/src/aggregation/main.cc"
 
 ---
 
@@ -575,7 +585,7 @@ Car -- Person : < owns
     - An employee *consists of a* name.
     - An employee *consists of a* SSN (Social Security Number).
     - An employee *consists of a* personal record.
-- **구성 관계에서 구성요소의 생애 주기는 구성체의 생애 주기와 종속적**
+- **구성 관계에서 구성요소의 수명는 구성체의 수명와 종속적**
   - 구성체 생성 시 구성체의 구성요소도 같이 생성
   - 구성체 소멸 시 구성체의 구성요소도 같이 소멸
 
@@ -585,11 +595,11 @@ Car -- Person : < owns
 
 ### 구성 관계 예시
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/05/src/composition/Makefile --reference"
 
 - `name.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/name.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/composition/name.hpp"
 
 ---
 
@@ -597,7 +607,7 @@ Car -- Person : < owns
 
 - `name.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/name.cc)
+[//]: # "INCLUDE: ./cpp/05/src/composition/name.cc"
 
 ---
 
@@ -605,7 +615,7 @@ Car -- Person : < owns
 
 - `employee.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/employee.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/composition/employee.hpp"
 
 ---
 
@@ -613,7 +623,7 @@ Car -- Person : < owns
 
 - `employee.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/employee.cc)
+[//]: # "INCLUDE: ./cpp/05/src/composition/employee.cc"
 
 ---
 
@@ -621,7 +631,7 @@ Car -- Person : < owns
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/composition/main.cc)
+[//]: # "INCLUDE: ./cpp/05/src/composition/main.cc"
 
 ---
 
@@ -632,10 +642,10 @@ Car -- Person : < owns
 - 의존 관계는 두 클래스를 *uses-a* 관계로 표현
 - 상속 혹은 연관(연관의 특별한 형태인 소유와 구성을 포함)보다 약한 관계
 - 다음 경우들은 의존 관계:
-  1. 한 클래스의 멤버 함수가 다른 클래스 타입 객체를 매개변수로 받는다.
-  2. 한 클래스의 멤버 함수 반환 타입이 다른 클래스 타입이다.
-  3. 한 클래스의 멤버 함수 내에 다른 클래스 타입 객체를 지역 변수로 사용한다.
-  4. 한 클래스의 멤버 함수가 다른 클래스의 멤버 함수 혹은 정적 멤버 함수를 호출한다.
+  1. 한 클래스의 멤버 함수가 다른 클래스 타입 객체를 매개변수로 받음
+  2. 한 클래스의 멤버 함수 반환 타입이 다른 클래스 타입임
+  3. 한 클래스의 멤버 함수 내에 다른 클래스 타입 객체를 지역 변수로 사용함
+  4. 한 클래스의 멤버 함수가 다른 클래스의 멤버 함수 혹은 정적 멤버 함수를 호출함
 - 의존은 항상 단방향 관계이며, 주체가 되는 클래스로부터 의존하는 클래스를 향하여 점선 화살표(`--→`)로 표현
 
 ---
@@ -644,19 +654,19 @@ Car -- Person : < owns
 
 ### 의존 관계 예시: `MessageSender` *uses a* `User`
 
-[//]: # (INCLUDE: ./cpp/05/src/04_dependency.cc --from 2 --to 20 --no-comment)
+[//]: # "INCLUDE: ./cpp/05/src/04_dependency.cc --from 2 --to 20 --no-comment"
 
 ---
 
 ## 클래스 다이어그램에서의 관계 표기법 정리
 
-| 관계 유형 | 표기법 | 의미 | 예시 |
-| --- | --- | --- | --- |
-| 상속(Inheritance) | 속이 빈 삼각형 화살촉(`─▷`) | *is-a* 관계 | Student *is a* Person. |
-| 연관(Association) | 실선(`──`) | 일반적인 관계 | Student *studies* Course. |
-| 소유(Aggregation) | 빈 마름모가 있는 실선(`◇─>`) | *has-a* 관계 | University *has* Departments. |
-| 구성(Composition) | 채워진 마름모가 있는 실선(`◆─>`) | *consists-of* 관계 | Employee *consists of* a Name. |
-| 의존(Dependency) | 점선 화살표(`-→`) | *uses-a* 관계 | Function uses Parameters. |
+| 관계 유형         | 표기법                           | 의미               | 예시                           |
+| ----------------- | -------------------------------- | ------------------ | ------------------------------ |
+| 상속(Inheritance) | 속이 빈 삼각형 화살촉(`─▷`)      | *is-a* 관계        | Student *is a* Person.         |
+| 연관(Association) | 실선(`──`)                       | 일반적인 관계      | Student *studies* Course.      |
+| 소유(Aggregation) | 빈 마름모가 있는 실선(`◇──`)     | *has-a* 관계       | University *has* Departments.  |
+| 구성(Composition) | 채워진 마름모가 있는 실선(`◆──`) | *consists-of* 관계 | Employee *consists of* a Name. |
+| 의존(Dependency)  | 점선 화살표(`--→`)               | *uses-a* 관계      | Function uses Parameters.      |
 
 ---
 
@@ -666,10 +676,10 @@ Car -- Person : < owns
 
 ![center](img/21-Figure_11_22.png)
 
-1. `main()` 함수에서 `first` 객체와 `second` 객체가 순차적으로 생성된다.
-2. `main()` 함수에서 `second` 객체의 멤버 함수 `funny()`를 호출한다. 이때 `first` 객체를 전달인자로 넘겨준다.
-3. `funny()` 함수 내부에서 매개변수 `first`를 호스트 객체로 사용하여 멤버 함수 `fun()`을 전달인자 없이 호출한다.
-4. `fun()` 함수 내부에서 `result` 객체를 반환하여 `main()` 함수로 돌려준다.
+- `main()`에서 `first`, `second` 객체를 순서대로 생성
+- `second.funny(first)` 호출
+- `funny()`에서 `first.fun()` 호출
+- `fun()`이 `result` 객체를 `main()`으로 반환
 
 ---
 
@@ -694,11 +704,11 @@ Car -- Person : < owns
 
 ## 복합 관계 (Cont'd - 2)
 
-[//]: # (INCLUDE: ./cpp/05/src/complex/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/05/src/complex/Makefile --reference"
 
 - `product.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/complex/product.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/complex/product.hpp"
 
 ---
 
@@ -706,7 +716,7 @@ Car -- Person : < owns
 
 - `invoice.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/complex/invoice.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/complex/invoice.hpp"
 
 ---
 
@@ -714,7 +724,7 @@ Car -- Person : < owns
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/complex/main.cc)
+[//]: # "INCLUDE: ./cpp/05/src/complex/main.cc"
 
 ---
 
@@ -734,11 +744,11 @@ Car -- Person : < owns
 
 ## 복합 관계 (Cont'd - 7)
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/Makefile --reference"
 
 - `course_roster.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/course_roster.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/course_roster.hpp"
 
 ---
 
@@ -746,7 +756,7 @@ Car -- Person : < owns
 
 - `course_roster.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/course_roster.cc)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/course_roster.cc"
 
 ---
 
@@ -754,7 +764,7 @@ Car -- Person : < owns
 
 - `course.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/course.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/course.hpp"
 
 ---
 
@@ -762,7 +772,7 @@ Car -- Person : < owns
 
 - `course.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/course.cc)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/course.cc"
 
 ---
 
@@ -770,7 +780,7 @@ Car -- Person : < owns
 
 - `student_schedule.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/student_schedule.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/student_schedule.hpp"
 
 ---
 
@@ -778,7 +788,7 @@ Car -- Person : < owns
 
 - `student_schedule.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/student_schedule.cc)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/student_schedule.cc"
 
 ---
 
@@ -786,7 +796,7 @@ Car -- Person : < owns
 
 - `student.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/student.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/student.hpp"
 
 ---
 
@@ -794,7 +804,7 @@ Car -- Person : < owns
 
 - `student.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/student.cc)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/student.cc"
 
 ---
 
@@ -802,7 +812,7 @@ Car -- Person : < owns
 
 - `registrar.hpp`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/registrar.hpp)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/registrar.hpp"
 
 ---
 
@@ -810,4 +820,14 @@ Car -- Person : < owns
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/05/src/registrar/main.cc)
+[//]: # "INCLUDE: ./cpp/05/src/registrar/main.cc"
+
+---
+
+## 참고 자료 (References)
+
+- C++ Programming: An Object-Oriented Approach (Forouzan & Gilberg, 2019) §11 — "Relationships among Classes"
+- C++14 (ISO/IEC 14882:2014) §10 — "Derived classes"
+- C++14 (ISO/IEC 14882:2014) §11.2 — "Accessibility of base classes and base class members"
+- **Unified Modeling Language (Wikipedia)**: [https://en.wikipedia.org/wiki/Unified_Modeling_Language](https://en.wikipedia.org/wiki/Unified_Modeling_Language)
+- **PlantUML**: [https://plantuml.com/](https://plantuml.com/)

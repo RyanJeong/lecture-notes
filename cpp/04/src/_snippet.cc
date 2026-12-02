@@ -130,7 +130,7 @@ void Snippet8() {
   ShallowCopy obj1("Hello");
 
   // shallow copy occurs here - both objects now share same memory
-  ShallowCopy obj2(obj1);  // it converts to ShallowCopy obj2 = obj1; (implicit)
+  ShallowCopy obj2(obj1);  // calls the implicitly-defined copy constructor
   // `obj2` shares the same memory with `obj1`, so delete[] gets called
   // multiple times (it leads to memory issues)
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
@@ -164,9 +164,9 @@ void Snippet9() {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
   DeepCopy obj1("Hello");
   // deep copy occurs here - each object has its own memory
-  DeepCopy obj2(obj1);  // it converts to DeepCopy obj2 = obj1; (implicit)
+  DeepCopy obj2(obj1);  // calls the user-defined copy constructor
   // another deep copy
-  DeepCopy obj3(obj1);  // it converts to DeepCopy obj3 = obj1; (implicit)
+  DeepCopy obj3(obj1);  // calls the user-defined copy constructor
   // Each object has its own memory, so delete[] is called safely for each
   // without causing double-free errors
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */

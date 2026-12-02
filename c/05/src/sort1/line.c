@@ -3,7 +3,7 @@
 
 #define MAXLEN 1000 /* max length of any input line */
 
-/* writelines can be written instead as */
+/* writelines: write output lines */
 void writelines(char *lineptr[], int nlines)
 {
     while (nlines--)

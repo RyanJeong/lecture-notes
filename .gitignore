@@ -1,27 +1,37 @@
-# Ignore files without extensions
-.*
+# Extensionless files are build outputs (Makefile targets such as
+# c/04/src/calc/calc); keep directories, dotted names, and known sources.
+*
 !*/
 !*.*
+!Makefile
+!Dockerfile
+!LICENSE
 
-# # Keep specific extensionless files
-# !README
-# !LICENSE
-# !Makefile
-
+# build.sh / check_and_release.sh / check_syntax.sh outputs
 *.pdf
 *.pptx
-
-error_file_lists.txt
-
 temp.md
-a.out
+error_file_lists.txt
+/release/
 
-package-lock.json
+# compiler and CMake outputs
+*.o
+*.out
+build/
+
+# marp dependencies installed by patch.sh / ci.sh
+node_modules/
 package.json
-node_modules
-
-release
+package-lock.json
 
 .DS_Store
 
-*.o
+# temp
+.claude
+CLAUDE.md*
+
+# python
+__pycache__/
+
+# diagram scratch output
+mep/diagrams/wiring/out/
