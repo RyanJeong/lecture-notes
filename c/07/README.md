@@ -10,10 +10,11 @@
 
 ## Standard Input and Output
 
-- C는 입력과 출력을 간단히 처리할 수 있는 모델(스트림, streams)을 라이브러리 형태로 제공
-- 입출력 라이브러리 함수를 사용하는 소스코드는 `stdio.h` 헤더를 전처리 지시문을 사용해 포함해야 함
+- 입출력은 C 언어 자체가 아니라 표준 라이브러리가 제공함
+  - 텍스트 스트림(text stream): 줄바꿈 문자로 끝나는 줄들로 나뉜 문자의 흐름
+- 입출력 함수를 사용하는 소스 파일은 `#include <stdio.h>`로 선언을 포함함
 
-![center h:250](img/00-stdio.png)
+![center h:190](img/00-stdio.png)
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 2 --to 9 --no-comment"
 
@@ -26,29 +27,29 @@ prog <infile
 ```
 
 - `<`
-  - **키보드를 파일로 대체**하여 프로그램의 표준 입력 함수가 파일의 내용을 읽어옴
-  - 문자열 `"<infile"`은 커맨드 라인 전달인자에 영향을 주지 않음
+  - **표준 입력을 키보드 대신 파일 `infile`로 연결**하여 `getchar` 등이 파일 내용을 읽음
+  - `<infile`은 셸이 처리하므로 `argv`에 포함되지 않음
 
 ```text
 otherprog | prog
 ```
 
 - `|`
-  - 두 프로그램을 실행하여 `otherprog`의 표준 출력을 `prog`의 표준 입력으로 연결(pipe)
+  - 두 프로그램을 함께 실행하며 `otherprog`의 표준 출력을 `prog`의 표준 입력으로 연결(pipe)
 
 ```text
 prog >outfile
 ```
 
 - `>`
-  - **화면을 파일로 대체**하여 프로그램의 표준 출력 함수가 출력한 내용을 파일로 내보냄
-  - 문자열 `">outfile"`은 커맨드 라인 전달인자에 영향을 주지 않음
+  - **표준 출력을 화면 대신 파일 `outfile`로 연결**하여 `putchar`, `printf` 등의 출력이 파일에 저장됨
+  - `>outfile`도 셸이 처리하므로 `argv`에 포함되지 않음
 
 ---
 
 ## Redirection Operators: `<`, `>`, `|` (Cont'd - 1)
 
-- `otherprog.c`
+- `otherprog.c`: 입력을 그대로 출력
 
 [//]: # "INCLUDE: ./c/07/src/00_otherprog.c"
 
@@ -56,7 +57,7 @@ prog >outfile
 
 ## Redirection Operators: `<`, `>`, `|` (Cont'd - 2)
 
-- `prog.c`
+- `prog.c`: 입력을 대문자로 바꿔 출력
 
 [//]: # "INCLUDE: ./c/07/src/01_prog.c"
 
@@ -90,8 +91,8 @@ cat out
 
 ### `int printf(const char *format, ...)`
 
-- `printf` 함수는 주어진 인자들을 변환한 후 표준 출력으로 출력하는 함수
-- 출력된 문자 수를 정수 값으로 반환
+- 전달인자를 `format`에 따라 문자로 변환해 표준 출력으로 출력
+- 출력한 문자 수를 반환(오류 시 음수)
 
 [//]: # "INCLUDE: ./c/07/src/02_printf.c"
 
@@ -101,14 +102,14 @@ cat out
 
 ### 형식 문자열 (Format String)
 
-- `printf` 함수의 `format` 인자(형식 문자열)는 다음 두 요소를 포함:
+- 형식 문자열 `format`의 두 구성 요소
   1. 일반 문자(ordinary characters): 출력 스트림으로 그대로 복사됨
   2. 변환 지정자(conversion specifications): 출력 스트림으로 구문에 맞게 변환 후 복사됨
 
 ### 변환 지정자 (Conversion Specifications) 구문
 
-- 각 변환 지정자는 `%`로 시작하고 변환 문자(conversion character, specifier)로 끝나는 구조
-- `%`와 변환 문자 사이에는 다음 요소들이 **순서대로** 등장할 수 있음:
+- 각 변환 지정자는 `%`로 시작하고 변환 문자(conversion character, specifier)로 끝남
+- `%`와 변환 문자 사이에 다음 요소가 **이 순서대로** 올 수 있음
 
 ```text
 %[flags][width][.precision][length]specifier
@@ -134,7 +135,7 @@ cat out
     3. 정수(e.g., `%.5d`): 출력 칸에 출력될 숫자의 최소 개수(부족한 자리는 0으로 채움)
 
 - `[length]`
-  - 정수 타입 크기 지정자로, `h` (e.g., `%hd`)는 `short` 타입 정수를, `l` (e.g., `%ld`)은 `long` 타입 정수를 출력
+  - 전달인자의 크기 지정: `h`(e.g., `%hd`)는 `short`, `l`(e.g., `%ld`)은 `long`, `L`(e.g., `%Lf`)은 `long double`
 
 ---
 
@@ -164,11 +165,11 @@ cat out
 
 ### 부동소수점 변환 지정자 예시 1
 
-- **실수 표현 시 사용되는 모든 문자들(e.g., `.`, `e+`, `E+`)은 출력 너비에 포함됨**
+- **소수점, 지수 표기(`e+`, `E+`) 등 출력되는 모든 문자가 너비에 포함됨**
 - 변환 문자 `f`, `e`, `E`의 정밀도는 소수점 아래 자리를 의미하며, 기본 정밀도는 6
 - 변환 문자 `g`, `G`의 정밀도는 **전체 유효 숫자**(significant digits)를 의미하며, 기본 정밀도는 6
   - e.g., `1.234E+00`의 유효 숫자는 4개(`1`, `2`, `3`, `4`)
-- 변환 문자 `g`, `G`는 뒤따르는 0과 불필요한 소수점은 무시됨
+- 변환 문자 `g`, `G`는 소수 부분 끝의 0과 불필요한 소수점을 출력하지 않음
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 62 --to 72 --no-comment"
 
@@ -203,18 +204,20 @@ else
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 117 --to 120 --no-comment"
 
-- `printf` 함수의 첫 인자(형식 문자열)는 뒤따르는 전달인자의 수, 그리고 각 전달인자의 타입을 결정함
-- 형식 문자열에서 요구하는 전달인자의 수 또는 타입이 일치하지 않을 경우 **잘못된 결과**가 출력될 수 있음
+- `printf`는 형식 문자열만 보고 뒤따르는 전달인자의 개수와 타입을 판단함
+- 형식 문자열과 전달인자의 개수·타입이 맞지 않으면 **미정의 동작**
+- 사용자 입력처럼 `%`가 들어 있을 수 있는 문자열은 형식 문자열로 쓰지 말고 `printf("%s", s)`로 출력
 
 ---
 
 ## Formatted Output — Printf (Cont'd - 10)
 
-### `int sprintf(char *string, char *format, arg1, arg2, ...)`
+### `int sprintf(char *string, const char *format, ...)`
 
-- `printf`의 출력은 표준 출력(모니터)으로 전달됨
-- `sprintf`의 출력은 `char` 타입 배열(`string`)로 전달됨
-- `string`은 출력 결과를 저장하기 위해 **충분한 공간**이 있어야 함
+- `printf`의 출력은 표준 출력으로 전달됨
+- `sprintf`의 출력은 `char` 배열 `string`에 저장되며 끝에 `'\0'`이 붙음
+  - 반환값은 저장한 문자 수(`'\0'` 제외)
+- `string`은 결과를 담을 **충분한 크기**여야 함(넘치면 미정의 동작)
 
 [//]: # "INCLUDE: ./c/07/src/03_sprintf.c"
 
@@ -224,28 +227,28 @@ else
 
 ### 가변 전달인자 함수의 선언
 
-- `printf` 함수의 선언은 `int printf(const char *format, ...)`
-- 함수의 매개변수 중 `...` 표현은 전달인자의 수 또는 타입이 **변한다**는 의미
-- 가변 전달인자는 함수 호출 시 **타입이 승격된 값** 형태로 **이름 없는 객체**가 생성됨(**값에 의한 전달**)
-  - `char` 또는 `short` 타입 객체는 `int` 타입으로 승격(§3.2.1.1 — "Integral Promotions")
-  - `float` 타입 객체는 `double` 타입으로 승격(§3.2.1.2 — "Floating Promotions")
+- `printf`의 선언: `int printf(const char *format, ...)`
+- 매개변수 목록 끝의 `...`: 그 위치의 전달인자 개수와 타입이 호출마다 **달라질 수 있음**
+  - `...` 앞에는 이름 있는 매개변수가 하나 이상 있어야 함
+- `...`에 해당하는 전달인자에는 기본 전달인자 승격(2장)이 적용됨
+  - `char`, `short` → `int`, `float` → `double`
+  - 따라서 `va_arg`에 `char`, `short`, `float`를 지정하면 안 됨
 
 ### 표준 헤더 `stdarg.h`
 
-- 가변 전달인자 함수를 사용하기 위해 필요한 매크로의 정의들을 포함하는 헤더
-- `va_list` 타입은 전달된 가변 전달인자를 차례로 접근하기 위한 정보를 담는 타입
-- `va_start` 매크로는 `va_list` 타입 객체가 **이름 없는 객체 중 첫 객체를 가리키도록 초기화**
-  - `va_list` 타입 객체를 사용하기 전에 반드시 호출되어야 함
-- `va_arg` 매크로는 `va_list` 타입 객체가 가리키는 이름 없는 객체를 지정한 타입으로 읽어옴
-  - `va_arg` 매크로가 호출될 때마다 `va_list` 타입 객체는 자동으로 다음 이름 없는 객체를 가리킴
-- `va_end` 매크로는 `va_list` 타입 객체를 정리(cleanup)
-  - 가변 전달인자 함수 종료 전 반드시 호출해야 하며, 미호출 시 UB
+- 가변 전달인자를 차례로 읽는 타입과 매크로를 정의한 헤더
+- `va_list`: 이름 없는 전달인자를 차례로 가리키는 데 필요한 정보를 담는 타입
+- `va_start(ap, last)`: `ap`가 **첫 번째 이름 없는 전달인자를 가리키도록 초기화**
+  - `last`는 마지막 이름 있는 매개변수이며, `ap`를 사용하기 전에 반드시 호출
+- `va_arg(ap, type)`: `ap`가 가리키는 전달인자를 `type`으로 읽고 `ap`를 다음 전달인자로 이동
+- `va_end(ap)`: `ap` 정리(cleanup)
+  - 함수가 반환하기 전에 반드시 호출해야 하며, 호출하지 않으면 미정의 동작
 
 ---
 
 ## Variable-Length Argument Lists (Cont'd - 1)
 
-- `printf` 함수의 축약 형태인 `minprintf` 함수를 구현하면서 가변 전달인자 함수 동작 원리 학습
+- `printf`의 축약판 `minprintf`: `%d`, `%f`, `%s`만 처리하는 가변 전달인자 함수
 
 [//]: # "INCLUDE: ./c/07/src/04_minprintf.c --to 18"
 
@@ -261,13 +264,13 @@ else
 
 ### `int scanf(const char *format, ...)`
 
-- `scanf` 함수는 `printf` 함수와 사용 형태가 유사한 입력 함수
-- 표준 입력으로부터 데이터를 형식에 따라 읽어온 뒤, 결과를 전달인자에 저장
-  - `scanf` 함수의 전달인자는 **반드시 포인터여야 함**
-  - 포인터 아닌 인자를 넘겨줘도 **컴파일 오류가 발생하지 않으므로 주의**할 것
-- 형식 문자열을 끝까지 처리했거나(exhausts) 전달인자 수 또는 타입이 형식 문자열과 일치하지 않으면 종료됨
-- 읽어온 데이터를 전달인자에 성공적으로 전달한 개수를 정수 값으로 반환
-- 표준 입력에 더 이상 읽어올 데이터가 없다면 `EOF` 반환
+- `printf`에 대응하는 형식화된 입력 함수
+- 표준 입력에서 문자를 읽어 `format`에 따라 변환한 뒤 전달인자가 가리키는 객체에 저장
+  - `format` 뒤의 전달인자는 **반드시 포인터**(e.g., `&a`)
+  - 포인터가 아닌 값을 넘겨도 컴파일 오류는 없으며(GCC `-Wall`은 경고), **실행 시 미정의 동작**
+- 형식 문자열을 끝까지 처리하거나(exhausts) 입력이 형식과 맞지 않으면 멈춤
+- 값을 저장한 변환의 개수를 반환
+- 첫 변환 전에 입력이 끝나면 `EOF` 반환
 
 [//]: # "INCLUDE: ./c/07/src/05_scanf.c"
 
@@ -277,7 +280,7 @@ else
 
 ### 형식 문자열
 
-- `scanf` 함수의 `format` 인자는 다음 요소들을 포함:
+- `format`의 세 구성 요소
   1. 공백 문자(blanks or tabs): 입력 스트림에서 다음 공백이 아닌 문자 또는 입력의 끝까지 건너뜀
   2. 일반 문자: 입력 스트림의 다음 문자와 **정확히 일치**해야 함
   3. 변환 지정자: 입력 스트림으로부터 구문에 맞게 읽어옴
@@ -321,13 +324,13 @@ else
 
 ## Formatted Input — Scanf (Cont'd - 5)
 
-### ANSI C (C89) §4.9.6.2 — "The fscanf function"
+### ANSI C (C89) §4.9.6.2 — "The fscanf Function"
 
 > A directive composed of white-space character(s) is executed by reading input up to the first non-white-space character (which remains unread), or until no more characters can be read.
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 170 --to 177 --no-comment"
 
-- 표준 입력에 포함된 공백 문자를 적절히 처리하지 못하면 전달인자에 잘못된 값이 전달될 수 있음
+- `%c`는 공백 문자를 건너뛰지 않으므로, 앞 입력의 공백이 남아 있으면 그 공백을 읽음
 
 ---
 
@@ -337,8 +340,8 @@ else
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 184 --to 191 --no-comment"
 
-- **형식 문자열 내 공백을 활용해 불필요한 공백을 소비하는 방법**
-- 표준 입력에 포함된 공백의 개수와 관계없이 사용 가능
+- **형식 문자열의 공백으로 입력의 공백을 소비하는 방법**
+- 입력에 포함된 공백의 개수와 관계없이 동작
 
 ---
 
@@ -348,7 +351,8 @@ else
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 198 --to 206 --no-comment"
 
-- 표준 입력에 포함된 공백의 수만큼 `getchar` 함수를 통해 공백을 소비하는 방법
+- 공백 수만큼 `getchar`를 호출해 공백을 소비하는 방법
+  - 공백 개수가 정해져 있을 때만 동작
 
 ---
 
@@ -358,12 +362,12 @@ else
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 213 --to 217 --no-comment"
 
-- 형식 문자열 내의 일반 문자가 입력 버퍼의 문자와 **일치**하면, 해당 문자를 버퍼에서 제거(소비)하고 다음 입력을 계속 진행함
+- 형식 문자열의 일반 문자(`/`)가 입력의 문자와 **일치**하면 그 문자를 소비하고 계속 진행
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 221 --to 223 --no-comment"
 
-- 입력 버퍼에 형식 문자열과 다른 문자가 나타나면, 즉시 읽기 동작을 중단
-  - 매칭되지 않은 나머지 변수들은 할당되지 않은 상태
+- 입력의 문자가 형식 문자열과 다르면 즉시 읽기를 멈춤
+  - 나머지 변수에는 값이 저장되지 않으며, 일치하지 않은 문자는 입력에 남음
 
 ---
 
@@ -394,7 +398,7 @@ else
 
 ### `scanf` 함수가 중단되는 경우
 
-- 읽어온 데이터 중 전달인자에 성공적으로 전달하지 못한 데이터는 표준 입력에 그대로 보존됨
+- 변환에 실패한 문자는 입력에 그대로 남아 다음 입력 함수가 읽음
 
 [//]: # "INCLUDE: ./c/07/src/_snippet.c --from 263 --to 274 --no-comment"
 
@@ -413,8 +417,8 @@ else
 
 ### `int sscanf(const char *string, const char *format, ...)`
 
-- `scanf`의 입력은 표준 입력(키보드)으로부터 전달됨
-- `sscanf`의 입력은 `char` 타입 배열(`string`)로부터 전달됨
+- `scanf`는 표준 입력에서 읽음
+- `sscanf`는 문자열 `string`에서 읽음
 
 [//]: # "INCLUDE: ./c/07/src/06_sscanf.c"
 
@@ -422,7 +426,8 @@ else
 
 ## Formatted Input — Scanf (Cont'd - 14)
 
-- `sscanf` 함수 활용 - 형식 검사
+- `sscanf` 활용: 한 줄을 먼저 읽은 뒤 여러 형식으로 차례로 해석해 보기
+  - 해석에 실패해도 줄을 다시 읽을 필요가 없음
 
 [//]: # "INCLUDE: ./c/07/src/07_sscanf_format.c"
 
@@ -430,17 +435,19 @@ else
 
 ## File Access
 
-- 운영체제는 프로그램이 실행될 때 자동으로 표준 입력(키보드)과 표준 출력(모니터)을 사용할 수 있도록 설정
-- 프로그램이 외부 파일을 사용해야 할 경우 표준 라이브러리를 사용해 직접 설정해야 함
-- 파일 관련 함수 및 매크로는 `stdio.h` 헤더 내에 포함되어 있음
+- 표준 입력과 표준 출력은 프로그램 시작 시 이미 열려 있음
+- 그 외의 파일은 프로그램이 직접 열고(`fopen`) 닫아야(`fclose`) 함
+- 파일 관련 함수와 매크로의 선언은 `stdio.h`에 있음
 
-### `FILE` 구조체
+### `FILE` 타입
 
 ```c
 FILE *fp;
 ```
 
-- `FILE` 구조체는 스트림(stream)을 표현하는 내부 자료구조이며, 다음 파일 관련 정보들을 표현:
+- `FILE`: 스트림(stream)의 상태를 담는 `stdio.h`의 타입(보통 구조체)
+  - 프로그램은 `FILE *`(파일 포인터)로만 다루며 내부 멤버에 직접 접근하지 않음
+- 담고 있는 정보의 예
   - 버퍼 객체의 포인터
   - 버퍼 내 현재 가리키고 있는 문자 위치
   - 파일이 읽기 모드인지 쓰기 모드인지, 오류 발생 여부 또는 파일의 끝(`EOF`)에 도달했는지 등의 정보
@@ -451,15 +458,14 @@ FILE *fp;
 
 ### `FILE *fopen(const char *name, const char *mode)`
 
-- `fopen` 함수는 프로그램에서 파일을 사용하기 위해 호출하는 함수
-  - `name`은 프로그램 내에서 사용하고자 하는 파일 경로
-  - `mode`는 프로그램에서 파일을 어떤 모드로 접근할지 지정
-- `fopen` 함수를 호출하면 스트림(`FILE` 객체 포인터)을 반환
-  - 파일을 성공적으로 열었다면(open, 사용 가능한 상태) 스트림을 가리키는 널이 아닌 포인터 반환
-  - 파일을 여는 데 실패했다면 `NULL` 반환
-    - 파일 경로에 파일이 존재하지 않음
-    - 파일에 대한 권한이 없음
-    - 시스템 문제(메모리 부족 등)
+- 파일을 열어 스트림과 연결하는 함수
+  - `name`: 파일 경로
+  - `mode`: 접근 방식(읽기, 쓰기, 덧붙이기)
+- 성공하면 스트림을 가리키는 `FILE *`(파일 포인터)를 반환
+- 실패하면 `NULL`을 반환하며, 원인의 예
+  - 파일이 존재하지 않음(`"r"` 모드)
+  - 파일에 대한 권한이 없음
+  - 메모리 부족 등 시스템 문제
 
 ---
 
@@ -490,10 +496,10 @@ FILE *fp;
 
 > When a program begins execution, the three streams `stdin`, `stdout`, and `stderr` are already open.
 
-- 운영체제는 프로그램 실행 시 세 개의 스트림을 자동으로 열고 이를 가리키는 포인터를 제공함
-  - 표준 입력(키보드, `stdin`), 표준 출력(모니터, `stdout`), 표준 오류(모니터, `stderr`)
-- 세 스트림은 `stdio.h` 헤더에서 매크로로 제공됨
-- 표준 입력과 표준 출력은 파일 또는 파이프로 대체 가능하며, 표준 오류는 표준 출력의 재지정(`>` 또는 `|`)에 영향받지 않음
+- 프로그램이 시작될 때 세 스트림이 이미 열려 있음
+  - 표준 입력(`stdin`, 보통 키보드), 표준 출력(`stdout`, 보통 화면), 표준 오류(`stderr`, 보통 화면)
+- `stdin`, `stdout`, `stderr`은 `stdio.h`에 정의된 `FILE *` 타입의 표현식(매크로)
+- 표준 입력과 표준 출력은 재지정·파이프로 바꿀 수 있으며, 표준 오류는 `>`나 `|`로 표준 출력을 바꿔도 화면에 그대로 출력됨
 
 ![center](img/04-streams.png)
 
@@ -503,22 +509,22 @@ FILE *fp;
 
 ### 파일 조작 함수
 
-- `fopen` 함수 호출 후 반환된 스트림(`FILE` 객체 포인터, `fp`)을 인자로 필요로 하는 함수
-- 파일 조작 함수들은 다음과 같은 상황에서 오류 발생:
-  1. 파일 시스템 또는 장치 상태에 의해 읽기 또는 쓰기 실패
-  2. `fopen()` 함수 호출 이후 파일의 권한, 상태, 접근성이 변경된 경우
-  3. 쓰기 모드로 접근하였으나 시스템 자원이 부족한 경우
-  4. 네트워크 기반 파일에 대해 연결이 끊어지거나 세션이 만료됨
+- `fopen`이 반환한 파일 포인터(`fp`)를 전달인자로 받는 함수
+- 파일 조작 함수가 실패하는 경우의 예
+  1. 장치 오류로 읽기 또는 쓰기 실패
+  2. `fopen` 이후 파일의 권한이나 상태가 바뀜
+  3. 디스크 공간 등 시스템 자원 부족
+  4. 네트워크 파일 시스템의 연결이 끊김
 
 ### `int getc(FILE *fp)`
 
-- `getc` 함수는 스트림이 참조하는 파일로부터 문자 하나를 읽되, 파일 끝(EOF)에서 읽거나 오류 발생 시 `EOF` 반환
-- `getchar` 함수는 `getc(stdin)`를 호출하는 것과 내부적으로 동일하게 동작
+- 스트림 `fp`에서 문자 하나를 읽어 반환하며, 파일 끝이거나 오류가 나면 `EOF` 반환
+- `getchar()`는 `getc(stdin)`과 같음
 
 ### `int putc(int c, FILE *fp)`
 
-- `putc` 함수는 스트림이 참조하는 파일로 문자 하나를 내보내되, 오류 발생 시 `EOF` 반환
-- `putchar` 함수는 `putc(c, stdout)`를 호출하는 것과 내부적으로 동일하게 동작
+- 문자 `c`를 스트림 `fp`에 쓰고 그 문자를 반환하며, 오류가 나면 `EOF` 반환
+- `putchar(c)`는 `putc(c, stdout)`과 같음
 
 ---
 
@@ -526,28 +532,28 @@ FILE *fp;
 
 ### `int fprintf(FILE *fp, const char *format, ...)`
 
-- `fprintf` 함수는 스트림이 참조하는 파일로 데이터를 형식화해 내보냄
-- `printf` 함수는 `fprintf(stdout, ...)`를 호출하는 것과 내부적으로 동일하게 동작
+- `printf`와 같으나 출력 대상이 스트림 `fp`
+- `printf(...)`는 `fprintf(stdout, ...)`과 같음
 
 ### `int fscanf(FILE *fp, const char *format, ...)`
 
-- `fscanf` 함수는 스트림이 참조하는 파일로부터 데이터를 형식에 맞게 변환해 읽어옴
-- `scanf` 함수는 `fscanf(stdin, ...)`를 호출하는 것과 내부적으로 동일하게 동작
+- `scanf`와 같으나 입력 대상이 스트림 `fp`
+- `scanf(...)`는 `fscanf(stdin, ...)`과 같음
 
 ### `int fclose(FILE *fp)`
 
-- `fopen` 함수의 반대 역할을 수행하며, 스트림이 참조하는 파일을 닫음(close, 사용 불가능한 상태)
-- 프로그램이 정상 종료되면 기록되지 않은 스트림 데이터가 플러시되고 열린 스트림이 닫힘
-  - 열 수 있는 파일의 총량이 정해져 있으므로, 불필요하게 열려 있는 파일을 닫아 시스템 자원 고갈을 예방해야 함
-- `fclose` 함수는 출력 버퍼에 대기 중인 데이터가 있다면 이를 즉시 파일로 내보냄(flush)
-  - 내보내는 데이터는 버퍼에 우선 누적되며, 버퍼가 가득 차거나 `fflush` 또는 `fclose` 호출 시 flush 발생
-- 필요에 따라 `stdin`, `stdout` 스트림을 닫을 수도 있음(`freopen` 함수를 통해 표준 스트림 재할당 가능)
+- `fopen`의 반대: 스트림과 파일의 연결을 끊음(close)
+- 출력 버퍼에 남은 데이터를 파일에 기록(flush)한 뒤 닫음
+  - 출력 데이터는 버퍼에 모였다가 버퍼가 가득 차거나 `fflush`, `fclose`를 호출할 때 기록됨
+- 동시에 열 수 있는 파일 수는 제한되어 있으므로 다 쓴 파일은 닫아야 함
+- 프로그램이 정상 종료되면 열린 스트림은 모두 flush된 뒤 자동으로 닫힘
+- `stdin`, `stdout`을 다른 파일에 연결하려면 `freopen`을 사용
 
 ---
 
 ## File Access (Cont'd - 6)
 
-- 파일 입출력을 사용한 `cat`
+- 명령행 전달인자로 받은 파일들을 차례로 출력하는 `cat`(전달인자가 없으면 표준 입력을 출력)
 
 [//]: # "INCLUDE: ./c/07/src/08_cat.c --to 10"
 
@@ -563,30 +569,30 @@ FILE *fp;
 
 ### `int ferror(FILE *fp)`
 
-- 스트림 내 오류가 발견되면 0이 아닌 정수를 반환
-- **스트림의 오류는 자주 발생하진 않지만, 프로그램 안정성을 위해 사용 권장**
+- 스트림 `fp`에 오류가 발생했으면 0이 아닌 값을 반환
+- **출력 오류(e.g., 디스크 공간 부족)는 드물지만 확인해야 함**
 
 ### `int feof(FILE *fp)`
 
-- 스트림 내 `EOF`가 발견되면 0이 아닌 정수를 반환
+- 스트림 `fp`가 파일 끝에 도달했으면 0이 아닌 값을 반환
 
 ### `void exit(int status)`
 
-- `stdlib.h` 헤더 내에 해당 함수의 선언이 포함되어 있음
-- 프로그램을 즉시 종료할 때 사용
-  - 기록되지 않은 모든 스트림 데이터를 플러시하고 열린 스트림을 닫음
-- 인자는 프로그램 종료시 반환되는 반환값으로 사용
-  - 프로그램 반환값의 관례적 표현으로 0(zero, 프로그램 정상 종료)과 non-zero(프로그램 비정상 종료) 사용
-- `exit(status)`는 어느 함수에서 호출하든 프로그램 전체를 종료함
-  - 프로그램 시작 시 호출된 `main`에서 `return status;`를 실행하면 `exit(status)`를 호출한 것과 같은 효과
+- 선언은 `stdlib.h`에 있음
+- 호출한 위치와 관계없이 프로그램 전체를 즉시 종료
+  - 열린 스트림의 출력 버퍼를 flush하고 스트림을 닫음
+- `status`는 프로그램을 실행한 쪽(셸)에 전달되는 종료 상태
+  - 관례적으로 `0`은 정상 종료, `0`이 아닌 값은 비정상 종료
+- `main`에서 `return status;`를 실행하면 `exit(status)`를 호출한 것과 같음
 
 ---
 
 ## Error Handling — Stderr and Exit (Cont'd - 1)
 
-- 오류 처리 개선 및 `stderr` 스트림을 적용한 `cat`
-  - `cat` 첫 버전은 **일반 출력과 오류 출력 둘 다 표준 출력 스트림으로 전달**
-  - `stderr` 스트림은 표준 출력의 재지정(`>` 또는 `|`)에 영향받지 않으므로 **일반 출력과 오류 출력을 구분**할 수 있음
+- 오류 처리를 개선한 `cat`(version 2)
+  - 첫 버전은 **오류 메시지도 표준 출력으로 내보내므로** 출력을 파일로 재지정하면 오류 메시지가 파일에 섞임
+  - 오류 메시지를 `stderr`로 내보내면 표준 출력을 재지정해도 **화면에 표시됨**
+  - 비정상 종료 시 `exit`에 0이 아닌 값을 전달해 실패를 알림
 
 [//]: # "INCLUDE: ./c/07/src/09_advanced_cat.c --to 11"
 
@@ -610,9 +616,9 @@ FILE *fp;
 
 [//]: # "INCLUDE: ./c/07/src/10_line_io.c --from 4 --to 15 --no-comment"
 
-- 스트림이 참조하는 파일로부터 최대 `maxline - 1`개의 문자를 `'\n'` 문자도 포함하여 읽어옴
-- 읽은 결과는 `line`에 저장되며, 끝에 `'\0'`이 붙음
-- 정상적으로 읽었을 경우 `line`을 반환하며, 파일 끝(EOF)에서 읽거나 오류 발생 시 `NULL`을 반환
+- 스트림 `fp`에서 한 줄을 읽어 `line`에 저장하되, 최대 `maxline - 1`개 문자까지만 읽음
+  - 줄 끝의 `'\n'`도 저장하며, 끝에 `'\0'`을 붙임
+- 성공하면 `line`을, 한 글자도 읽기 전에 파일 끝이거나 오류가 나면 `NULL`을 반환
 
 ---
 
@@ -622,9 +628,9 @@ FILE *fp;
 
 [//]: # "INCLUDE: ./c/07/src/10_line_io.c --from 19 --to 26 --no-comment"
 
-- 스트림이 참조하는 파일로 문자열 `line`을 내보내며, `'\n'` 문자는 자동으로 추가되지 않음
-  - `line` 내 `'\n'` 문자가 포함되어 있지 않다면 `fputs` 함수가 자동으로 개행하지 않음
-- 내보내는 데 성공하면 음수가 아닌 값을 반환하며, 오류 발생 시 `EOF` 반환
+- 문자열 `line`을 스트림 `fp`에 씀
+  - `'\n'`을 자동으로 붙이지 않음
+- 성공하면 음수가 아닌 값을, 오류가 나면 `EOF`를 반환
 
 ---
 
@@ -632,30 +638,31 @@ FILE *fp;
 
 ### `char *gets(char *line)`
 
-- `gets` 함수는 입력 크기를 제한할 수 없고 `'\n'`을 저장하지 않으므로 **버퍼 오버플로우 위험**이 있음
-  - `gets` 대신 `fgets` 사용 권장
+- 표준 입력에서 한 줄을 읽어 `line`에 저장하며, 끝의 `'\n'`은 `'\0'`으로 바꿈
+- 배열 크기를 전달받지 않으므로 줄이 길면 **버퍼 오버플로우**가 발생함
+  - C11에서 표준 라이브러리에서 제거됨, `fgets`를 사용할 것
 
 ### `int puts(const char *line)`
 
-- `puts` 함수는 문자열을 표준 출력에 쓰고 끝에 `'\n'` 문자를 추가
+- 문자열을 표준 출력에 쓰고 끝에 `'\n'`을 추가
 
 ---
 
 ## Line Input and Output (Cont'd - 3)
 
-- `getline` 함수 재구현: `fgets` 함수를 활용한 안전한 `getline` 함수
+- `fgets`로 다시 구현한 `getline` 함수
 
 [//]: # "INCLUDE: ./c/07/src/11_getline.c"
 
-- `fgets` 함수를 사용해 표준 입력으로부터 문자열을 읽고, `strlen` 함수를 사용해 길이를 반환하는 함수
-- 파일 끝(EOF)에서 읽거나 오류 발생 시 0 반환
+- `fgets`로 표준 입력에서 한 줄을 읽고 `strlen`으로 길이를 반환
+- 파일 끝이거나 오류가 나면 `0` 반환
 
 ---
 
 ## Miscellaneous Functions
 
-- 표준 라이브러리는 매우 다양한 함수를 제공
-- 자주 등장하는 유용한 함수들을 간단히 소개하며, 더 자세한 내용은 교재 [Appendix B](https://drive.google.com/file/d/1z-neh7BOGPaHIQ8q8bbe3Mnfr_E7K6r2/view?usp=drive_link) 참고
+- 자주 쓰는 표준 라이브러리 함수를 간단히 소개
+  - 전체 목록은 교재(TCPL) Appendix B 참고
 
 ### 문자열 처리 함수 (`string.h`)
 
@@ -680,9 +687,9 @@ strrchr(s,c)          return pointer to last c in s, or NULL if not present
 
 ### 문자 분류 및 변환 함수 (`ctype.h`)
 
-- 아래 함수들의 `c`는 `int` 타입이고, `int` 타입 값 반환
-  - `c`는 문자 입력 함수의 반환값이며, 상황에 따라 `EOF` 값이 반환될 수 있음
-  - `int` 타입은 `unsigned char` 타입 값과 `EOF`를 표현할 수 있는 타입
+- 아래 함수들의 `c`는 `int` 타입이며 반환 타입도 `int`
+  - `c`는 `unsigned char`로 표현 가능한 값 또는 `EOF`여야 함(그 외 값은 미정의 동작)
+  - 문자 입력 함수의 반환값을 그대로 전달할 수 있도록 `int`를 사용
 
 ```text
 isalpha(c)    non-zero if c is alphabetic, 0 if not
@@ -701,12 +708,13 @@ tolower(c)    return c converted to lower case
 
 ### 문자 되돌리기: `int ungetc(int c, FILE *fp)`
 
-- 문자 `c`를 입력 스트림에 다시 되돌려 놓으며, 성공하면 `c`, 실패하면 `EOF` 반환
+- 문자 `c`를 입력 스트림 `fp`에 되돌려 놓으며, 성공하면 `c`, 실패하면 `EOF` 반환
+  - 4장의 `ungetch`에 해당하는 표준 함수이며, 한 문자까지만 보장됨
 
 ### 시스템 명령 실행: `int system(const char *s)`
 
-- 문자열 `s`에 담긴 명령(e.g., `mkdir`, `ls`, etc.)을 운영체제 쉘에서 실행한 후, 현재 프로그램 실행 재개
-- 명령 내용은 운영체제에 따라 다름
+- 문자열 `s`의 명령(e.g., `mkdir`, `ls`)을 운영체제의 셸로 실행하고, 끝나면 프로그램 실행을 이어감
+- 명령과 반환값의 의미는 운영체제에 따라 다름
 
 [//]: # "INCLUDE: ./c/07/src/12_system.c"
 
@@ -722,12 +730,13 @@ void *calloc(size_t nobj, size_t size)
 void free(void *p)
 ```
 
-- 메모리 관리 함수로부터 반환된 포인터는 **올바른 메모리 정렬(alignment)을 보장**
-- `void *` 타입은 객체 포인터 타입으로 암묵적 변환되므로 C에서는 캐스팅 불필요
-- `malloc` 함수는 초기화되지 않은 `size` 바이트의 메모리 공간을 할당하여 반환하며, 실패 시 `NULL` 반환
-- `calloc` 함수는 크기의 객체 `nobj`개를 위한 메모리를 확보하고 0으로 초기화하며, 실패 시 `NULL` 반환
-- `free` 함수는 메모리 관리 함수(`malloc`, `calloc`, `realloc` 등)로 확보한 메모리 해제
-  - **해제한 메모리를 재사용하지 말 것**(UB)
+- 6장(Self-referential Structures)에서 사용한 동적 메모리 함수
+- `malloc(size)`: 초기화되지 않은 `size` 바이트를 할당, 실패 시 `NULL`
+- `calloc(nobj, size)`: `size` 바이트 객체 `nobj`개를 할당하고 0으로 초기화, 실패 시 `NULL`
+- 반환된 포인터는 모든 타입의 **정렬 요구사항(alignment)을 만족**
+- `void *`는 어떤 객체 포인터 타입으로도 암묵적으로 변환되므로 C에서는 캐스트가 필요 없음
+- `free(p)`: 할당받은 메모리를 해제
+  - **해제한 메모리에 접근하면 미정의 동작**
 
 ---
 
@@ -735,8 +744,8 @@ void free(void *p)
 
 ### 수학 함수 (`math.h`)
 
-- 아래 함수들의 인자와 반환 타입 모두 `double`
-- **컴파일 시 컴파일러에 `-lm` 플래그를 같이 전달해야 함**
+- 아래 함수들의 전달인자와 반환 타입은 모두 `double`
+- **Linux GCC에서는 링크 시 `-lm` 옵션으로 수학 라이브러리를 연결해야 함**(e.g., `gcc prog.c -lm`)
 
 ```text
 sin(x)       sine of x, x in radians
@@ -761,14 +770,25 @@ int rand(void)
 void srand(unsigned int seed)
 ```
 
-- `rand` 함수는 정수 타입 난수를 생성하며, 범위는 0 ~ `RAND_MAX`
-  - `RAND_MAX`는 사용 환경에 따라 다르며, 최소 32767 값으로 설정됨
-- `srand` 함수는 새로운 난수를 생성하는 데 사용하는 기반값을 설정하며, 초기 `seed`는 1로 설정됨
+- `rand()`: `0` ~ `RAND_MAX` 범위의 의사 난수(pseudo-random number) 정수 반환
+  - `RAND_MAX`는 구현마다 다르며 최소 `32767`
+- `srand(seed)`: 의사 난수 수열의 시작값(seed) 설정
+  - `srand`를 호출하지 않으면 `srand(1)`을 호출한 것과 같음
 
 ---
 
 ## Miscellaneous Functions (Cont'd - 6)
 
-- 난수 생성 예
+- `time(NULL)`(현재 시각)을 seed로 사용해 실행할 때마다 다른 수열을 얻는 예
+  - `frand()`: `[0, 1)` 범위의 실수 난수
 
 [//]: # "INCLUDE: ./c/07/src/13_rand.c"
+
+---
+
+## 참고 자료 (References)
+
+- The C Programming Language, 2nd ed.(TCPL) §7 — "Input and Output"
+- The C Programming Language, 2nd ed.(TCPL) §B — "Standard Library"
+- ANSI C (C89) §4.9.6.2 — "The fscanf Function"
+- ANSI C (C89) §4.8 — "Variable Arguments <stdarg.h>"

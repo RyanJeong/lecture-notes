@@ -220,7 +220,7 @@ void snippet12(void)
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     /* Suppose the user inputs: 05 15 21 */
     scanf("%d/%d/%d", &m, &d, &y);
-    printf("m: %d, d: %d, y: %d\n", m, d, y); /* >m: 5, d: ???, y: ??? */
+    printf("m: %d, d: %d, y: %d\n", m, d, y); /* >m: 5 (d, y not assigned) */
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 }
 

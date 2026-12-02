@@ -9,7 +9,7 @@ int main(void)
     } bits;
 
     bits.a = bits.b = 0x0F;            /* 1111 */
-    printf("%d %d\n", bits.a, bits.b); /* 15 -1 */
+    printf("%d %d\n", bits.a, bits.b); /* GCC: 15 -1 */
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
     return 0;

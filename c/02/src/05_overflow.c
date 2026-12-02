@@ -6,6 +6,6 @@ int main(void)
 
     printf("%d\n", num * num); /* Maybe 2'500'000'000 (2.5 * 10 ^ 9)? */
 
-    /* But the result is -1794967296 because of overflow (undefined behavior) */
+    /* signed overflow is undefined behavior; x86-64 GCC prints -1794967296 */
     return 0;
 }

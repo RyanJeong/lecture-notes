@@ -3,7 +3,7 @@
 /* getline: get line into s, return length */
 int getline(char s[], int lim)
 {
-    int c, i;
+    int c = 0, i;
 
     i = 0;
     while ((--lim > 0) && ((c = getchar()) != EOF) && (c != '\n'))

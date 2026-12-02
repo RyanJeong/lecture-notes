@@ -95,7 +95,7 @@ void snippet4(void)
     /* declarations with initialization */
     char esc = '\\';
     int idx = 0;
-    float eps = 10e-5;
+    float eps = 1.0e-5;
     char str[10] = "Hi"; /* It is a short-hand that allows initializing string
                             literals */
 #endif                   /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
@@ -220,15 +220,15 @@ void snippet12(void)
                         2. short c = (short) 254 */
 
     /* Case #2 (NB: assume that both short and int are 2-byte data types) */
-    unsigned short x = 65535; /* USHRT_MAX */
-    int i = x; /* `i` cannot represent `x`; `x` converts to an unsigned int */
+    unsigned short x = 65535; /* USHRT_MAX: int cannot represent it */
+    long n = x + 1; /* x -> unsigned int, so x + 1 wraps around to 0 */
 #endif         /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
     (void) a; /* Avoid unused variable warning */
     (void) b; /* Avoid unused variable warning */
     (void) c; /* Avoid unused variable warning */
     (void) x; /* Avoid unused variable warning */
-    (void) i; /* Avoid unused variable warning */
+    (void) n; /* Avoid unused variable warning */
 }
 
 void snippet13(void)
@@ -276,7 +276,7 @@ void snippet16(void)
     char c = 'A'; /* ASCII 'A' = 65 */
     float f = 3.14;
 
-    c = i; /* c = 0 (overflow) */
+    c = i; /* implementation-defined if char is signed (GCC: 0) */
     i = c; /* i = 0 */
     i = f; /* i = 3 (decimal dropped) */
     f = i; /* f = 3.0 */
@@ -304,7 +304,7 @@ void snippet17(void)
            printf("You have %d item\n", n);
        else
            printf("You have %d items\n", n); */
-    printf("You have %d item%c\n", n, (n == 1) ? '\0' : 's');
+    printf("You have %d item%s\n", n, (n == 1) ? "" : "s");
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
     (void) n; /* Avoid unused variable warning */
@@ -315,7 +315,7 @@ void snippet18(void)
     int x, y, z, w;
 
 #if 0  /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-    x++ *y *z + w++;
+    x++ * y * z + w++;
 
 /*
  - 1. [1] '++' has the highest precedence
@@ -363,7 +363,7 @@ void snippet20(void)
       /* Case 1: If both functions f() and g() have side effects on global
        * variables, the result of f() + g() may vary depending on which function
        * is evaluated first.
-       *   e.g., extern int a = 4, b = 5, c = 6;
+       *   e.g., global variables: int a = 4, b = 5, c = 6;
        *         f(): increment all global variables by 1, return their sum.
        *         g(): multiply all global variables by 2, return their sum. */
     int res = f() + g();

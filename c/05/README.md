@@ -10,18 +10,20 @@
 
 ## Pointers and Addresses
 
-> **Object** refers to the physical region of storage created by the program’s execution environment to hold a typed value.
+### ANSI C (C89) §1.6 — "Definitions of Terms"
+
+> Object — a region of data storage in the execution environment, the contents of which can represent values.
+
+- 객체(object): 값을 저장하는 메모리 영역(e.g., 변수, 배열 원소)
 
 ### 메모리의 구성
 
 ![w:550 center](img/00-memory.png)
 
-- 메모리는 **cell**들의 연속으로, cell 하나는 1 byte를 나타냄
-- 각 cell에는 고유한 **주소**(address)가 부여됨
-- 인접한 2 cell → `short` (2 bytes)
-- 인접한 4 cell → `int` (4 bytes)
-- **포인터**(pointer)는 객체나 함수를 가리키는 포인터 타입의 값 또는 널 포인터 값
-- 가리키는 대상의 타입은 포인터 타입이 지정하며, 포인터 값의 표현은 구현에 따라 다름
+- 메모리는 1 byte 크기 **cell**의 연속이며, 각 cell에는 고유한 **주소**(address)가 있음
+- 여러 바이트를 차지하는 객체는 인접한 cell을 사용(LP64 기준: `short`은 2 cell, `int`는 4 cell)
+- **포인터**(pointer): 객체나 함수를 가리키는 포인터 타입의 값, 또는 널 포인터 값
+  - 가리키는 대상의 타입은 포인터 타입이 지정하며, 포인터 값의 표현은 구현에 따라 다름
 
 ---
 
@@ -33,7 +35,8 @@
 type *identifier
 ```
 
-- 포인터 변수 선언에 사용한 `*`는 연산자가 아닌 문법 표현
+- 포인터 변수: 포인터 값을 저장하는 변수
+- 선언의 `*`는 연산자가 아니라 "`identifier`는 `type`을 가리키는 포인터"라는 선언 문법
 
 ![w:550 center](img/01-pointer.png)
 
@@ -45,8 +48,9 @@ type *identifier
 
 ### 객체의 포인터를 반환하는 단항 연산자 `&` (Address-of Operator)
 
-- 피연산자 객체의 타입이 `T`라면 `T`를 가리키는 포인터(`T *`)가 반환됨
-  - `T *`에서 `T`는 가리키는 대상의 타입을 지정하며, 포인터 값이 숫자 주소라는 뜻은 아님
+- 피연산자 객체의 타입이 `T`이면 결과는 그 객체를 가리키는 `T *` 타입의 포인터
+  - `T *`의 `T`는 가리키는 대상의 타입을 지정하며, 포인터 값이 숫자 주소라는 뜻은 아님
+- `register` 변수와 비트 필드에는 사용할 수 없음
 
 ![w:550 center](img/02-address-of.png)
 
@@ -61,18 +65,19 @@ type *identifier
 
 ### 단항 연산자 `*` (Indirection Operator)
 
-- 간접 참조(indirection)를 수행
-- 피연산자가 객체를 가리키는 포인터일 경우 연산 결과는 해당 객체를 나타내는 *lvalue*가 됨
+- 간접 참조(indirection): 포인터가 가리키는 대상에 접근
+- 피연산자가 객체를 가리키는 포인터이면 결과는 그 객체를 나타내는 *lvalue*
 
-| Category                                | *lvalue*                        | *rvalue*                                          |
+| Category                                | `lvalue`                        | `rvalue`                                          |
 | --------------------------------------- | ------------------------------- | ------------------------------------------------- |
 | **Meaning**                             | Refers to a memory **location** | Represents a **value**, not necessarily in memory |
 | **Can appear on left of `=`?**          | Yes                             | No                                                |
 | **Has identifiable address?** (`&expr`) | Yes                             | No                                                |
 | **Can be assigned to?**                 | Yes (e.g., `x = 5;`)            | No (e.g., `x + 1 = 5;` → error)                   |
 
-- *lvalue*는 값이 저장되는 메모리이며, *rvalue*는 평가된 값을 의미함
-- *lvalue*는 문맥에 따라 *rvalue*로 변환되나, *rvalue*는 *lvalue*가 될 수 없음
+- *lvalue*: 객체(메모리 위치)를 가리키는 표현식, *rvalue*: 표현식을 평가한 값
+- *lvalue*는 값이 필요한 문맥에서 저장된 값(*rvalue*)으로 변환되나, *rvalue*는 *lvalue*가 될 수 없음
+- `const` 객체나 배열 이름은 *lvalue*이지만 대입할 수 없음(수정 불가능한 *lvalue*)
 
 ---
 
@@ -82,9 +87,9 @@ type *identifier
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 19 --to 34 --no-comment"
 
-- 단항 연산자의 결합 방향은 오른쪽에서 왼쪽
-- `int *ip`는 포인터 변수 선언이며, 초기화자로 `x`의 포인터를 사용
-- `&x`는 변수 `x`의 포인터를 반환(*rvalue*)하고, `*ip`는 포인터가 가리키는 객체를 간접 참조(*lvalue*)
+- `&x`는 `x`를 가리키는 포인터 값(*rvalue*), `*ip`는 `ip`가 가리키는 객체 `x`(*lvalue*)
+- 단항 연산자는 오른쪽에서 왼쪽으로 결합하므로 `++*ip`는 `++(*ip)`
+  - `(*ip)++`의 괄호가 없으면 `*(ip++)`가 되어 포인터 `ip`가 증가함
 
 ---
 
@@ -124,9 +129,11 @@ type *identifier
 
 ## Pointers and Function Arguments
 
-### TCPL §1.8 — "Arguments - Call by Value"
+### TCPL §1.8 — "Arguments — Call by Value"
 
 > One aspect of C functions may be unfamiliar to programmers who are used to some other languages, particularly Fortran. In C, all function arguments are passed **"by value."** This means that the called function is given the values of its arguments in temporary variables rather than the originals. This leads to some different properties than are seen with **"call by reference"** languages like Fortran or with `var` parameters in Pascal, in which the called routine has access to the original argument, not a local copy.
+
+- 1장에서 본 값에 의한 전달 때문에 아래 `swap`은 `main`의 `a`, `b`를 바꾸지 못함
 
 [//]: # "INCLUDE: ./c/05/src/00_swap1.c --from 2 --to 8 --no-comment"
 [//]: # "INCLUDE: ./c/05/src/00_swap1.c --from 16 --to 16 --no-comment"
@@ -137,9 +144,9 @@ type *identifier
 
 ### 포인터 매개변수
 
-- 함수의 기본 타입 매개변수는 원본 전달인자에 접근할 수 없음
-  - C 함수들은 전달인자를 값(*rvalue*)으로 전달
-- **포인터 매개변수를 사용하면 원본 전달인자를 간접적으로 접근할 수 있음**
+- 매개변수는 전달인자 값(*rvalue*)의 복사본이므로 호출한 쪽의 변수를 바꿀 수 없음
+- **변수를 가리키는 포인터를 전달하면, 함수가 간접 참조로 호출한 쪽의 변수에 접근할 수 있음**
+  - 포인터 값 자체도 값으로 전달되지만, 복사된 포인터가 같은 객체를 가리킴
 
 ![center](img/08-swap.png)
 
@@ -156,6 +163,8 @@ type *identifier
 ## Pointers and Function Arguments (Cont'd - 3)
 
 - 포인터 매개변수를 사용한 정수 입력 함수 `getint`
+  - 변환한 정수는 `*pn`에 저장하고, 반환값으로 상태(`EOF`, 숫자가 아니면 `0`, 정상이면 양수)를 돌려줌
+  - 결과를 두 가지 돌려주기 위해 포인터 매개변수를 사용
 
 [//]: # "INCLUDE: ./c/05/src/getint/getch.c --reference"
 [//]: # "INCLUDE: ./c/05/src/getint/getint.c --to 6"
@@ -177,9 +186,12 @@ type *identifier
 | `a[i]`     | `*(a + i)`                    |
 | `&a[i]`    | `a + i`                       |
 
-1. 배열 이름 `a`는 **배열 0번째 요소 포인터(`&a[0]`)로 자동 변환**(decay, pointer to `T`)
-   > An expression that has array type is converted to a pointer to the first element of the array, except when it is the operand of the `sizeof` operator, the unary `&` operator, or is a string literal used to initialize an array.
+1. 배열 이름 `a`는 대부분의 문맥에서 **첫 번째 원소를 가리키는 포인터(`&a[0]`)로 변환**됨(decay, pointer to `T`)
 2. **첨자 연산은 포인터 산술로 정의됨**
+
+### ANSI C (C89) §3.2.2.1 — "Lvalues and Function Designators"
+
+> Except when it is the operand of the sizeof operator or the unary & operator, or is a character string literal used to initialize an array of character type, an lvalue that has type "array of type" is converted to an expression that has type "pointer to type" that points to the initial element of the array object and is not an lvalue.
 
 ---
 
@@ -187,15 +199,15 @@ type *identifier
 
 ### 배열 이름이 포인터로 변환되지 않는 경우
 
-- 배열 이름을 `sizeof` 연산자의 인자로 사용할 경우
+- 배열 이름이 `sizeof` 연산자의 피연산자인 경우
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 69 --to 71 --no-comment"
 
-- 배열 이름을 주소 연산자의 피연산자로 사용할 경우
+- 배열 이름이 주소 연산자(`&`)의 피연산자인 경우
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 75 --to 76 --no-comment"
 
-- 배열 이름을 초기화 구문에 사용할 경우
+- 문자열 리터럴로 `char` 배열을 초기화하는 경우
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 80 --to 81 --no-comment"
 
@@ -205,12 +217,11 @@ type *identifier
 
 ### ANSI C (C89) §3.3.2.1 — "Array Subscripting"
 
-> A postfix expression followed by an expression in square brackets (`[]`) is a binary operator that yields the value of the element of the array object at the given index.
-> `E1[E2]` is defined as `*((E1) + (E2))`.
+> A postfix expression followed by an expression in square brackets [] is a subscripted designation of an element of an array object. The definition of the subscript operator [] is that E1[E2] is identical to (*(E1+(E2))).
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 90 --to 91 --no-comment"
 
-- 배열 첨자 표현은 실제로 **이항 덧셈 연산자**로 취급되며, 아래와 같은 항등 관계가 형성됨
+- 첨자 연산은 **포인터 덧셈과 간접 참조**로 정의되며 덧셈은 교환법칙이 성립하므로 아래 항등 관계가 성립
 
 ```text
 a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
@@ -224,8 +235,8 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ### 배열 선언
 
-- 배열 선언 시 `[]` 안의 숫자는 배열의 크기이며, **양의 정수 타입 상수**만 사용할 수 있음
-- 배열 타입이 `T` 라면, 배열은 메모리에 `T` 타입 객체를 크기만큼 **연속적**으로 할당함
+- 배열 선언의 `[]` 안은 배열의 크기이며, **양의 정수 상수 표현식**만 사용할 수 있음(C89에는 가변 길이 배열이 없음)
+- 원소 타입이 `T`이면 `T` 타입 객체가 크기만큼 메모리에 **연속으로** 배치됨
 
 ![center](img/09-array.png)
 
@@ -245,10 +256,10 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ## Pointers and Arrays (Cont'd - 5)
 
-### 부정 첨자 (Negative Subscript)
+### 음수 첨자 (Negative Subscript)
 
-- 음수 첨자(인덱스)는 문법적으로 허용됨
-- **배열의 범위 내에서만 유효하며, 배열의 범위를 벗어나는 것은 허용되지 않음(UB)**
+- 음수 첨자(인덱스)는 결과가 같은 배열 안을 가리키면 유효(e.g., `p = &a[2]`일 때 `p[-1]`은 `a[1]`)
+- **`a[-1]`처럼 배열 범위를 벗어나면 미정의 동작**
 
 [//]: # "INCLUDE: ./c/05/src/02_neg_index.c"
 
@@ -258,22 +269,23 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ### ANSI C (C89) §3.7.1 — "Function Definitions"
 
-> In function parameter declarations, "array of `T`" is adjusted to "pointer to `T`".
+> A declaration of a parameter as "array of type" shall be adjusted to "pointer to type," and a declaration of a parameter as "function returning type" shall be adjusted to "pointer to function returning type".
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 124 --to 125 --no-comment"
 
-- 함수 매개변수에서 `char s[]`는 자동으로 `char *s`로 변환(decay)
+- 함수 매개변수의 `char s[]`는 `char *s`로 조정됨(adjusted)
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 133 --to 134 --no-comment"
 
-- `arr` 시작 주소를 `strlen` 함수의 전달인자로 넘김(decay, pointer to `T`)
-- 배열을 함수의 전달인자로 전달할 때, **배열 자체가 복사되는 것이 아닌 문자 배열의 시작 주소 포인터만 복사됨**
+- 전달인자 `arr`은 첫 원소를 가리키는 포인터로 변환되어 전달됨(decay, pointer to `T`)
+- 배열을 전달할 때 **배열 전체가 아니라 첫 원소를 가리키는 포인터 값만 복사됨**(값에 의한 전달)
 
 ---
 
 ## Pointers and Arrays (Cont'd - 7)
 
-- 문자열 길이를 계산하는 `strlen` 함수
+- 포인터 매개변수로 문자열 길이를 계산하는 `strlen` 함수
+  - `++s`는 함수의 지역 복사본만 증가시키므로 호출한 쪽의 포인터는 바뀌지 않음
 
 [//]: # "INCLUDE: ./c/05/src/03_strlen.c"
 
@@ -320,7 +332,7 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 [//]: # "INCLUDE: ./c/05/src/04_adv_strlen.c"
 
 - 문자열의 시작 주소(`s`)와 문자열의 마지막 주소(`p`)를 활용한 예
-- 마지막(`'\0'`를 담고 있는 요소)의 주소에서 시작 주소를 뺀 결과는 **문자열의 실제 길이**가 됨
+- `'\0'`을 가리키는 포인터에서 시작 포인터를 뺀 결과(원소 개수)가 **문자열의 길이**
 
 ---
 
@@ -386,19 +398,25 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 160 --to 160 --no-comment"
 
-- 문자열 리터럴은 이름 없는 `char` 배열 객체이며, 수정하려 하면 UB
-- `pmessage`는 문자열 리터럴의 첫 문자를 가리키며, **문자열을 소유하지 않는 형태**
-- `pmessage` 포인터를 간접 참조해 내용을 읽을 순 있으나 수정은 허용하지 않음(UB)
-
-[//]: # "INCLUDE: ./c/05/src/_snippet.c --from 164 --to 164 --no-comment"
-
-- 문자 배열을 할당함과 동시에 문자열(초기화자, `"now is the time"`)을 **복사**하여 초기화
-- 문자열의 각 문자는 배열의 각 요소에 저장되며, **마지막 요소에는 널 문자(`'\0'`)가 자동 포함됨**
-- **문자열을 직접 포함하는 형태**이므로, 배열 객체의 내용을 읽거나 수정할 수 있음
+- 문자열 리터럴은 이름 없는 정적 `char` 배열이며, 수정하면 미정의 동작
+- `pmessage`는 문자열 리터럴의 첫 문자를 가리키는 포인터 변수이며 **문자열을 담고 있지 않음**
+- `*pmessage`로 읽을 수는 있으나 수정하면 미정의 동작
+- `pmessage`가 다른 곳을 가리키도록 바꾸는 것은 가능
 
 ---
 
 ## Character Pointers and Functions (Cont'd - 1)
+
+[//]: # "INCLUDE: ./c/05/src/_snippet.c --from 164 --to 164 --no-comment"
+
+- 문자 배열을 만들고 초기화자 `"now is the time"`의 문자를 **복사**하여 초기화
+- **마지막 원소에는 널 문자(`'\0'`)가 자동으로 저장됨**
+- **배열이 문자열을 직접 담고 있으므로** 원소를 읽고 수정할 수 있음
+- `amessage`는 항상 같은 배열을 나타내며 다른 곳을 가리키게 할 수 없음
+
+---
+
+## Character Pointers and Functions (Cont'd - 2)
 
 ### 배열 크기에 따른 배열 초기화 규칙
 
@@ -413,7 +431,7 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ---
 
-## Character Pointers and Functions (Cont'd - 2)
+## Character Pointers and Functions (Cont'd - 3)
 
 - 유효한 배열 초기화
 
@@ -425,59 +443,67 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ---
 
-## Character Pointers and Functions (Cont'd - 3)
+## Character Pointers and Functions (Cont'd - 4)
 
 ### 문자열 함수
 
-- C는 문자열 관련 연산자가 없으므로, 문자열 연산 시 표준 함수를 이용하거나 직접 구현해야 함
-- 문자열 관련 표준 함수 선언은 `<string.h>` 헤더 파일 내에 있음
-- 문자열을 복사하는 `strcpy` 함수
+- C에는 문자열 전체를 다루는 연산자가 없으므로 표준 함수를 쓰거나 직접 구현함
+- 문자열 표준 함수의 선언은 `<string.h>` 헤더 파일에 있음
+- 문자열 `t`를 `s`로 복사하는 `strcpy` 함수(배열 첨자 버전)
 
 [//]: # "INCLUDE: ./c/05/src/05_strcpy1.c"
 
 ---
 
-## Character Pointers and Functions (Cont'd - 4)
+## Character Pointers and Functions (Cont'd - 5)
 
-- 간결화된 `strcpy` 함수
+- 포인터 버전 `strcpy` 함수
+  - `*s++ = *t++`: 현재 문자를 복사한 뒤 두 포인터를 다음 문자로 이동
 
 [//]: # "INCLUDE: ./c/05/src/06_strcpy2.c"
 
-- 지역 변수 `i`를 사용하지 않고 포인터 변수만을 사용하여 구현
+- `'\0'`과의 비교를 생략한 버전
 
 [//]: # "INCLUDE: ./c/05/src/07_strcpy3_ignore.c"
 
-- 불필요한 중복(`'\0'` 와의 비교) 제거
-  - `'\0'` 대입 시 표현식의 최종 평가는 `'\0'` 이며, 이는 곧 거짓을 의미
-  - **`'\0'` ≡ 0**
-
----
-
-## Character Pointers and Functions (Cont'd - 5)
-
-- 두 문자열을 비교하는 `strcmp` 함수
-
-[//]: # "INCLUDE: ./c/05/src/08_strcmp1.c"
+- 대입 표현식의 값은 대입된 값이므로 `'\0'`을 복사한 순간 조건이 거짓이 되어 종료
+  - **`'\0'`의 값은 `0`**
+- GCC `-Wall`은 조건 위치의 대입에 경고를 내므로, 의도를 밝히려면 `while ((*s++ = *t++))`처럼 괄호를 한 번 더 씀
 
 ---
 
 ## Character Pointers and Functions (Cont'd - 6)
 
-- 간결화된 `strcmp` 함수
+- 두 문자열을 사전 순으로 비교하는 `strcmp` 함수
+  - `s`가 앞서면 음수, 같으면 `0`, 뒤서면 양수 반환
 
-[//]: # "INCLUDE: ./c/05/src/09_strcmp2.c"
+[//]: # "INCLUDE: ./c/05/src/08_strcmp1.c"
 
 ---
 
 ## Character Pointers and Functions (Cont'd - 7)
 
+- 포인터 버전 `strcmp` 함수
+
+[//]: # "INCLUDE: ./c/05/src/09_strcmp2.c"
+
+---
+
+## Character Pointers and Functions (Cont'd - 8)
+
 ### 포인터를 활용한 스택 연산
 
-- 단항 연산자의 결합 방향은 오른쪽에서 왼쪽이며, 우선 순위는 모두 동일함
+- `*`, `++`, `--`는 우선순위가 같고 오른쪽에서 왼쪽으로 결합(TCPL 표 기준)
+  - `*p++ = val`: `val`을 `*p`에 저장한 뒤 `p`를 증가(push)
+  - `val = *--p`: `p`를 먼저 감소시킨 뒤 `*p`를 읽음(pop)
 
 ![center](img/17-stack.png)
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 196 --to 198 --no-comment"
+
+---
+
+## Character Pointers and Functions (Cont'd - 9)
 
 ![center](img/18-stack.png)
 
@@ -485,7 +511,7 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ---
 
-## Character Pointers and Functions (Cont'd - 8)
+## Character Pointers and Functions (Cont'd - 10)
 
 ![center](img/19-stack.png)
 
@@ -499,7 +525,7 @@ a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]
 
 ## Pointer Arrays; Pointers to Pointers
 
-- 문자열을 사전 순으로 정렬하는 프로그램
+- 입력된 줄들을 사전 순으로 정렬하는 프로그램
 
 ```text
 read all the lines of input
@@ -524,11 +550,11 @@ print them in order
 
 ![center](img/21-sort-strings.png)
 
-- 배열에 보관된 문자열을 직접 정렬하는 것은 비효율적임:
-  1. 가장 긴 문자열을 기준으로 모든 배열을 할당해야 함
-  2. 문자열 길이만큼 문자 교환을 수행해야 함
-- 포인터 타입 배열을 사용해 간접적으로 정렬하면 효율적으로 정렬할 수 있음
-  - **정렬이 필요한 문자열은 문자열의 시작 주소만 교환하며 정렬**
+- 줄 자체를 2차원 배열에 담아 직접 정렬하면 비효율적
+  1. 가장 긴 줄을 기준으로 모든 행의 크기를 잡아야 함
+  2. 교환할 때마다 줄 길이만큼 문자를 복사해야 함
+- 각 줄을 가리키는 포인터의 배열(`lineptr`)을 정렬하면 효율적
+  - **줄 내용은 그대로 두고 포인터만 교환**
 
 ---
 
@@ -596,52 +622,53 @@ print them in order
 
 ---
 
-## Multi‑dimensional Arrays
+## Multi-dimensional Arrays
 
 ![center](img/22-multi-dim-arr.png)
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 1)
+## Multi-dimensional Arrays (Cont'd - 1)
 
 ### 2차원 배열
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 217 --to 222 --no-comment"
 
+- 2차원 배열은 원소가 1차원 배열인 배열이며, 행 단위로 연속 배치됨(row-major)
 - 표현식 `matrix[i][j]`는 `*(*(matrix + i) + j)`로 계산
-- 오프셋 계산 식은 `(i * <COLUMNS>) + j`
+- 첫 원소부터의 원소 오프셋은 `(i * <COLUMNS>) + j`
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 2)
+## Multi-dimensional Arrays (Cont'd - 2)
 
 ### 3차원 배열
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 240 --to 249 --no-comment"
 
 - 표현식 `cube[i][j][k]`는 `*(*(*(cube + i) + j) + k)`로 계산
-- 오프셋 계산식은 `(i * <ROWS> * <COLUMNS>) + (j * <COLUMNS>) + k`
+- 첫 원소부터의 원소 오프셋은 `(i * <ROWS> * <COLUMNS>) + (j * <COLUMNS>) + k`
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 3)
+## Multi-dimensional Arrays (Cont'd - 3)
 
 ### *n*차원 배열의 생략 가능한 차원과 불가능한 차원
 
-- 배열의 첫 번째 차원은 배열 초기화 시 또는 함수 인자로 사용 시 생략 가능
-- **그 외 차원은 반드시 명시해야 함**
+- 첫 번째 차원은 초기화자가 있는 배열 선언과 함수 매개변수 선언에서 생략 가능
+- **나머지 차원은 반드시 명시해야 함**
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 231 --to 231 --no-comment"
 
 #### *n*차원 배열의 첫 번째 차원 생략 가능 이유
 
-1. **전체 초기화자 개수로부터 첫 번째 차원의 크기를 추론할 수 있다.**
-2. 하위 차원의 크기가 명확하므로 전체 요소 수를 하위 차원 수로 나누어 계산 가능
-3. 첫 번째 차원을 생략해도 컴파일 시 완전한 타입(complete type)으로 간주
+1. 초기화자가 있으면 **초기화자 개수를 나머지 차원의 크기로 나눠 첫 번째 차원을 계산**할 수 있음
+2. 배열 매개변수는 첫 원소를 가리키는 포인터(e.g., `int (*)[2]`)로 조정되므로 첫 번째 차원이 필요 없음
+3. 나머지 차원은 원소의 크기를 정해 오프셋 계산에 쓰이므로 생략할 수 없음
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 4)
+## Multi-dimensional Arrays (Cont'd - 4)
 
 ### 날짜 변환 프로그램
 
@@ -656,7 +683,7 @@ print them in order
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 5)
+## Multi-dimensional Arrays (Cont'd - 5)
 
 - `day.c`
 
@@ -664,13 +691,13 @@ print them in order
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 6)
+## Multi-dimensional Arrays (Cont'd - 6)
 
 [//]: # "INCLUDE: ./c/05/src/day/day.c --from 18"
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 7)
+## Multi-dimensional Arrays (Cont'd - 7)
 
 - `main.c`
 
@@ -678,7 +705,7 @@ print them in order
 
 ---
 
-## Multi‑dimensional Arrays (Cont'd - 8)
+## Multi-dimensional Arrays (Cont'd - 8)
 
 - `month_name.c`
 
@@ -686,8 +713,9 @@ print them in order
 
 ### 포인터 배열 초기화
 
-- 포인터 배열은 각 요소가 포인터로 구성된 배열
-- 상수 문자열은 .rodata 영역에 이름 없는 객체로 할당되어, 오직 포인터로만 접근할 수 있음
+- 포인터 배열: 원소가 포인터인 배열
+- `name`의 각 원소는 문자열 리터럴(이름 없는 정적 배열, 보통 .rodata 영역)의 첫 문자를 가리킴
+- `name`을 `static`으로 선언해 프로그램 시작 시 한 번만 초기화되게 함
 
 ---
 
@@ -700,37 +728,37 @@ print them in order
 ![center](img/23-name.png)
 
 - 포인터 배열의 각 행 길이는 **가변**(총 4개의 포인터 변수를 연속적으로 메모리에 할당)
-  - 문자열 26(14 + 4 + 4 + 4) bytes + 포인터 32(8 \* 4, if the machine is LP64) bytes 사용
+  - 문자열 26(14 + 4 + 4 + 4) bytes + 포인터 32(8 × 4, LP64 기준) bytes 사용
 
 ![center](img/24-aname.png)
 
-- 2차원 배열의 각 행 길이는 **고정**(총 60 bytes를 연속적으로 메모리에 할당)
+- 2차원 배열의 각 행 길이는 **고정**(15 × 4 = 60 bytes를 연속으로 할당)
 
 ---
 
-## Command‑line Arguments
+## Command-line Arguments
 
 ### `main` 함수의 다른 형태
 
 [//]: # "INCLUDE: ./c/05/src/10_command_line_args.c --from 5 --to 5 --no-comment"
 
-- 프로그램 실행 시 전달되는 데이터를 `main` 함수가 전달받을 수 있는 형태
+- 프로그램 실행 시 명령행에 적은 문자열들을 `main` 함수가 전달받는 형태
 
 ### `argc` (Argument Count)
 
-- 전달된 인자의 수를 나타내며, 항상 1 이상인 값을 저장
-  - 프로그램 실행 시 명령은 항상 전달됨(`e.g., ./prog`)
+- 명령행 전달인자의 개수(프로그램 이름 포함)
+  - 보통 1 이상(e.g., `./prog`만 실행하면 `1`), 표준은 0 이상만 보장
 
 ### `argv` (Argument Vector)
 
-- 프로그램 실행 시 전달되는 데이터를 문자열 형태로 가리키는 포인터 배열
-- `argv[0]`은 프로그램 실행 시 명령을 문자열로 가리키고 있음
-- `argv[1]` ~ `argv[argc - 1]`은 사용자가 프로그램 실행 시 전달한 데이터를 가리킴
-- `argv[argc]`은 `NULL`을 가리키며, 전달인자의 끝을 나타냄
+- 각 명령행 전달인자 문자열을 가리키는 포인터의 배열
+- `argv[0]`: 프로그램 이름(e.g., `"./prog"`)
+- `argv[1]` ~ `argv[argc - 1]`: 사용자가 전달한 전달인자
+- `argv[argc]`: 널 포인터(전달인자 목록의 끝)
 
 ---
 
-## Command‑line Arguments (Cont'd - 1)
+## Command-line Arguments (Cont'd - 1)
 
 - 프로그램으로 전달한 인자를 출력하는 프로그램
 
@@ -740,7 +768,7 @@ print them in order
 
 ---
 
-## Command‑line Arguments (Cont'd - 2)
+## Command-line Arguments (Cont'd - 2)
 
 - 프로그램으로 전달한 인자를 출력하는 프로그램(두 번째 버전)
 
@@ -748,7 +776,7 @@ print them in order
 
 ---
 
-## Command‑line Arguments (Cont'd - 3)
+## Command-line Arguments (Cont'd - 3)
 
 - 프로그램으로 전달한 인자를 출력하는 프로그램(세 번째 버전)
 
@@ -756,12 +784,11 @@ print them in order
 
 ---
 
-## Command‑line Arguments (Cont'd - 4)
+## Command-line Arguments (Cont'd - 4)
 
-- 개선된 입력 문자열 중 특정 패턴이 포함된 문자열만 출력하는 프로그램:
-  - 4장에서 구현한 프로그램은 코드 내에 패턴이 기재되어 있음
-  - 패턴 수정이 필요할 때마다 코드를 수정한 뒤 새로 빌드해 사용해야 함
-  - 커맨드 라인 전달인자를 사용할 경우 패턴을 코드로부터 분리할 수 있음
+- 4장의 패턴 검색 프로그램 개선
+  - 4장의 프로그램은 패턴이 코드에 고정되어 있어 패턴을 바꿀 때마다 다시 빌드해야 함
+  - 명령행 전달인자로 패턴을 받으면 코드 수정 없이 패턴을 바꿀 수 있음
 
 ```text
 ./find -x -n <PATTERN>
@@ -773,45 +800,54 @@ print them in order
   - 문자열 출력 시 행 번호를 같이 출력
 - `<PATTERN>`
   - 찾고자 하는 패턴 입력
-- 옵션(optional flags, `-` 기호로 시작하는 전달인자)은 순서 관계 없이 사용 가능해야 함
-  - 필요에 따라 묶어서 사용 가능
-  - e.g., `./find -nx <PATTERN>`
+- 옵션(`-`로 시작하는 전달인자)은 순서와 관계없이 사용 가능
+  - 묶어서 사용 가능(e.g., `./find -nx <PATTERN>`)
 
 ---
 
-## Command‑line Arguments (Cont'd - 5)
+## Command-line Arguments (Cont'd - 5)
 
 [//]: # "INCLUDE: ./c/05/src/grep/Makefile --reference"
 [//]: # "INCLUDE: ./c/05/src/grep/main.c --to 13"
 
 ---
 
-## Command‑line Arguments (Cont'd - 6)
+## Command-line Arguments (Cont'd - 6)
 
 [//]: # "INCLUDE: ./c/05/src/grep/main.c --from 15 --to 31"
 
 ---
 
-## Command‑line Arguments (Cont'd - 7)
+## Command-line Arguments (Cont'd - 7)
 
 [//]: # "INCLUDE: ./c/05/src/grep/main.c --from 33"
 
-- `strstr` 함수는 한 문자열(`line`)에서 다른 문자열(`*argv`, pattern)이 처음 나타나는 위치를 찾는 함수
-- 대상 문자열에 다른 문자열이 존재한다면 해당 위치를 가리키는 유효한 포인터를 반환하고, 존재하지 않는다면 `NULL` 반환
+- `strstr(line, *argv)`(`string.h`): `line`에서 패턴 `*argv`가 처음 나타나는 위치를 찾음
+  - 찾으면 그 위치를 가리키는 포인터를, 없으면 `NULL`을 반환
+- `(*++argv)[0]`: 다음 전달인자의 첫 문자, `*++argv[0]`: 현재 전달인자의 다음 문자
 
 ---
 
 ## Pointers to Functions
 
-- 함수 포인터는 호환되는 함수 타입의 함수를 가리킴
-
-[//]: # "INCLUDE: ./c/05/src/13_function_ptr.c"
+- 함수 포인터: 함수를 가리키는 포인터
+  - `void (*fp)(void)`: 전달인자가 없고 `void`를 반환하는 함수를 가리키는 포인터
+- 함수 이름은 대부분의 문맥에서 그 함수를 가리키는 포인터로 변환됨(`msg`와 `&msg`는 같은 값)
 
 ---
 
 ## Pointers to Functions (Cont'd - 1)
 
-- 함수 포인터 사용 시 **반드시 괄호를 써주어야 함**
+- 함수 포인터로 `msg` 함수를 호출하는 예
+
+[//]: # "INCLUDE: ./c/05/src/13_function_ptr.c"
+
+---
+
+## Pointers to Functions (Cont'd - 2)
+
+- 함수 포인터 선언에서 **`(*name)`의 괄호는 생략할 수 없음**
+  - 괄호가 없으면 `void *`를 반환하는 함수의 선언이 됨
 
 [//]: # "INCLUDE: ./c/05/src/_snippet.c --from 267 --to 270 --no-comment"
 
@@ -824,12 +860,12 @@ print them in order
 
 ---
 
-## Pointers to Functions (Cont'd - 2)
+## Pointers to Functions (Cont'd - 3)
 
-- 커맨드 라인 전달인자를 통해 해석 방법을 결정하는 정렬 프로그램
+- 명령행 전달인자로 비교 방법을 결정하는 정렬 프로그램
   - `-n` 옵션이 전달되면 각 줄을 숫자로 해석하여 정렬
   - `-n` 옵션이 없다면 각 줄을 문자열로 해석하여 정렬
-- 함수 포인터를 사용해 전달된 옵션에 따라 정렬 함수를 선택
+- `qsort`는 비교 함수를 함수 포인터 `comp`로 전달받아 비교 방법과 무관하게 동작
 
 ```text
 .
@@ -845,7 +881,7 @@ print them in order
 
 ---
 
-## Pointers to Functions (Cont'd - 3)
+## Pointers to Functions (Cont'd - 4)
 
 - `main.c`
 
@@ -853,13 +889,16 @@ print them in order
 
 ---
 
-## Pointers to Functions (Cont'd - 4)
+## Pointers to Functions (Cont'd - 5)
 
 [//]: # "INCLUDE: ./c/05/src/sort2/main.c --from 14"
 
+- `strcmp`, `numcmp`를 `int (*)(void *, void *)`로 캐스트해 전달(TCPL 방식)
+  - 엄밀히는 호환되지 않는 함수 타입으로 호출하므로 미정의 동작이며, 표준 `qsort`는 `const void *`를 받는 비교 함수를 사용
+
 ---
 
-## Pointers to Functions (Cont'd - 5)
+## Pointers to Functions (Cont'd - 6)
 
 - `qsort.c`
 
@@ -867,14 +906,25 @@ print them in order
 
 ---
 
-## Pointers to Functions (Cont'd - 6)
+## Pointers to Functions (Cont'd - 7)
 
 [//]: # "INCLUDE: ./c/05/src/sort2/qsort.c --from 21"
 
 ---
 
-## Pointers to Functions (Cont'd - 7)
+## Pointers to Functions (Cont'd - 8)
 
 - `numcmp.c`
 
 [//]: # "INCLUDE: ./c/05/src/sort2/numcmp.c"
+
+---
+
+## 참고 자료 (References)
+
+- The C Programming Language, 2nd ed.(TCPL) §5 — "Pointers and Arrays"
+- The C Programming Language, 2nd ed.(TCPL) §1.8 — "Arguments — Call by Value"
+- ANSI C (C89) §1.6 — "Definitions of Terms"
+- ANSI C (C89) §3.2.2.1 — "Lvalues and Function Designators"
+- ANSI C (C89) §3.3.2.1 — "Array Subscripting"
+- ANSI C (C89) §3.7.1 — "Function Definitions"

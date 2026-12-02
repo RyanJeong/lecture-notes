@@ -10,17 +10,17 @@
 
 ## Variable Names
 
-- 문자와 숫자, 밑줄(`_`) 사용 가능
-- **변수명 첫 글자에 숫자 사용 불가**
+- 영문자, 숫자, 밑줄(`_`)로 구성
+- **첫 글자로 숫자를 사용할 수 없음**
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 4 --to 6 --no-comment"
 
-- ANSI C (ISO C90) 표준은 `_`로 시작하는 식별자(변수명)를 표준 라이브러리 및 구현 내부에서 사용함
-  - 변수명 첫 글자에 밑줄은 사용 가능하나, **표준 헤더파일 내 식별자와 충돌할 수 있음(사용하지 않는 것을 권장)**
+- ANSI C는 `_`로 시작하는 식별자 일부를 표준 라이브러리와 구현(컴파일러) 내부용으로 예약함
+  - 밑줄로 시작하는 변수명은 문법상 허용되나 **표준 헤더의 식별자와 충돌할 수 있으므로 사용하지 않음**
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 10 --to 10 --no-comment"
 
-- 변수명의 대소문자는 구분됨
+- 대문자와 소문자는 서로 다른 문자로 구분됨
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 14 --to 14 --no-comment"
 
@@ -28,11 +28,11 @@
 
 ## Variable Names (Cont'd)
 
-- 예약어(keywords)는 변수명으로 사용 불가
-  - `while`, `for`, `int`, `float` 등
-- 변수명은 사용 목적에 맞는 적합한 이름을 사용해야 함
-- 지역 변수는 함수라는 제한된 범위가 맥락을 보완하므로, **간결한 명칭** 사용 권장
-- 전역 변수는 사용 범위가 넓어 맥락 파악이 어려우므로, 이름만으로도 용도를 알 수 있게 **상세한 명칭** 사용 권장
+- 예약어(keywords)는 변수명으로 사용할 수 없음
+  - e.g., `while`, `for`, `int`, `float`
+- 변수명은 용도를 나타내는 이름을 사용
+- 지역 변수는 함수 안에서만 쓰이므로 **짧은 이름**(e.g., `i`, `n`)을 권장
+- 외부 변수는 여러 함수에서 쓰이므로 이름만으로 용도를 알 수 있는 **긴 이름**을 권장
 
 [//]: # "INCLUDE: ./c/02/src/00_variable_name.c"
 
@@ -43,9 +43,9 @@
 ### 기본 타입
 
 - `char`, `int`, `float`, `double` 네 종류의 타입이 있음
-- 정수 타입은 한정사(qualifier)를 사용해 값의 표현 범위를 조절할 수 있음
-  - `short` (`short int`)
-  - `long` (`long int`)
+- `int`에 한정사(qualifier) `short`, `long`을 붙여 표현 범위를 조절할 수 있음
+  - `short` (`short int`), `long` (`long int`)
+  - 한정사는 TCPL의 용어이며 C 표준의 용어는 타입 지정자(type specifier)
 
 | Type     | Description                                                                         |
 | -------- | ----------------------------------------------------------------------------------- |
@@ -66,9 +66,9 @@
 
 ![center](img/00-data-model.png)
 
-- 데이터 모델은 아래 규칙을 준수해 정수 타입의 크기를 표현:
-  1. `short`, `int` 타입은 적어도 2바이트 이상의 크기를 가져야 함
-  2. `long` 타입은 적어도 4바이트 이상의 크기를 가져야 함
+- 모든 데이터 모델이 지키는 C 표준의 규칙(8비트 바이트 기준)
+  1. `short`, `int` 타입은 2바이트 이상
+  2. `long` 타입은 4바이트 이상
   3. `short` 타입의 크기는 `int` 타입보다 클 수 없음
   4. `int` 타입의 크기는 `long` 타입보다 클 수 없음
 
@@ -78,18 +78,15 @@
 
 ### 부호 타입(`signed`)과 무부호 타입(`unsigned`)
 
-- `char`, `int` 타입은 **한정사를 사용해 부호 값 또는 무부호 값을 표현**할 수 있음
-  - 한정사를 생략한 정수 타입은 부호 값을 표현:
-    - `short` 타입은 `signed short` 타입
-    - `int` 타입은 `signed int` 타입
-    - `long` 타입은 `signed long` 타입
-- 무부호 값은 0과 양수만 표현 가능(**음수 표현 불가**)
-  - e.g., 한정사를 사용한 `unsigned char` 타입의 표현 범위는 `0` ~ `255`
-- 부호 값은 양수와 음수 모두 표현 가능
-  - 음수 표현 방식과 `char`의 부호 여부는 구현 정의
-  - 8비트 2의 보수 구현에서 `signed char`의 표현 범위는 `-128` ~ `127`
-- 문자 타입은 사용 환경에 따라 부호 타입 또는 무부호 타입일 수 있음(machine-dependent)
-  - 화면에 출력할 문자들은 `0` ~ `127` 범위에 정의되어 있으며, 부호 타입과 무부호 타입 둘 다 문자를 올바르게 표현 가능
+- `char`와 정수 타입(`short`, `int`, `long`)에 **한정사 `signed` 또는 `unsigned`를 붙여 부호 유무를 지정**할 수 있음
+  - 생략하면 `short`, `int`, `long`은 부호 타입(e.g., `int`는 `signed int`)
+- 무부호 타입은 0과 양수만 표현(**음수 표현 불가**)
+  - e.g., 8비트 `unsigned char`의 표현 범위는 `0` ~ `255`
+- 부호 타입은 양수와 음수를 모두 표현
+  - 음수 표현 방식은 구현 정의(implementation-defined, 구현이 정하고 문서화하는 동작)
+  - e.g., 8비트 2의 보수 구현에서 `signed char`의 표현 범위는 `-128` ~ `127`
+- 한정사 없는 `char`의 부호 유무도 구현 정의(e.g., x86-64 GCC는 부호, AArch64 Linux GCC는 무부호)
+  - 출력 가능한 ASCII 문자(`0` ~ `127`)는 두 경우 모두 올바르게 표현됨
 
 ---
 
@@ -183,10 +180,10 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 9)
 
-### MSB(Most Significant Bit)
+### MSB (Most Significant Bit)
 
-- 정수 타입 값을 표현하는 비트 중 **가장 중요한 역할**을 하는 비트
-- 부호 타입 정수에서는 MSB가 **부호**를 결정
+- 최상위 비트: 정수를 표현하는 비트 중 **가중치가 가장 큰** 비트
+- 2의 보수를 사용하는 부호 타입 정수에서는 MSB가 **부호**를 결정
   - `1` in MSB → Negative number (**using two's complement**, `1000 0000` is `-128` )
 
 | 7 (MSB) | 6   | 5   | 4   | 3   | 2   | 1   | 0   | Value (`signed char`) |
@@ -225,13 +222,13 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 11)
 
-### 음의 정수 표현 방법 1 - 부호화 절대치(Sign-Magnitude)
+### 음의 정수 표현 방법 1 - 부호화 절대치 (Sign-Magnitude)
 
 ![center h:240](img/02-sign-magnitude.png)
 
-- MSB는 부호를 표현하고, 나머지 비트는 절대값을 저장
-- **0을 표현하는 방법이 두 가지**
-- 음수를 처리하기 위해 **별도의 덧셈기가 필요**
+- MSB는 부호를, 나머지 비트는 절댓값을 저장
+- **0을 표현하는 방법이 두 가지**(`0000`, `1000`)
+- 일반 이진 덧셈으로는 음수가 포함된 덧셈 결과가 맞지 않아 **별도의 연산 회로가 필요**
 
 ```text
 -5:   1101
@@ -244,9 +241,9 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 12)
 
-### 음의 정수 표현 방법 2 - 보수화(Complement)
+### 음의 정수 표현 방법 2 - 보수 (Complement)
 
-- 뺄셈을 컴퓨터 내부에서 쉽게 수행하기 위해 뺄셈을 덧셈으로 치환하는 과정
+- 보수를 사용하면 뺄셈을 덧셈으로 바꿔 계산할 수 있음
 - *n*진수는 ***n*의 보수**와 ***n - 1*의 보수**를 사용할 수 있음
   - 10진수는 10의 보수와 9의 보수를, 2진수는 2의 보수와 1의 보수 사용 가능
 
@@ -266,8 +263,8 @@ Maximum unsigned long   : 18446744073709551615
 
 ![center](img/03-complement1.png)
 
-- 임의의 2진수 *X*의 모든 비트를 반전하여 1의 보수를 구할 수 있음
-- **0을 표현하는 방법이 두 가지임**
+- 2진수 *X*의 모든 비트를 반전하면 1의 보수
+- **0을 표현하는 방법이 두 가지**(`0000`, `1111`)
 
 ---
 
@@ -288,10 +285,9 @@ Maximum unsigned long   : 18446744073709551615
 
 ![center](img/04-complement2.png)
 
-- 임의의 2진수 *X*의 모든 비트를 반전한 뒤 1을 더해 2의 보수를 구할 수 있음
-- 2의 보수는 1의 보수를 계산한 뒤 1을 더한 값
-- **0을 유일하게 표현**
-- 컴퓨터의 가산기(full adder)는 2의 보수를 사용해 덧셈과 뺄셈을 일관된 방식으로 처리함
+- 2진수 *X*의 모든 비트를 반전한 뒤 1을 더하면 2의 보수(1의 보수 + 1)
+- **0의 표현이 하나뿐임**(`0000`)
+- 덧셈 회로 하나로 덧셈과 뺄셈을 모두 처리할 수 있어 대부분의 CPU가 채택
 
 ---
 
@@ -317,13 +313,15 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 18)
 
-- 연산 결과 값(magnitude)이 **데이터 표현 범위를 벗어날 경우** 오버플로우 발생
-  - e.g., 값 표현에 4비트를 사용한다고 가정(*k* = 4):
-    - 양수를 표현할 수 있는 비트의 범위는 `0000` ~ `0111`
-    - 음수를 표현할 수 있는 비트의 범위는 `1000` ~ `1111`
-  1. `+7` (`0111`)에 1을 더하면 오버플로우 발생(`+8`을 표현하려면 한 비트가 더 필요함)
-  2. `-8` (`1000`)에 1을 빼면 **오버플로우** 발생(`-9`를 표현하려면 한 비트가 더 필요함)
-     > NB: The term **underflow** normally refers to floating point numbers only!
+- 연산 결과의 크기(magnitude)가 **타입의 표현 범위를 벗어나면** 오버플로우 발생
+  - e.g., 4비트 2의 보수(*k* = 4)의 표현 범위
+    - 양수: `0000` ~ `0111`(`0` ~ `7`), 음수: `1000` ~ `1111`(`-8` ~ `-1`)
+  1. `+7`(`0111`)에 1을 더하면 오버플로우(`+8`을 표현하려면 비트가 하나 더 필요)
+  2. `-8`(`1000`)에서 1을 빼면 오버플로우(`-9`를 표현하려면 비트가 하나 더 필요)
+- C에서 **부호 타입 정수의 오버플로우는 미정의 동작**(undefined behavior, 표준이 결과를 정하지 않은 동작)
+  - 무부호 타입 정수는 오버플로우가 없으며, 결과를 2ⁿ으로 나눈 나머지로 계산(wrap-around)
+
+> NB: The term **underflow** normally refers to floating point numbers only!
 
 ---
 
@@ -347,11 +345,12 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 21)
 
-### 고정소수점(Fixed-Point)
+### 고정소수점 (Fixed-Point)
 
-- 실수 값을 표현하는 **비표준 방식**이며, 필요에 따라 정의해 사용할 수 있음
-- 오차가 발생하지 않으나, **표현할 수 있는 값의 범위가 제한적인 방법**
-- 1 byte, 2 bytes, 4 bytes 고정 소수점 타입 정의 예시:
+- 소수점 위치를 고정해 정수부와 소수부에 비트를 나눠 주는 방식
+  - C 표준 타입이 아니며 필요하면 정수 타입으로 직접 구현
+- 표현 단위(e.g., 소수부 6비트면 2⁻⁶)의 정수배인 값은 오차 없이 표현하나, **표현 범위가 좁음**
+- 1 byte, 2 bytes, 4 bytes 고정소수점 타입 정의 예
 
 ![center](img/08-fixed-point.png)
 
@@ -377,33 +376,32 @@ Maximum unsigned long   : 18446744073709551615
 
 ## Data Types and Sizes (Cont'd - 23)
 
-### 부동소수점(Floating-Point)
+### 부동소수점 (Floating-Point)
 
-- 실수 값을 표현하는 **표준 방식**
-  - [IEEE Standard for Floating-Point Arithmetic (IEEE 754)](https://en.wikipedia.org/wiki/IEEE_754)
+- 수를 부호·지수·가수로 나눠 $(-1)^S \times 1.M \times 2^{E - bias}$ 형태로 표현하는 방식
+  - IEEE 754(IEEE Standard for Floating-Point Arithmetic)가 표준 형식을 정의
+- C의 부동소수점 타입
   - `float` (single precision)
   - `double` (double precision)
-  - `long double` (extended precision)
-    - 표준에서 허용하는 범위 내에서 구현된 타입
-    - Implementation-defined behavior(컴파일러마다 동작이 상이할 수 있음)
-- 고정소수점 방식에 비해 복잡하고 많은 연산을 요구함
-- **오차가 발생할 수 있지만, 표현할 수 있는 값의 범위가 광범위함**
+  - `long double` (extended precision): 크기와 정밀도는 구현 정의(e.g., x86-64 Linux GCC는 80비트 확장 정밀도)
+- 고정소수점보다 연산이 복잡함
+- **오차가 발생할 수 있지만 표현 범위가 매우 넓음**
 
 ---
 
 ## Data Types and Sizes (Cont'd - 24)
 
-### 단정도 부동소수점(Single-Precision Floating-Point)
+### 단정도 부동소수점 (Single-Precision Floating-Point)
 
 ![center](img/09-single-precision.png)
 
 $$(-1)^S \times 1.M \times 2^{E - 127}$$
 
-- **4 bytes**를 사용해 실수 데이터를 표현하는 방법
-- 부호부(*S*, sign)는 **1 bit**, 지수부(*E*, exponent)는 **8 bits**, 가수부(*M*, mantissa)는 **23 bits**를 사용
-- 실수 데이터를 2진수로 변환한 뒤, **정규화**를 한 결과를 부호부, 지수부, 가수부에 표현
-- 가수부는 실제 23 bits의 정밀도를 갖는게 아닌, **24 bits의 정밀도를 가짐**
-  - 정규화된 형태는 1 bit가 암묵적으로 표현되므로, 이를 implicit bit 또는 hidden bit라고 부름
+- **4 bytes**로 실수를 표현하는 방식
+- 부호부(*S*, sign) **1 bit**, 지수부(*E*, exponent) **8 bits**, 가수부(*M*, mantissa) **23 bits**
+- 실수를 2진수로 바꾼 뒤 `1.xxx × 2ⁿ` 형태로 **정규화**하여 각 부분에 저장
+- 가수부는 23 bits이지만 **24 bits의 정밀도**를 가짐
+  - 정규화된 수의 맨 앞 `1`은 저장하지 않고 암묵적으로 포함(implicit bit, hidden bit)
 
 ---
 
@@ -432,15 +430,15 @@ $$(-1)^S \times 1.M \times 2^{E - 127}$$
   - 부동소수점에서 0(`±0`)을 표현하는 방식(부호 비트에 따라 `+0` 또는 `-0`)
 - *E* = `0`, *M* ≠ `0`
   - 서브노멀 값(subnormal number, denormalized number)을 표현: $(-1)^S \times 0.M \times 2^{-126}$
-  - **연산 결과가 정규화된 최소값보다 작은 경우를 저장할 때 사용(언더플로우)**
-  - 정규화된 수와 달리 implicit bit(`1.XXX` 형태의 `1`)가 없으므로 정밀도가 더 낮음
-  - 연산 결과가 서브노멀 값보다도 작을 경우 **0으로 처리됨(flush to zero)**
+  - **정규화된 최솟값보다 크기가 작은 결과(언더플로우)를 표현할 때 사용**
+  - implicit bit(`1.XXX` 형태의 `1`)가 없으므로 정규화된 수보다 정밀도가 낮음
+  - 가장 작은 서브노멀 값보다도 크기가 작은 결과는 반올림되어 `±0`이 될 수 있음
 - *E* = `1` ~ `254`, *M* = any value
   - 정규화된 수(normalized number)를 표현: $(-1)^S \times 1.M \times 2^{E - 127}$
   - 일반적인 부동소수점 값을 저장할 때 사용
 - *E* = `255`, *M* = `0`
-  - **연산 결과가 표현할 수 있는 최대치를 초과해 오버플로우가 발생한 경우**
-  - IEEE 754에서는 무한대(`±∞`)로 처리됨(부호 비트에 따라 `+∞` 또는 `-∞`)
+  - 무한대(`±∞`, 부호 비트에 따라 `+∞` 또는 `-∞`)
+  - **연산 결과가 최댓값을 초과(오버플로우)하거나 0이 아닌 수를 0으로 나눈 경우의 결과**
 - *E* = `255`, *M* ≠ `0`
   - `NaN` (not a number)
   - 정의되지 않은 연산 결과로 인해 숫자가 아닌 결과가 반환된 경우(e.g., `0 / 0`, `∞ - ∞`, etc.)
@@ -449,38 +447,35 @@ $$(-1)^S \times 1.M \times 2^{E - 127}$$
 
 ## Data Types and Sizes (Cont'd - 27)
 
-### 단정도 부동소수점에서 정규화된 값($(-1)^S \times 1.M \times 2^{E - 127}$)으로 표현할 수 있는 최대 및 최소값
+### 단정도 부동소수점의 정규화된 값 ($(-1)^S \times 1.M \times 2^{E - 127}$)의 크기 범위
 
-- *S* = `0`, *E* = `254`, *M* = `1111111...111` (23 bits)
-  - 가장 큰 정규화된 값(양수): `+3.4028235 × 10³⁸`
-- *S* = `0`, *E* = `1`, *M* = `0000000...000` (23 bits)
-  - 가장 작은 정규화된 값(양수): `+1.17549435 × 10⁻³⁸`
-- *S* = `1`, *E* = `254`, *M* = `1111111...111` (23 bits)
-  - 가장 큰 정규화된 값(음수): `-3.4028235 × 10³⁸`
-- *S* = `1`, *E* = `1`, *M* = `0000000...000` (23 bits)
-  - 가장 작은 정규화된 값(음수): `-1.17549435 × 10⁻³⁸`
+- *E* = `254`, *M* = `1111111...111` (23 bits)
+  - 절댓값이 가장 큰 정규화된 값: `±3.4028235 × 10³⁸` (`FLT_MAX`)
+- *E* = `1`, *M* = `0000000...000` (23 bits)
+  - 절댓값이 가장 작은 정규화된 값: `±1.17549435 × 10⁻³⁸` (`FLT_MIN`)
 
-### 단정도 부동소수점에서 서브노멀 값($(-1)^S \times 0.M \times 2^{-126}$)으로 표현할 수 있는 최대 및 최소값
+### 단정도 부동소수점의 서브노멀 값 ($(-1)^S \times 0.M \times 2^{-126}$)의 크기 범위
 
-- *S* = `0`, *E* = `0`, *M* = `0000000...001` (맨 마지막 비트만 1)
-  - 가장 작은 서브노멀 값(양수): `+1.40129846 × 10⁻⁴⁵`
-- *S* = `1`, *E* = `0`, *M* = `0000000...001` (맨 마지막 비트만 1)
-  - 가장 큰 서브노멀 값(음수): `-1.40129846 × 10⁻⁴⁵`
+- *E* = `0`, *M* = `1111111...111` (23 bits)
+  - 절댓값이 가장 큰 서브노멀 값: `±1.17549421 × 10⁻³⁸`
+- *E* = `0`, *M* = `0000000...001` (맨 마지막 비트만 1)
+  - 절댓값이 가장 작은 서브노멀 값: `±1.40129846 × 10⁻⁴⁵`
+- 부호는 *S*로 결정(*S* = `0`이면 양수, `1`이면 음수)
 
 ---
 
 ## Data Types and Sizes (Cont'd - 28)
 
-### 배정도 부동소수점(Double-Precision Floating-Point)
+### 배정도 부동소수점 (Double-Precision Floating-Point)
 
 ![center](img/10-double-precision.png)
 
 $$(-1)^S \times 1.M \times 2^{E - 1023}$$
 
-- **8 bytes**를 사용해 실수 데이터를 표현하는 방법
-- 부호부(*S*, sign)는 **1 bit**, 지수부(*E*, exponent)는 **11 bits**, 가수부(*M*, mantissa)는 **52 bits**를 사용
-- 실수 데이터를 2진수로 변환한 뒤, **정규화**를 한 결과를 부호부, 지수부, 가수부에 표현
-- 가수부는 실제 52 bits의 정밀도를 갖는 게 아닌, **53 bits의 정밀도를 가짐**
+- **8 bytes**로 실수를 표현하는 방식
+- 부호부(*S*, sign) **1 bit**, 지수부(*E*, exponent) **11 bits**, 가수부(*M*, mantissa) **52 bits**
+- 실수를 2진수로 바꾼 뒤 `1.xxx × 2ⁿ` 형태로 **정규화**하여 각 부분에 저장
+- 가수부는 52 bits이지만 implicit bit를 포함해 **53 bits의 정밀도**를 가짐
 
 ---
 
@@ -509,15 +504,15 @@ $$(-1)^S \times 1.M \times 2^{E - 1023}$$
   - 부동소수점에서 **0**(`±0`)을 표현하는 방식(부호 비트에 따라 `+0` 또는 `-0`)
 - *E* = `0`, *M* ≠ `0`
   - 서브노멀 값(subnormal number, denormalized number)을 표현: $(-1)^S \times 0.M \times 2^{-1022}$
-  - **연산 결과가 정규화된 최소값보다 작은 경우를 저장할 때 사용(언더플로우)**
-  - 정규화된 수와 달리 **implicit bit**가 없으므로 정밀도가 더 낮음
-  - 연산 결과가 서브노멀 값보다도 작을 경우 **0으로 처리됨(flush to zero)**
+  - **정규화된 최솟값보다 크기가 작은 결과(언더플로우)를 표현할 때 사용**
+  - **implicit bit**가 없으므로 정규화된 수보다 정밀도가 낮음
+  - 가장 작은 서브노멀 값보다도 크기가 작은 결과는 반올림되어 `±0`이 될 수 있음
 - *E* = `1` ~ `2046`, *M* = any value
   - 정규화된 수(normalized number)를 표현: $(-1)^S \times 1.M \times 2^{E - 1023}$
   - 일반적인 부동소수점 값을 저장할 때 사용
 - *E* = `2047`, *M* = `0`
-  - **연산 결과가 표현할 수 있는 최대치를 초과해 오버플로우가 발생한 경우**
-  - IEEE 754에서는 무한대(`±∞`)로 처리됨(부호 비트에 따라 `+∞` 또는 `-∞`)
+  - 무한대(`±∞`, 부호 비트에 따라 `+∞` 또는 `-∞`)
+  - **연산 결과가 최댓값을 초과(오버플로우)하거나 0이 아닌 수를 0으로 나눈 경우의 결과**
 - *E* = `2047`, *M* ≠ `0`
   - `NaN` (not a number)
   - 정의되지 않은 연산 결과로 인해 숫자가 아닌 결과가 반환된 경우(e.g., `0 / 0`, `∞ - ∞`, etc.)
@@ -526,23 +521,20 @@ $$(-1)^S \times 1.M \times 2^{E - 1023}$$
 
 ## Data Types and Sizes (Cont'd - 31)
 
-### 배정도 부동소수점에서 정규화된 값($(-1)^S \times 1.M \times 2^{E - 1023}$)으로 표현할 수 있는 최대 및 최소값
+### 배정도 부동소수점의 정규화된 값 ($(-1)^S \times 1.M \times 2^{E - 1023}$)의 크기 범위
 
-- *S* = `0`, *E* = `2046`, *M* = `111111...111` (52 bits)
-  - 가장 큰 정규화된 값(양수): `+1.7976931348623157 × 10³⁰⁸`
-- *S* = `0`, *E* = `1`, *M* = `000000...000` (52 bits)
-  - 가장 작은 정규화된 값(양수): `+2.2250738585072014 × 10⁻³⁰⁸`
-- *S* = `1`, *E* = `2046`, *M* = `111111...111` (52 bits)
-  - 가장 큰 정규화된 값(음수): `-1.7976931348623157 × 10³⁰⁸`
-- *S* = `1`, *E* = `1`, *M* = `000000...000` (52 bits)
-  - 가장 작은 정규화된 값(음수): `-2.2250738585072014 × 10⁻³⁰⁸`
+- *E* = `2046`, *M* = `111111...111` (52 bits)
+  - 절댓값이 가장 큰 정규화된 값: `±1.7976931348623157 × 10³⁰⁸` (`DBL_MAX`)
+- *E* = `1`, *M* = `000000...000` (52 bits)
+  - 절댓값이 가장 작은 정규화된 값: `±2.2250738585072014 × 10⁻³⁰⁸` (`DBL_MIN`)
 
-### 배정도 부동소수점에서 서브노멀 값($(-1)^S \times 0.M \times 2^{-1022}$)으로 표현할 수 있는 최대 및 최소값
+### 배정도 부동소수점의 서브노멀 값 ($(-1)^S \times 0.M \times 2^{-1022}$)의 크기 범위
 
-- *S* = `0`, *E* = `0`, *M* = `000000...001` (맨 마지막 비트만 1)
-  - 가장 작은 서브노멀 값(양수): `+4.9406564584124654 × 10⁻³²⁴`
-- *S* = `1`, *E* = `0`, *M* = `000000...001` (맨 마지막 비트만 1)
-  - 가장 큰 서브노멀 값(음수): `-4.9406564584124654 × 10⁻³²⁴`
+- *E* = `0`, *M* = `111111...111` (52 bits)
+  - 절댓값이 가장 큰 서브노멀 값: `±2.2250738585072009 × 10⁻³⁰⁸`
+- *E* = `0`, *M* = `000000...001` (맨 마지막 비트만 1)
+  - 절댓값이 가장 작은 서브노멀 값: `±4.9406564584124654 × 10⁻³²⁴`
+- 부호는 *S*로 결정(*S* = `0`이면 양수, `1`이면 음수)
 
 ---
 
@@ -558,9 +550,9 @@ $$(-1)^S \times 1.M \times 2^{E - 1023}$$
 
 #### 고정소수점
 
-- 정해진 소수 자릿수와 반올림 규칙이 필요한 경우
+- 소수 자릿수와 반올림 규칙이 정해진 경우(e.g., 금액 계산, FPU가 없는 마이크로컨트롤러)
   - 표현 단위의 정수배가 아닌 값에는 양자화 오차가 발생
-  - 값의 표현 범위가 넓어질수록 메모리 사용량이 증가하는 구조
+  - 표현 범위를 넓히려면 비트 수를 늘려야 함
 
 #### 단정도 부동소수점
 
@@ -619,23 +611,29 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 [//]: # "INCLUDE: ./c/02/src/10_compare_float1.c"
 
+- `0.3f + 0.4f`와 `0.7f`는 반올림 오차로 서로 다른 `float` 값이 되어 `a != b`가 출력됨
 - 실수 값 비교 시 **오차를 고려해야 함**
-- `float` 타입의 기계 앱실론(machine epsilon, 이론적으로 표현 가능한 가장 작은 상대 오차값)은 1.19 × 10⁻⁷
-  - 실제 계산에서는 오차가 더 누적되므로, 허용 오차는 1 × 10⁻⁵, (`1e-5`) 사용
-- `double` 타입의 기계 앱실론은 2.22 × 10⁻¹⁶
-  - 실제 계산에서는 오차가 더 누적되므로, 허용 오차는 1 × 10⁻¹² ~ 1 × 10⁻¹⁴(`1e-12` ~ `1e-14`) 사용
 
 ---
 
 ## Data Types and Sizes (Cont'd - 38)
 
-### 앱실론을 사용한 올바른 실수 값 비교
+- 기계 엡실론(machine epsilon): `1.0`과 `1.0`보다 큰 가장 작은 표현 가능 값의 차이
+  - `float`: 1.19 × 10⁻⁷(`FLT_EPSILON`, `float.h`), `double`: 2.22 × 10⁻¹⁶(`DBL_EPSILON`)
+- 실제 계산에서는 오차가 누적되므로 허용 오차를 기계 엡실론보다 크게 잡음
+  - e.g., `float`는 `1e-5`, `double`은 `1e-12` ~ `1e-14`
+
+---
+
+## Data Types and Sizes (Cont'd - 39)
+
+### 엡실론을 사용한 올바른 실수 값 비교
 
 [//]: # "INCLUDE: ./c/02/src/11_compare_float2.c"
 
 ---
 
-## Data Types and Sizes (Cont'd - 39)
+## Data Types and Sizes (Cont'd - 40)
 
 ### The Patriot Missile Failure
 
@@ -647,19 +645,16 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 ---
 
-## Data Types and Sizes (Cont'd - 40)
+## Data Types and Sizes (Cont'd - 41)
 
-- 시스템은 내부 클럭 주기를 기준으로 시간을 계산하는 방식이었음
-  - 이 시스템의 클럭은 0.1초 단위로 동작하며, 매 tick마다 누적된 tick 수에 `0.1`을 곱해 실제 경과 시간을 계산
-- 시스템은 24비트 고정소수점 방식으로 실수를 표현
-  - 부호부, 가수부 없이 실수부만을 표현하는 방식(`0.xxx`)
-- `0.1`을 곱하는 과정에서 오차가 누적되었음:
-  1. `0.1`을 2진수로 재표현하면 `0.0001 1001 1001 1001 ...` (순환 소수 형태)
-  2. `0.1`을 24비트 고정소수점 방식으로 표현하면 `0.0001 1001 1001 1001 1001 1001`
-  3. 매 tick마다 누적되는 오차는 약 `0.0000 0000 0000 0000 0000 0000 1001 ...` ≈ 0.0000 0009 5 초
-  4. 시스템이 100 시간 경과할 경우 누적되는 오차는 약 0.34 초
-- 당시 scud missile의 속도는 초당 1,676 m
-  - **누적 오차가 약 0.34 초라고 가정한다면, 미사일은 약 570 m를 이동하게 됨**
+- 시스템은 0.1초마다 증가하는 tick 수에 `0.1`을 곱해 경과 시간을 계산
+- `0.1`을 24비트 고정소수점(소수부만 있는 `0.xxx` 형식)으로 저장
+  1. `0.1`을 2진수로 바꾸면 `0.0001 1001 1001 1001 ...` (순환 소수)
+  2. 24비트로 자르면 `0.0001 1001 1001 1001 1001 1001`
+  3. tick마다의 오차는 약 `0.0000 0000 0000 0000 0000 0000 1001 ...`₂ ≈ 9.5 × 10⁻⁸초
+  4. 100시간 연속 가동 후 누적 오차는 약 0.34초
+- 스커드 미사일의 속도는 초당 약 1,676 m
+  - **0.34초 동안 미사일은 약 570 m를 이동하므로 추적 범위를 벗어남**
 
 ---
 
@@ -681,7 +676,7 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 ### 정수 타입 상수 - 접미사
 
-- 기본 타입은 `int` 타입이며, 접미사를 통해 다른 타입 표현 가능
+- 접미사가 없는 정수 상수의 타입은 `int`(값이 크면 `long` 등), 접미사로 타입 지정 가능
   - `long` 타입 표현 시 소문자 `l`은 숫자 `1`과 비슷하므로, 혼동 방지를 위해 **대문자 `L` 사용 권장**
 
 | Suffix                                         | Type            | Description                               | Example |
@@ -697,7 +692,7 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 ### 실수 타입 상수
 
-- 기본 타입은 `double` 타입이며, 접미사를 통해 다른 타입 표현 가능
+- 접미사가 없는 실수 상수의 타입은 `double`, 접미사로 타입 지정 가능
   - `long double` 타입 표현 시 소문자 `l`은 숫자 `1`과 비슷하므로, 혼동 방지를 위해 **대문자 `L` 사용 권장**
 
 | Suffix    | Type          | Description                       | Example |
@@ -712,9 +707,9 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 ### 문자 상수
 
-- `'A'`, `'1'`, `'\n'`처럼 작은 따옴표로 감싼 값
-- **프로그램은 문자 상수를 정수(`int`) 타입 값으로 처리**
-  - 문자 인코딩 표(e.g., ASCII, EBCDIC, etc.)를 참조해 특정 정수 값으로 대응
+- `'A'`, `'1'`, `'\n'`처럼 작은따옴표로 감싼 문자 하나
+- **C에서 문자 상수의 타입은 `int`**
+  - 값은 문자 인코딩(e.g., ASCII, EBCDIC)에 정의된 정수
 
 #### 문자 상수 사용 시 주의사항
 
@@ -722,11 +717,10 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 25 --to 26 --no-comment"
 
-- 1번 문장은 문자 상수 `'A'`를 현재 사용중인 시스템의 문자 인코딩 표를 참조하여 특정 정수 값으로 변환
-  - ASCII를 사용하는 시스템에서는 `0x41` (`65`)
-  - EBCDIC를 사용하는 시스템에서는 `0xC1` (`193`)
-- **2번 문장은 ASCII를 문자 인코딩 표준으로 사용하는 시스템에서만 유효한 문장**
-  - 특정 문자 인코딩 표준에 종속되므로 다른 문자 인코딩을 사용하는 시스템에서 사용 불가
+- 1번 문장의 `'A'`는 시스템의 문자 인코딩에 맞는 값이 됨
+  - ASCII 시스템에서는 `0x41`(`65`), EBCDIC 시스템에서는 `0xC1`(`193`)
+- **2번 문장은 ASCII 시스템에서만 `'A'`를 의미함**
+  - EBCDIC 시스템에서 `65`는 다른 문자이므로 이식성이 없음
 
 ---
 
@@ -750,7 +744,7 @@ With precision 6: 27.100000, with precision 8: 27.10000038
 
 ## Constants (Cont'd - 5)
 
-### 이스케이프 시퀀스 - 문자 리터럴(Character Literal) 표현
+### 이스케이프 시퀀스 - 문자 리터럴 (Character Literal) 표현
 
 | Escape Sequence | Meaning        | ASCII Code (Decimal) |
 | --------------- | -------------- | -------------------- |
@@ -782,8 +776,8 @@ Null character in the middle
 
 ### 이스케이프 시퀀스 - 숫자 리터럴 표현
 
-- 범용 1바이트 데이터 타입 값 표현에 사용
-- `o`는 8진수(`0-7`), `h`는 16진수(`0-9`, `a-f`, `A-F`)를 의미함
+- 문자 코드 값을 8진수 또는 16진수로 직접 지정하는 표기
+- `o`는 8진수 숫자(`0-7`), `h`는 16진수 숫자(`0-9`, `a-f`, `A-F`)
 
 | Escape Sequence | Meaning                    | ASCII Code (Decimal) |
 | --------------- | -------------------------- | -------------------- |
@@ -796,11 +790,11 @@ Null character in the middle
 
 ## Constants (Cont'd - 8)
 
-### 상수 표현식(Constant Expressions)
+### 상수 표현식 (Constant Expressions)
 
-- 표현식 중 일부는 반드시 상수를 사용해 표현해야 함(e.g., 배열의 크기, etc.)
-  - 상수 표현은 컴파일 시 값이 결정되어 있는 상태(compile time)
-  - 변수는 런타임 시 값이 결정되는 상태(runtime)
+- 상수 표현식: 상수만으로 구성되어 컴파일 시점(compile time)에 값이 결정되는 표현식
+  - 변수의 값은 실행 시점(runtime)에 결정되므로 상수 표현식에 쓸 수 없음
+- 배열 크기처럼 상수 표현식이 필요한 위치가 있음
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 48 --to 52 --no-comment"
 
@@ -808,17 +802,17 @@ Null character in the middle
 
 ## Constants (Cont'd - 9)
 
-### 문자열 상수(String Constants or String Literals)
+### 문자열 상수 (String Constants or String Literals)
 
-- 문자열 상수는 큰 따옴표로 감싼 값으로, 문자열 내에 문자가 존재하지 않거나 하나 이상의 문자가 구성될 수 있음
-  - e.g., `"Hello"`, `""`
-- 문자열로 큰 따옴표(`"`)를 표현해야 할 경우 이스케이프 문자를 사용해 표현해야 함(`\"`)
-- `char` 타입 배열은 문자열 상수를 보관할 수 있으며, 마지막 배열 원소는 반드시 널 문자(`'\0'`)로 저장되어야 함
-  - 보관할 문자열의 길이가 `SIZE`라면, `char` 타입 배열은 최소 `SIZE + 1` 크기 이상이어야 함
-- 다음 주어진 두 표현 `'x'`와 `"x"`는 **같지 않음**
-  - `'x'`는 정수로 표현되는 문자 상수
-  - `"x"`는 `'x'`, `'\0'`으로 표현되는 문자열 상수
-- 문자열 상수의 나열은 컴파일 시 하나의 문자열로 연결됨
+- 큰따옴표로 감싼 0개 이상의 문자
+  - e.g., `"Hello"`, `""`(빈 문자열)
+- 문자열 안의 큰따옴표는 이스케이프 시퀀스 `\"`로 표현
+- 문자열 상수는 끝에 널 문자(`'\0'`)가 붙은 `char` 배열로 저장됨
+  - 길이가 `SIZE`인 문자열을 저장하려면 `char` 배열의 크기가 `SIZE + 1` 이상이어야 함
+- `'x'`와 `"x"`는 **다름**
+  - `'x'`: 값이 정수인 문자 상수
+  - `"x"`: `'x'`, `'\0'` 두 문자로 이루어진 문자열 상수
+- 이웃한 문자열 상수는 컴파일 시 하나의 문자열로 연결됨
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 60 --to 64 --no-comment"
 
@@ -835,8 +829,8 @@ Null character in the middle
 
 ## Constants (Cont'd - 11)
 
-- `strlen` 함수를 사용한 문자열 길이 계산
-  - 문자열 길이는 **문자열을 구성하는 실제 문자 개수를 의미**하며, 널 문자는 제외함
+- 표준 함수 `strlen`(`string.h`)을 사용한 문자열 길이 계산
+  - 문자열 길이는 **널 문자를 제외한 문자 개수**
 
 [//]: # "INCLUDE: ./c/02/src/14_strlen_example.c"
 
@@ -844,13 +838,13 @@ Null character in the middle
 
 ## Constants (Cont'd - 12)
 
-### 열거 상수(Enumeration Constants)
+### 열거 상수 (Enumeration Constants)
 
-- 키워드 `enum`을 사용해 여러 개의 정수 타입 상수를 선언할 수 있음
-- 열거된 이름에 값을 지정하지 않으면 다음 규칙을 따름:
-  1. 첫 번째로 열거된 이름에 값을 지정하지 않았다면 값 0을 가짐
-  2. 다른 열거된 이름에 값을 지정하지 않았다면 이전 열거된 이름보다 1 큰 값을 가짐
-- 열거된 이름들은 고유해야 하지만, 이름들은 서로 같은 값을 가질 수 있음
+- 키워드 `enum`으로 이름 붙은 정수 상수 여러 개를 한 번에 선언
+- 값을 지정하지 않은 이름의 값
+  1. 첫 번째 이름이면 `0`
+  2. 그 외에는 바로 앞 이름의 값 + 1
+- 이름은 서로 달라야 하지만 값은 같아도 됨
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 73 --to 85 --no-comment"
 
@@ -860,7 +854,8 @@ Null character in the middle
 
 ### 변수 선언
 
-- 변수는 선언과 동시에 **초기화**(initialization)할 수 있으며, 초기화 구문(initialization syntax)은 다음과 같음:
+- 변수는 선언과 동시에 **초기화**(initialization)할 수 있음
+- 초기화 구문(initialization syntax)
 
 ```text
 declarator = initializer;  ← NB: '=' is not an assignment operator
@@ -874,27 +869,30 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 ### 지역 변수 선언
 
-- 자동 지역 변수(automatic variable)는 선언 시 초기화자가 없다면 **불확정 값(indeterminate value)을 가짐**
-- 지역 변수 초기화에 사용하는 초기화자(initializer)에는 아무 표현식이나 사용 가능
+- 자동 변수(automatic variable)는 초기화자가 없으면 **불확정 값**(indeterminate value)을 가짐
+- 자동 변수(배열·구조체 제외)의 초기화자에는 변수가 포함된 표현식도 사용 가능
+  - C89에서 배열·구조체의 초기화자 목록은 상수 표현식이어야 함
 
-### 전역 변수 선언
+### 외부 변수 선언
 
-- 전역 변수는 선언 시 초기화자가 없다면 **0으로 초기화됨**
-- 전역 변수 초기화에 사용하는 초기화자에는 **상수 표현식**만 사용 가능
+- 외부 변수는 초기화자가 없으면 **0으로 초기화됨**
+- 외부 변수의 초기화자에는 **상수 표현식**만 사용 가능
 
 ### 한정사 `const`
 
-- 변수 선언 시 한정사 `const`를 사용할 경우 **읽기 전용 변수가 생성됨**
+- `const`로 선언한 객체는 **값을 바꿀 수 없음**(대입하면 컴파일 오류)
+- 배열 매개변수에 `const`를 붙이면 함수가 배열 원소를 바꾸지 않음을 나타냄
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 114 --to 116 --no-comment"
 
 ---
 
-## Operators
+## Arithmetic Operators
 
-### 산술 연산자(Arithmetic Operators)
+### 산술 연산자 (Arithmetic Operators)
 
-- `+`, `-` 연산자는 `*`, `/`, `%` 연산자보다 우선순위가 낮음
+- 이항 `+`, `-` 연산자는 `*`, `/`, `%` 연산자보다 우선순위가 낮음
+- 단항 `+`, `-` 연산자는 이항 산술 연산자보다 우선순위가 높음
 
 | Operator | Description    | Example | Result | Associativity |
 | -------- | -------------- | ------- | ------ | ------------- |
@@ -906,40 +904,38 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 ---
 
-## Operators (Cont'd - 1)
+## Arithmetic Operators (Cont'd - 1)
 
 ### 나눗셈 연산
 
-- 정수끼리의 나눗셈 연산 결과는 **소수점 이하를 버린 몫**만 남음에 유의
+- 정수끼리의 나눗셈 결과는 **소수 부분을 버린 몫**
   - e.g., `7 / 4` → `1`
-- 음수 나눗셈 연산 결과는 **확정할 수 없음**
-  - 결과는 기계 종속적(machine-dependent)
-  - e.g., `-111 / 10` 결과는 `-11` 또는 `-12`
-    - 기계에 따라 `-111`을 `(-11 * 10) + (-1)` 또는 `(-12 * 10) + (9)`로 계산함
+- 피연산자 중 음수가 있으면 몫을 버리는 방향이 **구현 정의**(C89)
+  - e.g., `-111 / 10` 결과는 `-11`(0 방향) 또는 `-12`(음의 무한대 방향)
+    - `-111`을 `(-11 * 10) + (-1)` 또는 `(-12 * 10) + (9)`로 해석
+  - C99부터는 0 방향으로 버리도록 고정됨
 
 ---
 
-## Operators (Cont'd - 2)
+## Arithmetic Operators (Cont'd - 2)
 
 ### 나머지 연산
 
-- 나머지 연산은 두 정수 값을 나누었을 때의 **나머지**를 반환
+- `%`는 두 정수를 나눈 **나머지**를 반환
   - e.g., `7 % 4` → `3`
-- 나머지 연산의 두 피연산자는 **반드시 정수 타입이어야 함**
-  - `float` 또는 `double` 타입에 대해 `%` 연산자는 사용할 수 없음
-- 음수 나눗셈 연산 결과는 **확정할 수 없음**
-  - 결과는 기계 종속적
-  - ANSI C는 피제수 *a*에 대하여 나머지 연산이 다음 식을 만족하도록 구현됨:
-    - `a == (a / b) * b + (a % b)`
+- `%`의 두 피연산자는 **정수 타입이어야 함**
+  - `float`, `double` 타입에는 사용할 수 없음
+- 피연산자 중 음수가 있으면 나머지의 부호는 **구현 정의**(C89)
+  - ANSI C는 `b`가 `0`이 아니면 항상 `(a / b) * b + a % b == a`를 보장
   - e.g., `-111 % 10` 결과는 `-1` 또는 `9`
-    - 몫 `(a / b)`: `-11`, 제수 `b`: `10`, 나머지 `(a % b)`: `-1`
-    - 몫 `(a / b)`: `-12`, 제수 `b`: `10`, 나머지 `(a % b)`: `9`
+    - 몫 `a / b`가 `-11`이면 나머지 `a % b`는 `-1`
+    - 몫 `a / b`가 `-12`이면 나머지 `a % b`는 `9`
 
 ---
 
-## Operators (Cont'd - 3)
+## Relational and Logical Operators
 
-### 관계 연산자(Relational Operators)
+### 관계 연산자 (Relational Operators)
 
 - 관계 연산자는 산술 연산자보다 **우선순위가 낮음**
   - 다음 표현식 `idx < size - 1`은 `idx < (size - 1)`로 평가됨
@@ -955,9 +951,9 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 ---
 
-## Operators (Cont'd - 4)
+## Relational and Logical Operators (Cont'd - 1)
 
-### 논리 연산자(Logical Operators)
+### 논리 연산자 (Logical Operators)
 
 - 논리 연산자는 관계 연산자보다 우선순위가 낮음
 
@@ -966,28 +962,182 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 | `&&`     | Logical and | `c >= '0' && c <= '9'`                     | Left-to-right |
 | `⎮⎮`     | Logical or  | `(c == ' ') ⎮⎮ (c == '\n') ⎮⎮ (c == '\t')` | Left-to-right |
 
-#### Short-Circuit Evaluation(SCE) 적용
+#### Short-Circuit Evaluation (SCE) 적용
 
-- 논리 연산자로 연결된 여러 개의 표현식은 다음 조건을 만족하면 즉시 평가를 종료함:
-  - `&&`: 현재 항의 계산 결과가 거짓이면 즉시 계산을 중지하고 전체 항을 거짓으로 평가
-  - `⎮⎮`: 현재 항의 계산 결과가 참이면 즉시 계산을 중지하고 전체 항을 참으로 평가
+- 논리 연산자로 연결된 표현식은 왼쪽부터 평가하며, 결과가 정해지면 즉시 평가를 멈춤
+  - `&&`: 왼쪽 항이 거짓이면 오른쪽 항을 평가하지 않고 전체를 거짓(`0`)으로 결정
+  - `⎮⎮`: 왼쪽 항이 참이면 오른쪽 항을 평가하지 않고 전체를 참(`1`)으로 결정
+- e.g., `i < lim - 1 && (c = getchar()) != EOF`는 배열이 가득 차면 `getchar`를 호출하지 않음
 
 ---
 
-## Operators (Cont'd - 5)
+## Relational and Logical Operators (Cont'd - 2)
 
 ### 관계 / 논리 연산의 평가 결과
 
-- 평가 결과는 항상 `0` (거짓) 또는 `1` (참)
-- `if`, `while`, `for` 등에서 조건 표현식의 값은 **`0`이면 거짓, 그 외 값은 참**으로 처리함
+- 관계·논리 연산의 결과는 항상 `int` 타입의 `0`(거짓) 또는 `1`(참)
+- `if`, `while`, `for` 등의 조건 표현식은 **`0`이면 거짓, 그 외 값은 참**으로 처리
+- 부정 연산자 `!`는 `0`이 아닌 피연산자를 `0`으로, `0`을 `1`로 바꿈
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 128 --to 130 --no-comment"
 
 ---
 
-## Operators (Cont'd - 6)
+## Type Conversions
 
-### 전위 증감 연산자(Prefix Increment and Decrement Operators)
+- 한 연산의 피연산자 타입이 서로 다르면 공통 타입으로 변환한 뒤 연산함
+  - e.g., `1 + 2.3`에서 정수 `1`은 `double` 값 `1.0`으로 변환됨
+- 정보 손실이 없는 변환(좁은 타입 → 넓은 타입)은 자동으로 일어남
+- 정보가 손실될 수 있는 변환(e.g., `double` → `int`)도 허용되나 컴파일러가 경고할 수 있음
+
+### 자동 타입 변환 (Implicit Conversion, Automatic Conversion)
+
+[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 254 --to 256 --no-comment"
+
+---
+
+## Type Conversions (Cont'd - 1)
+
+- `char`가 `int`로 변환되어 계산되는 성질을 이용해 숫자 문자열을 정수로 바꾸는 `atoi` 함수
+  - `s[i] - '0'`: 숫자 문자를 그 숫자 값으로 변환
+
+[//]: # "INCLUDE: ./c/02/src/15_atoi.c"
+
+---
+
+## Type Conversions (Cont'd - 2)
+
+- 표준 함수 `atoi`(`stdlib.h`)로 숫자 문자열 `"12345"`를 정수로 변환
+
+[//]: # "INCLUDE: ./c/02/src/16_atoi_example.c"
+
+---
+
+## Type Conversions (Cont'd - 3)
+
+- 대문자를 소문자로 바꾸는 `tolower` 함수(ASCII 전용)
+  - ASCII에서 대문자와 소문자는 각각 연속되어 있고 `'a' - 'A'`만큼 떨어져 있음
+  - EBCDIC처럼 알파벳이 연속되지 않은 인코딩에서는 동작하지 않음
+
+[//]: # "INCLUDE: ./c/02/src/17_tolower.c"
+
+---
+
+## Type Conversions (Cont'd - 4)
+
+- 표준 함수 `tolower`(`ctype.h`)로 대문자 `'A'`를 소문자로 변환
+  - 표준 라이브러리 구현은 문자 인코딩과 무관하게 동작함
+
+[//]: # "INCLUDE: ./c/02/src/18_tolower_example.c"
+
+---
+
+## Type Conversions (Cont'd - 5)
+
+### ANSI C (C89) §3.2.1.1 — "Characters and Integers"
+
+> A char, a short int, or an int bit-field, or their signed or unsigned varieties, or an object that has enumeration type, may be used in an expression wherever an int or unsigned int may be used. If an int can represent all values of the original type, the value is converted to an int; otherwise it is converted to an unsigned int. These are called the integral promotions.
+
+- 정수 승격(integral promotion): `int`보다 작은 정수 타입 피연산자를 연산 전에 `int` 또는 `unsigned int`로 바꾸는 변환
+  1. 원래 타입의 모든 값을 `int`로 표현할 수 있으면 `int`로 변환
+  2. 그렇지 않으면 `unsigned int`로 변환
+
+[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 216 --to 224 --no-comment"
+
+---
+
+## Type Conversions (Cont'd - 6)
+
+### ANSI C (C89) §3.2.1.5 — "Usual Arithmetic Conversions"
+
+- 이항 연산자의 두 피연산자가 서로 다른 산술 타입이면 아래 순서로 공통 타입을 결정
+- 실수 타입 규칙
+  1. 하나라도 `long double`이면 둘 다 `long double`
+  2. 아니면 하나라도 `double`이면 둘 다 `double`
+  3. 아니면 하나라도 `float`이면 둘 다 `float`
+- 정수 타입 규칙(두 피연산자에 정수 승격을 먼저 적용)
+  1. 하나라도 `unsigned long`이면 둘 다 `unsigned long`
+  2. 아니면 `long`과 `unsigned int`의 조합일 때, `long`이 `unsigned int`의 모든 값을 표현하면 둘 다 `long`, 아니면 둘 다 `unsigned long`
+  3. 아니면 하나라도 `long`이면 둘 다 `long`
+  4. 아니면 하나라도 `unsigned int`이면 둘 다 `unsigned int`
+  5. 아니면 둘 다 `int`
+- 부호 타입 값이 무부호 타입으로 변환되면 음수는 큰 양수가 됨(e.g., 4바이트 `int`의 `-1` → `4294967295`)
+
+---
+
+## Type Conversions (Cont'd - 7)
+
+- 산술 타입 변환 규칙의 적용 결과는 데이터 모델에 따라 달라질 수 있음
+  - x86-64 Linux(LP64)에서 실행하면 `i + 0U = 4294967295`, `l < u` 출력
+
+[//]: # "INCLUDE: ./c/02/src/19_type_conversion.c"
+
+---
+
+## Type Conversions (Cont'd - 8)
+
+### 대입에서의 암묵적 타입 변환
+
+- 대입 연산의 두 피연산자 타입이 다르면 오른쪽 값이 왼쪽 *lvalue*의 타입으로 변환됨
+  - 실수 타입 → 정수 타입: 소수 부분을 버림
+  - `double` → `float`: 정밀도가 부족하면 반올림되어 오차가 생김
+  - 정수 값이 대상 정수 타입의 범위를 벗어나면 무부호 대상은 2ⁿ으로 나눈 나머지, 부호 대상은 구현 정의
+
+[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 275 --to 282 --no-comment"
+
+---
+
+## Type Conversions (Cont'd - 9)
+
+### 명시적 타입 변환 (Explicit Conversion)
+
+- 캐스트(cast): `(type) expression` 형태로 `expression`의 값을 `type`으로 변환
+  - `(type)`은 캐스트 연산자(cast operator)이며, 다른 단항 연산자처럼 오른쪽에서 왼쪽으로 결합
+- 변환 의도를 코드에 명시함
+- 컴파일러는 암묵적 변환의 정보 손실에 경고를 낼 수 있으나(e.g., GCC `-Wconversion`), **캐스트는 의도한 변환으로 보고 경고하지 않음**
+
+[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 263 --to 265 --no-comment"
+
+---
+
+## Type Conversions (Cont'd - 10)
+
+### ANSI C (C89) §3.3.2.2 — "Function Calls"
+
+> If the expression that denotes the called function has a type that does not include a prototype, the integral promotions are performed on each argument and arguments that have type float are promoted to double. These are called the default argument promotions.
+
+- 기본 전달인자 승격(default argument promotions): 정수 승격 + `float` → `double` 변환
+- 적용 대상
+  - 원형(prototype) 없이 선언된 함수에 넘기는 전달인자
+  - 가변 전달인자 함수(e.g., `printf`)의 `...`에 해당하는 전달인자
+- 따라서 `printf`의 `%f`는 `float`과 `double`을 모두 출력함
+
+[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 237 --to 244 --no-comment"
+
+---
+
+## Type Conversions (Cont'd - 11)
+
+- TCPL의 의사 난수 함수 `rand`, `srand` 구현
+  - `next`는 `unsigned long`이므로 곱셈 결과가 범위를 넘어도 2ⁿ으로 나눈 나머지로 계산됨
+  - 반환 전 `unsigned int`로 캐스트한 뒤 `0` ~ `32767` 범위로 줄임
+
+[//]: # "INCLUDE: ./c/02/src/20_random.c"
+
+---
+
+## Type Conversions (Cont'd - 12)
+
+- 표준 함수 `rand`, `srand`(`stdlib.h`)를 사용한 난수 생성
+  - 같은 `seed`로 시작하면 항상 같은 수열이 생성됨(아래 결과는 x86-64 Linux glibc 기준)
+
+[//]: # "INCLUDE: ./c/02/src/21_random_example.c"
+
+---
+
+## Increment and Decrement Operators
+
+### 전위 증감 연산자 (Prefix Increment and Decrement Operators)
 
 | Operator | Description                | Example | Associativity |
 | -------- | -------------------------- | ------- | ------------- |
@@ -998,9 +1148,9 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 ---
 
-## Operators (Cont'd - 7)
+## Increment and Decrement Operators (Cont'd - 1)
 
-### 후위 증감 연산자(Postfix Increment and Decrement Operators)
+### 후위 증감 연산자 (Postfix Increment and Decrement Operators)
 
 | Operator | Description                           | Example | Associativity |
 | -------- | ------------------------------------- | ------- | ------------- |
@@ -1009,39 +1159,44 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 148 --to 151 --no-comment"
 
-- 후위 증가 연산자와 전위 증가 연산자의 동작 차이
+---
+
+## Increment and Decrement Operators (Cont'd - 2)
+
+- 전위·후위 증가 연산자의 동작 차이
+  - 증가는 둘 다 일어나며, **표현식의 값**이 증가 전 값(후위)인지 증가 후 값(전위)인지가 다름
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 158 --to 163 --no-comment"
 
 ---
 
-## Operators (Cont'd - 8)
+## Increment and Decrement Operators (Cont'd - 3)
 
-- 후위 증가 연산자를 활용한 문자열에서 특정 문자를 제거하는 `squeeze` 함수
+- 후위 증가 연산자를 활용해 문자열에서 특정 문자를 모두 제거하는 `squeeze` 함수
 
-[//]: # "INCLUDE: ./c/02/src/15_squeeze.c"
-
----
-
-## Operators (Cont'd - 9)
-
-- 문자열 뒤에 다른 문자열을 연결하는 `strcat` 함수
-
-[//]: # "INCLUDE: ./c/02/src/16_strcat.c"
+[//]: # "INCLUDE: ./c/02/src/22_squeeze.c"
 
 ---
 
-## Operators (Cont'd - 10)
+## Increment and Decrement Operators (Cont'd - 4)
+
+- 문자열 뒤에 다른 문자열을 연결하는 `strcat` 함수(`s`의 크기가 충분해야 함)
+
+[//]: # "INCLUDE: ./c/02/src/23_strcat.c"
+
+---
+
+## Increment and Decrement Operators (Cont'd - 5)
 
 - `strcat` 함수를 사용한 두 문자열 연결
 
-[//]: # "INCLUDE: ./c/02/src/17_strcat_example.c"
+[//]: # "INCLUDE: ./c/02/src/24_strcat_example.c"
 
 ---
 
-## Operators (Cont'd - 11)
+## Bitwise Operators
 
-### 비트 연산자(Bitwise Operators)
+### 비트 연산자 (Bitwise Operators)
 
 | Operator | Description                         | Example  | Associativity |
 | -------- | ----------------------------------- | -------- | ------------- |
@@ -1052,39 +1207,39 @@ declarator = initializer;  ← NB: '=' is not an assignment operator
 | `>>`     | Right shift (logical or arithmetic) | `a >> b` | Left-to-right |
 | `~`      | One's complement (bitwise NOT)      | `~a`     | Right-to-left |
 
-- 비트 연산자는 피연산자에 대해 비트 연산을 수행하며, **피연산자는 반드시 정수 타입이어야 함**
+- 비트 연산자는 피연산자의 각 비트에 연산을 수행하며, **피연산자는 정수 타입이어야 함**
   - 실수 타입 피연산자는 사용 불가
-  - `char` 또는 `short` 타입은 **암묵적으로 `int` 타입이 됨(integral promotions)**
-- 이동 연산(`<<`, `>>`) 시 좌측 피연산자는 **부호 여부에 따라 결과가 달라지며**, 우측 피연산자는 **반드시 0 이상**이어야 함
-  - **우측 피연산자가 음수일 경우 UB(undefined behavior)**
+  - `char`, `short` 타입 피연산자는 **정수 승격으로 `int` 타입이 된 뒤 연산됨**
+- 이동 연산(`<<`, `>>`)의 오른쪽 피연산자는 **0 이상이고 왼쪽 피연산자의 비트 수 미만**이어야 함
+  - **음수이거나 비트 수 이상이면 미정의 동작**(e.g., 32비트 `int`에서 `1 << 32`)
 
 ---
 
-## Operators (Cont'd - 12)
+## Bitwise Operators (Cont'd - 1)
 
-- 왼쪽 이동 연산은 비트를 왼쪽으로 이동시키며, 오른쪽은 항상 `0`으로 채워짐(논리 이동)
-  - **부호 타입 정수의 왼쪽 이동 연산 결과가 표현 범위를 넘으면 UB(undefined behavior)**
-- 오른쪽 이동 연산은 비트를 오른쪽으로 이동시키며, 왼쪽은 **좌측 피연산자의 부호 여부에 따라 달라짐**
-  - 무부호 타입 정수의 오른쪽 이동 시 왼쪽은 항상 `0`으로 채워짐(논리 이동)
-  - 부호 타입 정수의 오른쪽 이동 시 왼쪽은 **구현된 정의를 따름**(implementation-defined, 보통 산술 이동을 채택)
+- 왼쪽 이동은 비트를 왼쪽으로 옮기고 비워진 오른쪽 비트를 `0`으로 채움
+  - **부호 타입 정수의 왼쪽 이동 결과가 표현 범위를 넘으면 미정의 동작**
+- 오른쪽 이동은 비트를 오른쪽으로 옮기며, 비워진 왼쪽 비트는 **왼쪽 피연산자의 타입과 값에 따라 다름**
+  - 무부호 타입: 항상 `0`으로 채움(논리 이동)
+  - 음수인 부호 타입: **구현 정의**(GCC는 부호 비트로 채우는 산술 이동)
 
-[//]: # "INCLUDE: ./c/02/src/18_bit.c"
+[//]: # "INCLUDE: ./c/02/src/25_bit.c"
 
 ---
 
-## Operators (Cont'd - 13)
+## Bitwise Operators (Cont'd - 2)
 
 - 비트 연산자를 활용한 비트 마스킹
 
-[//]: # "INCLUDE: ./c/02/src/19_bit_mask.c"
+[//]: # "INCLUDE: ./c/02/src/26_bit_mask.c"
 
 ---
 
-## Operators (Cont'd - 14)
+## Bitwise Operators (Cont'd - 3)
 
-- 비트 마스킹 기반의 특정 위치로부터 *n* 개의 비트를 반환하는 `getbits` 함수
+- 비트 위치 `p`부터 오른쪽으로 `n`개의 비트를 꺼내는 `getbits` 함수(가장 오른쪽 비트가 0번)
 
-[//]: # "INCLUDE: ./c/02/src/20_getbits.c"
+[//]: # "INCLUDE: ./c/02/src/27_getbits.c"
 
 ```text
 x: 0110 1101 (binary)
@@ -1100,204 +1255,61 @@ n: 3         (decimal)
 
 ---
 
-## Operators (Cont'd - 15)
+## Assignment Operators and Expressions
 
-### 지정 연산자(Assignment Operators)
+### 대입 연산자 (Assignment Operators)
 
-- 지정 연산자는 대입 연산자(`=`)와 복합 대입 연산자(`op=`)가 있음
-  - 복합 대입 연산자의 형태 `exp1 op= exp2`는 `exp1 = exp1 op exp2` 형태의 축약 표현
-- 복합 대입 연산자의 `op`에는 이항 연산자를 사용함:
+- 대입 연산자에는 단순 대입 연산자(`=`)와 복합 대입 연산자(`op=`)가 있음
+  - `exp1 op= exp2`는 `exp1 = (exp1) op (exp2)`와 같으나 `exp1`을 한 번만 평가
+- 복합 대입 연산자의 `op`에 올 수 있는 이항 연산자
   - `+`, `-`, `*`, `/`, `%`, `>>`, `<<`, `&`, `^`, `⎮`
-  - **관계 연산자, 논리 연산자, 비트 부정 연산자는 사용 불가**
-- 복합 대입 연산자는 표현을 간결화하며, 특히 표현이 복잡한 경우 유용함
+  - **관계 연산자, 논리 연산자, 단항 연산자(`~`, `!`)는 사용 불가**
+- 왼쪽 피연산자가 길고 복잡할 때 같은 표현을 두 번 쓰지 않아도 됨
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 177 --to 178 --no-comment"
 
 ---
 
-## Operators (Cont'd - 16)
+## Assignment Operators and Expressions (Cont'd - 1)
 
-- **지정 연산자는 산술 연산자보다 우선순위가 낮음**
+- **대입 연산자는 산술 연산자보다 우선순위가 낮으므로 `exp2` 전체가 먼저 계산됨**
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 194 --to 198 --no-comment"
 
-- **지정 연산자는 관계 연산자보다 우선순위가 낮음**
+- **대입 연산자는 관계 연산자보다 우선순위가 낮음**
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 202 --to 206 --no-comment"
 
 ---
 
-## Operators (Cont'd - 17)
+## Assignment Operators and Expressions (Cont'd - 2)
 
-- 지정 연산자 기반의 1 비트의 수를 계산하는 `bitcount` 함수
+- 복합 대입 연산자 `>>=`를 사용해 값이 1인 비트의 개수를 세는 `bitcount` 함수
 
-[//]: # "INCLUDE: ./c/02/src/21_bitcount1.c"
+[//]: # "INCLUDE: ./c/02/src/28_bitcount1.c"
 
 ---
 
-## Operators (Cont'd - 18)
+## Assignment Operators and Expressions (Cont'd - 3)
 
 - 개선된 `bitcount` 함수
+  - `x &= (x - 1)`은 가장 오른쪽의 1 비트를 지우므로 1인 비트 수만큼만 반복
 
-[//]: # "INCLUDE: ./c/02/src/22_bitcount2.c"
-
----
-
-## Type Promotions
-
-### ANSI C (C89) §3.2.1.1 — "Integral Promotions"(정수 승격)
-
-> A "char", a "short int", or an enumerated type may be used in an expression whenever an "int" or "unsigned int" may be used. If an "int" can represent all values of the original type, the value is converted to an int; otherwise, it is converted to an unsigned int.
-
-- 정수 승격은 표현식을 평가할 때 **항상** 발생
-- 정수 승격 시 **데이터 모델**에 따라 타입 표현 범위가 다르므로 다음 **조건**에 따라 발생:
-  1. 변환할 타입의 모든 값을 `int` 타입으로 표현할 수 있다면 `int`로 승격
-  2. 그렇지 않다면 `unsigned int`로 승격
-
-[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 216 --to 224 --no-comment"
-
----
-
-## Type Promotions (Cont'd)
-
-### ANSI C (C89) §3.2.1.2 — "Floating Promotions"(실수 승격)
-
-> A float expression may be promoted to double when used in an expression.
-
-- 실수 승격은 `float` 타입 전달인자를 가변 인자 함수로 전달할 때 발생
-  - 배정도 부동소수점은 단정도 부동소수점보다 항상 높은 정밀도를 가짐
-  - 정수 승격과 달리 **조건 없이 `double` 타입으로 승격됨**
-
-[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 237 --to 244 --no-comment"
-
----
-
-## Type Conversions
-
-- 표현식에 서로 다른 타입의 피연산자가 같이 사용될 경우 타입 변환이 발생함
-  - e.g., `1 + 2.3` 표현식은 정수 `1`을 실수 `1.0`으로 변환
-- 정수 승격, 실수 승격을 포함하는 더 포괄된 개념
-
-### 자동 타입 변환(Implicit Conversion, Automatic Conversion)
-
-[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 254 --to 256 --no-comment"
-
----
-
-## Type Conversions (Cont'd - 1)
-
-### 명시적 타입 변환(Explicit Conversion)
-
-- `(type) expression` 형태를 사용하면 `expression` 타입을 `type`으로 타입 변환
-  - `(type)`은 타입 변환 연산자(type conversion operator)
-  - 오른쪽에서 왼쪽으로의 결합 방향을 가짐
-- 명시적으로 타입 변환을 표현하여 사용자의 의도를 명확히 표현할 수 있음
-- 암묵적인 타입 변환에서의 정보 손실은 경고를 출력하나, **명시적인 타입 변환에서의 정보 손실은 경고를 출력하지 않음**
-
-[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 263 --to 265 --no-comment"
-
----
-
-## Type Conversions (Cont'd - 2)
-
-- 타입 변환을 활용한 ASCII 숫자 문자들을 정수로 변환하는 `atoi` 함수
-
-[//]: # "INCLUDE: ./c/02/src/23_ascii.c"
-
----
-
-## Type Conversions (Cont'd - 3)
-
-- ASCII 숫자 문자열 `"12345"`를 정수로 변환
-
-[//]: # "INCLUDE: ./c/02/src/24_ascii_example.c"
-
----
-
-## Type Conversions (Cont'd - 4)
-
-- 타입 변환을 활용한 대문자를 소문자로 변환하는 `tolower` 함수
-
-[//]: # "INCLUDE: ./c/02/src/25_tolower.c"
-
----
-
-## Type Conversions (Cont'd - 5)
-
-- 대문자 `'A'`를 소문자로 변환
-
-[//]: # "INCLUDE: ./c/02/src/26_tolower_example.c"
-
----
-
-## Type Conversions (Cont'd - 6)
-
-### 암묵적 산술 타입 변환(Implicit Arithmetic Conversion)
-
-- 서로 다른 산술 타입 간 연산(binary arithmetic operations)이 일어날 때 다음 규칙 적용:
-  1. 정수 승격
-     - `char`, `signed char`, `unsigned char`, `short`, `unsigned short`, `enum` 타입:
-       `int` 또는 `unsigned int` 타입으로 승격
-  2. 산술 타입 변환
-     1. 두 피연산자 중 하나라도 `long double` 타입이면 둘 다 `long double` 타입으로 변환
-     2. 그렇지 않고 하나라도 `double` 타입이면 둘 다 `double` 타입으로 변환
-     3. 그렇지 않고 하나라도 `float` 타입이면 둘 다 `float` 타입으로 변환
-  3. 정수 변환 - 변환 순위(rank, rank(`int`) < rank(`long`))와 부호 여부(signedness)를 고려하여 변환
-     1. rank(`unsigned`) ≥ rank(`signed`)인 경우:
-        `signed` → `unsigned`
-     2. rank(`signed`) > rank(`unsigned`)이고 `signed`가 `unsigned`의 모든 값을 표현 가능한 경우:
-        `unsigned` → `signed`
-     3. rank(`signed`) > rank(`unsigned`)이고 `signed`가 `unsigned`의 모든 값을 표현 불가한 경우:
-        둘 다 더 높은 rank의 `unsigned`
-     4. 두 피연산자 모두 `unsigned`인 경우:
-        두 피연산자 중 더 높은 rank로 변환
-
----
-
-## Type Conversions (Cont'd - 7)
-
-[//]: # "INCLUDE: ./c/02/src/27_type_conversion.c"
-
----
-
-## Type Conversions (Cont'd - 8)
-
-### 대입에서의 암묵적 타입 변환
-
-- 대입 연산에서 *lvalue*와 *rvalue*의 타입이 다르면 우변이 좌변의 타입으로 변환됨
-  - 실수 타입에서 정수 타입으로 변환 시 소수 부분은 버려짐
-  - `double` 타입에서 `float` 타입 변환 시 오차가 발생할 수 있음(정밀도가 부족한 경우 반올림 발생)
-
-[//]: # "INCLUDE: ./c/02/src/_snippet.c --from 275 --to 282 --no-comment"
-
----
-
-## Type Conversions (Cont'd - 9)
-
-- 난수 발생에 활용되는 `rand`, `srand` 함수
-
-[//]: # "INCLUDE: ./c/02/src/28_random.c"
-
----
-
-## Type Conversions (Cont'd - 10)
-
-- `rand`, `srand` 함수를 활용한 난수 생성
-
-[//]: # "INCLUDE: ./c/02/src/29_random_example.c"
+[//]: # "INCLUDE: ./c/02/src/29_bitcount2.c"
 
 ---
 
 ## Conditional Expressions
 
-### 삼항 연산자(Ternary Operator)
+### 삼항 연산자 (Ternary Operator)
 
-- 삼항 연산자의 형태 `condition ? expr_if_true : expr_if_false`는 `if` 조건문을 축약한 형태
-- `expr_if_true`와 `expr_if_false`의 타입이 다르다면, 타입 변환 법칙이 적용됨
+- 형태: `condition ? expr_if_true : expr_if_false`
+  - `condition`을 먼저 평가하여 `0`이 아니면 `expr_if_true`, `0`이면 `expr_if_false`만 평가
+- 결과의 타입은 두 피연산자에 산술 타입 변환 규칙을 적용해 결정
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 293 --to 296 --no-comment"
 
-- 표현식이 등장할 수 있는 곳이라면 어디든 사용 가능
+- `if-else`와 달리 표현식이므로 표현식이 올 수 있는 곳이라면 어디든 사용 가능
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 300 --to 307 --no-comment"
 
@@ -1322,7 +1334,7 @@ n: 3         (decimal)
 
 ## Precedence and Order of Evaluation (Cont'd - 1)
 
-### 연산자의 우선순위(Precedence)와 결합 방향(Associativity) 적용 규칙
+### 연산자의 우선순위 (Precedence)와 결합 방향 (Associativity) 적용 규칙
 
 1. 결합되지 않은 표현식 중 우선순위가 가장 높은 연산자의 표현식을 먼저 선택
 2. 선택한 연산자의 결합 방향에 따라 해당 표현식을 결합
@@ -1335,16 +1347,18 @@ n: 3         (decimal)
 
 ## Precedence and Order of Evaluation (Cont'd - 2)
 
-### 평가 순서(Evaluation Order)
+### 평가 순서 (Evaluation Order)
 
-- 피연산자들의 값을 계산(evaluation)하고, 그 부수효과(side effects)를 실행하는 순서
+- 피연산자의 값을 계산(evaluation)하고 부수 효과(side effect)를 일으키는 순서
+  - 부수 효과: 값 계산 외에 객체의 값을 바꾸거나 입출력을 수행하는 효과(e.g., `++i`, 대입, `printf` 호출)
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 343 --to 344 --no-comment"
 
-- **대부분의 연산자는 피연산자 평가 순서를 지정하지 않음(unspecified)**
-  - 동일한 코드라도 컴파일러에 따라 다른 결과를 초래할 수 있음
-  - 한 시퀀스 포인트 사이에서 같은 객체를 여러 번 변경하는 등 규칙을 위반하면 UB
-- 평가 순서가 정해진 연산자들은 논리 연산자(`&&`, `⎮⎮`), 쉼표 연산자(`,`), 삼항 연산자(`?:`)가 있음
+- **대부분의 연산자는 피연산자 평가 순서가 미지정**(unspecified, 표준이 여러 결과를 허용하고 구현이 선택)
+  - 같은 코드라도 컴파일러에 따라 결과가 다를 수 있음
+- 시퀀스 포인트(sequence point): 그 이전의 부수 효과가 모두 완료되는 실행 지점(e.g., 문장 끝의 `;`, `&&`의 왼쪽 피연산자 평가 직후)
+  - 두 시퀀스 포인트 사이에서 같은 객체를 두 번 이상 수정하거나, 수정하면서 다른 용도로 읽으면 미정의 동작
+- 평가 순서가 정해진 연산자: `&&`, `⎮⎮`, 쉼표 연산자(`,`), 조건 연산자(`?:`)
 
 ---
 
@@ -1377,3 +1391,14 @@ n: 3         (decimal)
 ### 평가 순서가 보장되지 않는 경우 4
 
 [//]: # "INCLUDE: ./c/02/src/_snippet.c --from 414 --to 419 --no-comment"
+
+---
+
+## 참고 자료 (References)
+
+- The C Programming Language, 2nd ed.(TCPL) §2 — "Types, Operators and Expressions"
+- ANSI C (C89) §3.2.1.1 — "Characters and Integers"
+- ANSI C (C89) §3.2.1.5 — "Usual Arithmetic Conversions"
+- ANSI C (C89) §3.3.2.2 — "Function Calls"
+- **IEEE 754 (Wikipedia)**: [https://en.wikipedia.org/wiki/IEEE_754](https://en.wikipedia.org/wiki/IEEE_754)
+- **The Patriot Missile Failure (Douglas N. Arnold)**: [https://www-users.cse.umn.edu/~arnold/disasters/patriot.html](https://www-users.cse.umn.edu/~arnold/disasters/patriot.html)

@@ -12,39 +12,40 @@
 
 ### 세부 사항, 규칙, 예외 등은 이 장에서 다루지 않음
 
-- 여러 C 코드를 보면서 C의 기초적이면서 핵심 기능들을 살펴봄
+- 예제 코드를 통해 C의 핵심 기능을 개괄
   - Variables and constants
   - Arithmetic
   - Control flow
   - Functions
   - The rudiments of input and output
-- 다음 내용은 다루지 않음
-  - Pointers, structures, most of C's rich set of operators, several control-flow statements, and the standard library, ...
-- C의 기초적인 내용만을 소개함에 따라 코드가 간결하지 않거나 깔끔하지 못할 수 있음
+- 다음 내용은 이후 장에서 다룸
+  - Pointers, structures, most of C's rich set of operators, several control-flow statements, and the standard library
+- 이 장의 예제는 기초 문법만 사용하므로 이후 장의 예제보다 길거나 덜 간결할 수 있음
 
 ---
 
-## 프로그램(Programs)
+## 프로그램 (Programs)
 
-- 기계어 명령들의 집합
-  - 각 명령어는 매우 원시적인 수준의 연산(extremely primitive)을 수행
+- CPU가 실행하는 기계어 명령어의 집합
+  - 각 명령어는 매우 단순한 연산(extremely primitive)을 수행
   - e.g., adding two numbers, testing if a number is equal to zero
-- 프로그램 중 하나인 인터넷 브라우저 크롬(Chrome)은 약 1.1억 개의 원시적인 명령어들의 집합
+- 아래는 `perf stat`으로 Chrome 실행을 측정한 결과
+  - 샌드박스 오류로 약 0.04초 만에 종료된 실행에서도 약 1.1억 개(114,974,046)의 명령어가 실행됨
 
-![center h:420](img/00-chrome.png)
+![center h:340](img/00-chrome.png)
 
 ---
 
 ## 프로그램 동작 방식
 
-- 프로그램을 실행하면 프로그램은 운영체제 로더(loader)에 의해 메모리(RAM)에 적재됨
+- 프로그램을 실행하면 운영체제의 로더(loader)가 프로그램을 메모리(RAM)에 적재함
   - Loader: the part of an operating system that is responsible for **loading programs and libraries**
 
 ![center h:200](img/01-loader-steps.png)
 
-- 메모리에 적재된 프로그램은 다음 두 과정을 반복:
-  1. 메모리에 적재된 프로그램으로부터 명령어 하나를 CPU로 가져옴(CPU runs a fetch)
-  2. CPU로 가져온 명령어 처리(execute cycle, e.g., do the addition)
+- CPU는 메모리에 적재된 프로그램에 대해 다음 두 과정을 반복
+  1. 메모리에서 명령어 하나를 가져옴(fetch cycle)
+  2. 가져온 명령어를 실행함(execute cycle, e.g., do the addition)
 
 ![center h:150](img/02-cpu-cycle.png)
 
@@ -56,11 +57,11 @@
 
 ---
 
-## 프로그램 생성 과정 - 컴파일(Compilations)
+## 프로그램 생성 과정 - 컴파일 (Compilation)
 
-- CPU는 기계어(machine code)를 처리하는 장치
-- 고급 언어(e.g., C, C++, etc.)로 작성된 코드는 CPU가 이해할 수 없음
-- **컴파일러는 컴파일 과정을 통해 고급 언어를 CPU가 이해할 수 있는 기계어(프로그램)로 변환함**
+- CPU는 기계어(machine code)만 실행함
+- 고급 언어(e.g., C, C++)로 작성된 소스 코드는 CPU가 직접 실행할 수 없음
+- **컴파일러: 고급 언어 소스 코드를 기계어 프로그램으로 변환하는 프로그램**
 
 ![center h:150](img/04-gcc.png)
 
@@ -73,7 +74,7 @@
 ## Getting Started
 
 > **The only way to learn a new programming language is by writing programs in it.**\
-> Brian W. Kernighan, Dennis Ritchie (1988). "C Programming Language (ed. Prentice Hall, 1988)"
+> — Brian W. Kernighan, Dennis M. Ritchie, TCPL
 
 ---
 
@@ -87,9 +88,9 @@
 
 [//]: # "INCLUDE: ./c/01/src/00_hello_world.c --from 2 --to 2 --no-comment"
 
-- 보통 코드의 맨 윗부분에 위치
-- 프로그램 실행에 필요한 기능들을 프로그램 내에 포함시킴
-  - e.g., `stdio.h`: 표준 입출력(`stdio`: standard inputs and outputs) 관련 내용을 프로그램에 포함시킴
+- 보통 소스 파일의 맨 위에 위치
+- 지정한 헤더 파일의 내용을 그 위치에 포함시킴
+  - e.g., `stdio.h`: 표준 입출력(`stdio`: standard input and output) 함수의 선언을 포함
 
 ---
 
@@ -101,8 +102,8 @@
 
 - **프로그램의 시작점**이며, 프로그램 실행은 `main` 함수를 호출하는 것을 의미
 - 함수 내용은 중괄호(`{`, `}`)로 둘러싸여 있음
-- 위의 `main` 함수는 두 문장(statements, `printf` 문, `return` 문)을 포함하는 함수
-- **함수 내 모든 문장의 마지막에는 반드시 세미콜론(`;`)을 사용해야 함**
+- 위의 `main` 함수는 두 문장(statements), 즉 `printf` 문과 `return` 문을 포함
+- **문장(statement)의 끝에는 세미콜론(`;`)을 붙임**
 
 ---
 
@@ -114,8 +115,8 @@
 
 - 함수를 종료하는 문장
 - `main` 함수 종료는 **프로그램의 종료**를 의미
-- `return` 다음에 등장하는 표현식(expressions)은 함수 호출 측(caller)으로 전달됨
-  - 터미널에서 프로그램을 실행했다면, `main` 함수의 `return` 값(반환값)은 터미널로 전달됨
+- `return` 다음의 표현식(expression) 값은 함수를 호출한 쪽(caller)으로 전달됨
+  - 터미널에서 프로그램을 실행했다면 `main` 함수의 반환값은 셸(shell)로 전달됨
 
 ```bash
 $ ./hello
@@ -133,19 +134,19 @@ $ echo $?
 [//]: # "INCLUDE: ./c/01/src/00_hello_world.c --from 11 --to 11 --no-comment"
 
 - `printf` 함수를 호출하는 문장으로, **`stdio.h` 헤더 파일이 필요함**
-- 전달인자(arguments, `"Hello, World\n"`)를 콘솔 화면에 출력하는 역할 수행
+- 전달인자(argument) `"Hello, World\n"`을 화면(표준 출력)에 출력
 
-### 문자열(Strings)
+### 문자열 (Strings)
 
-- 큰따옴표(`"`)를 사용해 표현한 값으로, 여러 문자들을 묶은 값
-  - 작은따옴표(`'`)를 사용해 표현한 값은 문자 하나를 의미
+- 큰따옴표(`"`)로 감싼 문자의 나열
+  - 작은따옴표(`'`)로 감싼 값은 문자 하나를 의미
 - 문자열(character string) 또는 문자열 상수(string constant)라고 부름
 
-### 이스케이프 시퀀스(Escape Sequence)
+### 이스케이프 시퀀스 (Escape Sequence)
 
-- 백슬래시(`\`) 뒤에 한 문자 또는 숫자 조합이 오는 문자 조합
-- **백슬래시를 포함한 두 개 이상의 문자 조합이지만, 한 문자(a character)로 간주**
-- 데이터가 아닌 특수한 명령을 수행하는 용도로 사용(e.g., `'\n'`: 터미널로 데이터 출력 시 한 줄 개행)
+- 백슬래시(`\`) 뒤에 문자 또는 숫자가 오는 표기
+- **소스 코드에서는 두 글자 이상이지만 문자 하나(a character)로 취급**
+- 화면에 그대로 표시할 수 없는 문자를 표현(e.g., `'\n'`: 줄바꿈 문자)
 
 ---
 
@@ -167,12 +168,11 @@ $ echo $?
 
 ## Variables and Arithmetic Expressions (Cont'd - 1)
 
-### 주석(Comments)
+### 주석 (Comments)
 
-- 프로그램 내에 메모를 하거나 해당 프로그램을 설명하는 용도
-- 프로그램의 구조와 정보를 코드를 읽는 사람에게 전달할 수 있음
-- `/*  */` 사이에 위치한 모든 내용은 번역 단계에서 공백 문자 하나로 대체
-- 프로그램 소스코드 내 공백 문자(a blank, tab, or newline)가 등장할 수 있는 위치에 사용 가능
+- 코드를 읽는 사람에게 프로그램의 구조와 의도를 설명하는 글
+- `/*`와 `*/` 사이의 모든 내용은 번역 단계에서 공백 문자 하나로 대체됨
+- 공백 문자(a blank, tab, or newline)가 올 수 있는 위치라면 어디든 사용 가능
 
 [//]: # "INCLUDE: ./c/01/src/03_comment.c"
 
@@ -180,14 +180,14 @@ $ echo $?
 
 ## Variables and Arithmetic Expressions (Cont'd - 2)
 
-### 변수(Variables)
+### 변수 (Variables)
 
 [//]: # "INCLUDE: ./c/01/src/02_fahr_cel_table.c --from 8 --to 8 --from 11 --to 11 --no-comment"
 
-- 프로그램 내에서 데이터를 보관하는 용도
-- **모든 변수는 반드시 사용 전에 선언(declarations)되어야 함**
-- 변수 선언은 사용할 타입(types)과 이름(식별자)의 조합으로 구성
-- 타입 종류는 아래와 같음:
+- 프로그램 내에서 데이터를 보관하는 이름 있는 저장 공간
+- **모든 변수는 사용하기 전에 선언(declaration)해야 함**
+- 변수 선언은 타입(type)과 이름(식별자)으로 구성
+- 기본 타입의 종류
 
 ```text
 char   → character(a single byte)
@@ -202,28 +202,29 @@ double → double-precision floating point
 
 ## Variables and Arithmetic Expressions (Cont'd - 3)
 
-### 대입문(Assignment Statements)
+### 대입문 (Assignment Statements)
 
 [//]: # "INCLUDE: ./c/01/src/02_fahr_cel_table.c --from 17 --to 19 --from 22 --to 22 --no-comment"
 
-- 변수에 값을 대입(assignments)할 때 사용하는 문장
-- 대입 연산자(`=`)를 사용해 변수에 값을 전달할 수 있음
+- 변수에 값을 대입(assignment)하는 문장
+- 대입 연산자(`=`)는 오른쪽 값을 왼쪽 변수에 저장
 
 ### `while` 반복문
 
 [//]: # "INCLUDE: ./c/01/src/02_fahr_cel_table.c --from 25 --to 25 --from 28 --to 28 --from 31 --to 33 --no-comment"
 
-- `while` 키워드 다음에 등장하는 조건(conditions)을 만족하는 동안 중괄호 내 문장들을 여러 번 반복할 수 있음
+- 괄호 안의 조건(condition)이 참인 동안 중괄호 안의 문장들을 반복 실행
+- 조건이 거짓이 되면 반복문 다음 문장으로 진행
 
 ---
 
 ## Variables and Arithmetic Expressions (Cont'd - 4)
 
-### 산술 표현식(Arithmetic Expressions)
+### 산술 표현식 (Arithmetic Expressions)
 
 [//]: # "INCLUDE: ./c/01/src/02_fahr_cel_table.c --from 28 --to 28 --no-comment"
 
-- 산술 연산자를 사용하는 표현식
+- 산술 연산자와 피연산자로 이루어진 표현식
 
 | Operator | Description    | Example | Result |
 | -------- | -------------- | ------- | ------ |
@@ -238,28 +239,29 @@ double → double-precision floating point
 
 ### 산술 연산자 사용 시 주의사항
 
-- 화씨 온도를 섭씨 온도로 변환하는 프로그램의 공식은 다음과 같음:
+- 화씨 온도를 섭씨 온도로 변환하는 공식
 
 $$C^\circ = \frac{5}{9} \times (F^\circ - 32)$$
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 6 --to 7 --no-comment"
 
-- 2번 문장의 `5 / 9` 표현은 두 피연산자가 **정수** 값
-- **정수 나눗셈에서 소수 부분은 버려지므로, `5 / 9`의 값은 0으로 평가됨**
-- 수식을 프로그램 내 산술 표현식으로 표현할 때, 표현식이 올바르게 평가되는지 반드시 검증해야 함
+- 2번 문장의 `5 / 9`는 두 피연산자가 모두 **정수**
+- **정수 나눗셈에서 소수 부분은 버려지므로 `5 / 9`의 값은 `0`이며, 2번 문장의 `celsius`는 항상 `0`**
+- 1번 문장은 곱셈을 먼저 수행하므로 소수 부분 손실이 마지막 나눗셈 한 번으로 줄어듦
+- 수식을 산술 표현식으로 옮길 때는 평가 순서와 타입에 따른 결과를 확인해야 함
 
 ---
 
 ## Variables and Arithmetic Expressions (Cont'd - 6)
 
-### 형식에 따른 출력(Formatted Output)
+### 형식에 따른 출력 (Formatted Output)
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 21 --to 22 --no-comment"
 
-- `printf` 함수의 첫 번째 전달인자는 화면에 실제로 출력되는 문자열(형식 문자열, format string)
-- 형식 문자열이 변환 지정자(conversion specifiers)를 포함하면, 형식 문자열 뒤에 등장하는 전달인자를 형식화할 수 있음
-- 변환 지정자는 `%` 기호로 시작하는 연속된 문자열
-- **형식 문자열 내 변환 지정자의 수와 뒤따르는 전달인자의 수는 일치해야 함**
+- `printf` 함수의 첫 번째 전달인자는 출력 형식을 지정하는 문자열(형식 문자열, format string)
+- 변환 지정자(conversion specification): 형식 문자열 안에서 `%`로 시작하며, 뒤따르는 전달인자를 출력할 형식을 지정
+- **변환 지정자의 수·타입과 뒤따르는 전달인자의 수·타입은 일치해야 함**
+  - 일치하지 않으면 미정의 동작(undefined behavior, 표준이 결과를 정하지 않은 동작)
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 26 --to 29 --no-comment"
 
@@ -279,7 +281,7 @@ $$C^\circ = \frac{5}{9} \times (F^\circ - 32)$$
 ## Variables and Arithmetic Expressions (Cont'd - 8)
 
 - 실수 값을 사용한 화씨 온도를 섭씨 온도로 변환하는 프로그램
-  - 실수 값과 정수 값이 같이 사용될 경우, **정수 값은 실수 값으로 처리됨**
+  - 산술 연산의 한 피연산자가 실수이면 **정수 피연산자는 실수로 변환된 뒤 연산됨**
 
 [//]: # "INCLUDE: ./c/01/src/05_fahr_cel_table_floating_point.c"
 
@@ -289,9 +291,9 @@ $$C^\circ = \frac{5}{9} \times (F^\circ - 32)$$
 
 ### 전체 코드가 구조적이어야 함
 
-- 들여쓰기는 프로그램의 논리적 구조를 강조함
-- 들여쓰기, 개행, 빈칸 등을 적절히 사용하면 사람이 프로그램 코드를 더 편하게 읽을 수 있음
-- 컴파일러는 **코드의 문법 구조만 확인**하며, 들여쓰기, 빈칸 등 논리적인 구조를 상관하지 않음
+- 들여쓰기는 프로그램의 논리적 구조를 드러냄
+- 들여쓰기, 줄바꿈, 빈칸을 적절히 사용하면 코드를 읽기 쉬워짐
+- 컴파일러는 **문법 구조만 해석**하며 들여쓰기와 빈칸은 결과에 영향을 주지 않음
 - 가독성을 중시할 것(**프로그램 코드는 사람이 작성하고 읽음**)
 
 ### 한 줄에는 하나의 문장만 작성할 것
@@ -311,7 +313,7 @@ $$C^\circ = \frac{5}{9} \times (F^\circ - 32)$$
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 45 --to 46 --no-comment"
 
-### 일관성(Consistency)을 유지할 것
+### 일관성 (Consistency)을 유지할 것
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 50 --to 58 --no-comment"
 
@@ -325,7 +327,7 @@ $$C^\circ = \frac{5}{9} \times (F^\circ - 32)$$
 
 ---
 
-## The For Statement (Cont'd - 1)
+## The For Statement (Cont'd)
 
 ### `for` 반복문
 
@@ -342,28 +344,29 @@ for (initialization; condition; updation) {
 
 ---
 
-## The For Statement (Cont'd - 2)
+## Symbolic Constants
 
-### 기호 상수(Symbolic Constants)
+### 기호 상수 (Symbolic Constants)
 
-- 코드 내 **정수 타입 상수**를 사용했으나, 주석 등 설명이 부족해 코드를 명확히 이해하는 데 한계가 있음
+- 아래 코드의 `0`, `300`, `20`은 의미를 설명하는 이름 없이 쓰인 상수(magic number)
+  - 값의 의미를 코드만으로 알기 어렵고, 값을 바꿀 때 모든 위치를 찾아 고쳐야 함
 
 [//]: # "INCLUDE: ./c/01/src/06_fahr_cel_table_using_for.c --from 9 --to 10 --no-comment"
 
-- `#define` 전처리문을 활용하면 기호 상수를 사용할 수 있음
+- `#define` 전처리문으로 상수에 이름을 붙인 것이 기호 상수
 
 ```text
 #define NAME REPLACEMENT_TEXT
 ```
 
-- `NAME` 자리에는 상수를 설명할 수 있는 의미 있는 이름을 사용
-- `REPLACEMENT_TEXT` 자리에는 상수 값을 사용
-- **전처리기는 코드를 분석하면서 `NAME`을 발견하면 `REPLACEMENT_TEXT`로 대치**
-  - 컴파일러는 전처리기가 처리한 결과물을 컴파일함
+- `NAME`: 상수의 의미를 나타내는 이름(관례상 대문자)
+- `REPLACEMENT_TEXT`: 이름을 대신할 값
+- **전처리기는 소스 코드에서 `NAME`을 만나면 `REPLACEMENT_TEXT`로 치환**
+  - 컴파일러는 전처리기가 치환한 결과물을 컴파일함
 
 ---
 
-## The For Statement (Cont'd - 3)
+## Symbolic Constants (Cont'd - 1)
 
 - 기호 상수가 추가된 화씨 온도를 섭씨 온도로 변환하는 프로그램
 
@@ -371,11 +374,12 @@ for (initialization; condition; updation) {
 
 ---
 
-## The For Statement (Cont'd - 4)
+## Symbolic Constants (Cont'd - 2)
 
 ### 기호 상수 사용 시 주의사항
 
-- `#define` 전처리문 사용 시, `REPLACEMENT_TEXT` 뒤에 세미콜론을 사용하지 않도록 주의
+- `#define` 전처리문의 `REPLACEMENT_TEXT` 뒤에 세미콜론을 붙이지 않음
+  - 세미콜론까지 치환되어 아래 `for` 문은 `i < 20;`이 되므로 문법 오류 발생
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 65 --to 65 --no-comment"
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 69 --to 71 --no-comment"
@@ -385,9 +389,10 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output
 
-### 스트림(Streams)
+### 스트림 (Streams)
 
-- 프로그램에서 입력과 출력을 간단히 사용할 수 있는 인터페이스(interfaces)
+- 입출력 장치와 프로그램 사이를 오가는 문자의 흐름을 추상화한 인터페이스(interface)
+  - 입력 장치(키보드)·파일·출력 장치(모니터)를 모두 같은 방식으로 다룰 수 있음
 - C 표준 입출력 라이브러리는 스트림을 기반으로 구현됨
 
 ![center h:250](img/06-streams.png)
@@ -404,23 +409,23 @@ for (initialization; condition; updation) {
 
 #### `getchar` 함수
 
-- 키보드는 데이터 소스(data source)로서, 키보드를 누르면 데이터가 생성되어 입력 스트림(input stream)에 기록됨
-- `getchar` 함수는 입력 스트림에 기록된 문자 하나를 프로그램으로 읽어옴
+- 키보드는 데이터 소스(data source)이며, 키를 누르면 문자가 입력 스트림(input stream)에 기록됨
+- `getchar` 함수는 입력 스트림에서 문자 하나를 읽어 반환
 
 #### `putchar` 함수
 
-- 모니터는 데이터 싱크(data sink)로서, 출력 스트림(output stream)에 있는 데이터는 모니터로 전달되어 처리됨
-- `putchar` 함수는 문자 하나를 전달인자로 넘겨받아 출력 스트림으로 내보냄
+- 모니터는 데이터 싱크(data sink)이며, 출력 스트림(output stream)의 데이터가 모니터에 표시됨
+- `putchar` 함수는 전달인자로 받은 문자 하나를 출력 스트림으로 내보냄
 
 ---
 
 ## Character Input and Output (Cont'd - 2)
 
-### ASCII(American Standard Code for Information Interchange)
+### ASCII (American Standard Code for Information Interchange)
 
-- 컴퓨터에서 문자 하나를 표현하기 위해 0 ~ 127 사이의 정수 값으로 연결한 표준
-- 키보드에서 `'A'`를 입력하면, 실제로 텍스트 입력 스트림에 전달되는 값은 `0x41` (`65`)
-- 텍스트 출력 스트림에 `0x41` (`65`) 값이 존재할 경우, 모니터에 표현되는 결과는 `'A'`
+- 문자 128개를 `0` ~ `127`의 정수에 대응시킨 문자 인코딩 표준
+- 키보드에서 `A`를 입력하면 입력 스트림에 전달되는 값은 `0x41`(`65`)
+- 출력 스트림으로 `0x41`(`65`)을 내보내면 모니터에 `A`가 표시됨
 
 ![center h:360](img/07-ascii.png)
 
@@ -428,38 +433,40 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output (Cont'd - 3)
 
-### 문자 상수(Character Constants)
+### 문자 상수 (Character Constants)
 
-- 작은따옴표 사이에 쓰여진 문자 값
-- 문자 상수는 문자 코드(character code)에 정의된 정수값
-- e.g., ASCII 문자 코드를 사용하는 시스템에서의 문자 상수 `'A'`는 정수 값 `0x41` (`65`)을 의미
+- 작은따옴표로 감싼 문자 하나
+- 문자 상수의 값은 문자 인코딩(character encoding)에 정의된 정수
+- e.g., ASCII를 사용하는 시스템에서 문자 상수 `'A'`의 값은 `0x41`(`65`)
 
 ### 상수 주의사항
 
 - `1` vs `'1'`
   - `1`은 **정수 상수**이며, 정수 값 `1`을 나타냄
-  - `'1'`은 **문자 상수**이며, ASCII 정수 값 `0x31` (`49`)를 나타냄
+  - `'1'`은 **문자 상수**이며, ASCII 정수 값 `0x31`(`49`)을 나타냄
 - `'\n'` vs `"\n"`
-  - `'\n'`은 **문자 상수**이며, ASCII 정수 값 `0x0A` (`10`)를 나타냄
-  - `"\n"`은 **문자열 상수**
+  - `'\n'`은 **문자 상수**이며, ASCII 정수 값 `0x0A`(`10`)을 나타냄
+  - `"\n"`은 `'\n'`과 널 문자(`'\0'`)로 이루어진 **문자열 상수**
 
 ---
 
 ## Character Input and Output (Cont'd - 4)
 
-- 기본적인 문자 입출력 함수만을 사용해 구현하는 파일 복사 프로그램
+- 문자 입출력 함수만으로 구현한 입력 복사 프로그램(입력을 그대로 출력)
 
 [//]: # "INCLUDE: ./c/01/src/09_copy_1st.c"
 
-- `Ctrl + D`를 누르면 텍스트 입력 스트림으로 `EOF` (end-of-file)가 전달되어 프로그램이 종료됨
+- `EOF`(end of file): 입력이 끝났음을 알리는 `stdio.h`의 음수 정수 상수
+- 리눅스·macOS 터미널에서 줄 맨 앞에서 `Ctrl + D`를 누르면 입력이 끝나 `getchar`가 `EOF`를 반환함(Windows는 `Ctrl + Z` 후 `Enter`)
 
 ---
 
 ## Character Input and Output (Cont'd - 5)
 
-### 관계 연산자(Relational Operators)
+### 관계 연산자 (Relational Operators)
 
-- 두 피연산자의 관계를 평가해 참(`true`) 또는 거짓(`false`)으로 결과를 반환
+- 두 피연산자의 대소·동등 관계를 비교하는 연산자
+- 결과는 `int` 타입이며, 관계가 참이면 `1`, 거짓이면 `0`
 
 | Operator | Description              | Example  |
 | -------- | ------------------------ | -------- |
@@ -472,13 +479,14 @@ for (initialization; condition; updation) {
 
 #### 관계 연산자 사용 시 주의사항
 
-- 대입 연산자(`=`)와 관계 연산자(`==`)를 혼동하지 말 것
+- 대입 연산자(`=`)와 동등 연산자(`==`)를 혼동하지 말 것
+  - `if (c = 0)`은 `c`에 `0`을 대입하며 조건은 항상 거짓
 
 ---
 
 ## Character Input and Output (Cont'd - 6)
 
-- 개선된 파일 복사
+- 개선된 입력 복사 프로그램
 
 [//]: # "INCLUDE: ./c/01/src/10_copy_2nd.c"
 
@@ -486,14 +494,13 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output (Cont'd - 7)
 
-### 연산자 우선순위(Operator Precedence)
+### 연산자 우선순위 (Operator Precedence)
 
-- 표현식 내 연산자들은 우선순위에 따라 높은 우선순위의 연산자부터 평가됨
+- 우선순위: 한 표현식에 연산자가 여럿일 때 피연산자와 먼저 묶이는 순서
 - **대입 연산자(`=`)는 관계 연산자(`!=`)보다 우선순위가 낮음**
-  - `c = getchar() != EOF` 표현은 `getchar() != EOF` 표현을 먼저 평가함
-  - 변수 `c`에는 문자 값이 대입되는 것이 아닌, 관계 연산자의 평가 결과(참 또는 거짓)가 대입됨
-- 표현식 내에 여러 개의 연산자를 사용해야 할 경우, 괄호를 사용하면 실수를 피하면서 가독성을 높일 수 있음
-  - 괄호로 둘러싸인 표현은 가장 높은 우선순위를 가짐
+  - `c = getchar() != EOF`는 `c = (getchar() != EOF)`로 묶임
+  - `c`에는 읽은 문자가 아니라 비교 결과(`1` 또는 `0`)가 대입됨
+- 괄호로 묶은 부분은 먼저 묶이므로 `(c = getchar()) != EOF`처럼 의도를 명시
 
 ---
 
@@ -503,21 +510,17 @@ for (initialization; condition; updation) {
 
 [//]: # "INCLUDE: ./c/01/src/08_getchar_putchar.c --from 6 --to 8 --no-comment"
 
-- `int` 타입은 정수를 표현하는 타입
-- `char` 타입은 문자를 표현하는 타입
-- `getchar` 함수는 문자 하나를 입력 스트림으로부터 읽어와 반환하는 함수
-- `char` 타입 변수가 아닌 `int` 타입 변수를 사용한 이유는 **`getchar` 함수가 `EOF`를 반환할 수 있기 때문**
-  - 8비트 바이트 환경의 `char` 타입은 256가지 값을 표현하며, ASCII 문자 집합(`0` ~ `127`)을 포함함
-  - `EOF`는 `getchar` 함수를 호출했을 때, 더 이상의 데이터가 입력 스트림에 없을 경우 반환하는 상태 값
-  - `getchar` 함수는 문자 뿐만 아니라 입력 스트림 상태도 반환
-    - `getchar`는 모든 `unsigned char` 값과 구별되는 음수 값 `EOF`를 반환할 수 있음
-    - `char` 타입 변수는 `getchar` 함수의 모든 반환값을 구별할 수 없음
+- `int` 타입: 정수를 표현하는 타입
+- `char` 타입: 문자 하나(1바이트)를 표현하는 타입
+- `c`를 `char`가 아닌 `int`로 선언한 이유는 **`getchar`가 `EOF`도 반환하기 때문**
+  - `getchar`는 읽은 문자를 `unsigned char` 값(8비트 바이트 환경에서 `0` ~ `255`)으로 반환하거나, 입력이 끝나면 음수 `EOF`를 반환
+  - 반환값은 257가지이므로 256가지 값만 표현하는 `char`로는 `EOF`와 문자를 구별할 수 없음
 
 ---
 
 ## Character Input and Output (Cont'd - 9)
 
-- 문자 세기
+- 입력된 문자의 개수를 세는 프로그램
 
 [//]: # "INCLUDE: ./c/01/src/11_count_1st.c"
 
@@ -527,7 +530,8 @@ for (initialization; condition; updation) {
 
 ### `++` (증가 연산자, Increment Operator)
 
-- 변수의 값을 1 증가시키는 연산자
+- 피연산자 변수의 값을 1 증가시키는 연산자
+- `++i`는 `i = i + 1`과 같은 결과
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 84 --to 87 --no-comment"
 
@@ -537,10 +541,10 @@ for (initialization; condition; updation) {
 
 ### `long` 타입
 
-- `int` 타입은 약 -21억 ~ 21억 사이의 값을 표현할 수 있음
-- `long` 타입은 `int` 타입보다 **같거나 더 넓은 범위의 값을 표현할 수 있음**
-  - NB: Sizes and ranges are **platform‑dependent**; table assumes LP64
-- `printf` 함수를 사용해 `long` 타입 값을 출력하고자 할 경우, 변환 지정자 `%ld` 사용
+- `int`가 4바이트인 환경에서 `int` 타입은 약 -21억 ~ 21억 범위의 값을 표현
+- `long` 타입은 `int` 타입과 **같거나 더 넓은 범위**를 표현
+  - NB: Sizes and ranges are **platform-dependent**; the table assumes LP64 (64-bit Linux, macOS)
+- `printf`로 `long` 타입 값을 출력할 때는 변환 지정자 `%ld` 사용
 
 | Data type | Size (bytes) | Minimum value              | Maximum value             |
 | --------- | ------------ | -------------------------- | ------------------------- |
@@ -563,11 +567,11 @@ for (initialization; condition; updation) {
 
 ### `double` 타입
 
-- `float` 타입처럼 실수 값을 표현할 수 있음
-- `long` 타입이 표현할 수 있는 최대 범위를 벗어나는 값은 `double` 타입으로 표현할 수 있음
-  - **오차가 발생할 수 있음**
-- `printf` 함수를 사용해 `double` 타입 값을 출력하고자 할 경우, 변환 지정자 `%f` 사용
-  - `%.0f`: 실수 타입 데이터를 출력할 때, 소수점 자리를 출력하지 않도록 형식화
+- `float` 타입처럼 실수를 표현하는 타입이며 `float`보다 정밀도가 높음
+- `long` 타입의 최댓값보다 큰 값도 표현할 수 있음
+  - **유효 숫자(약 15~16자리)를 넘는 정수는 정확히 표현되지 않음**
+- `printf`로 `double` 타입 값을 출력할 때는 변환 지정자 `%f` 사용
+  - `%.0f`: 소수점 이하를 출력하지 않음
 
 | Data type | Size (bytes) | Precision (decimal digits) | Representable range                  |
 | --------- | ------------ | -------------------------- | ------------------------------------ |
@@ -578,8 +582,8 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output (Cont'd - 14)
 
-- 줄 세기
-  - 줄 끝에 포함되는 `'\n'` 문자의 개수는 곧 줄의 개수
+- 입력된 줄의 개수를 세는 프로그램
+  - 각 줄은 `'\n'`으로 끝나므로 `'\n'`의 개수가 줄의 개수
 
 [//]: # "INCLUDE: ./c/01/src/13_count_line.c"
 
@@ -601,17 +605,17 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output (Cont'd - 17)
 
-### 조건문(`if` 문)
+### 조건문 (`if` 문)
 
-- `if` 키워드 다음에 등장하는 조건이 참일 경우, 조건문 본문 수행
+- 괄호 안의 조건이 참(`0`이 아닌 값)이면 본문 실행
 
-### 연산자의 결합 방향(Operator Associativity)
+### 연산자의 결합 방향 (Operator Associativity)
 
 [//]: # "INCLUDE: ./c/01/src/14_count_improved.c --from 13 --to 13 --no-comment"
 
-- 표현식 내 연산자들은 결합 방향에 따라 연산자 주변 피연산자와 결합
+- 결합 방향: 우선순위가 같은 연산자가 이어질 때 피연산자와 묶이는 방향
 - 대입 연산자(`=`)는 **오른쪽에서 왼쪽으로 결합**
-- `nl = nw = nc = 0;` 문장은 아래와 같이 결합되어 평가됨:
+- `nl = nw = nc = 0;` 문장은 아래와 같이 묶임
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 97 --to 99 --no-comment"
 
@@ -619,14 +623,14 @@ for (initialization; condition; updation) {
 
 ## Character Input and Output (Cont'd - 18)
 
-### 논리 연산자(Logical Operators)
+### 논리 연산자 (Logical Operators)
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 103 --to 105 --no-comment"
 
-- 논리 연산자(`&&`)는 논리곱(logical AND), (`||`)는 논리합(logical OR)
-- 논리 연산자는 **왼쪽에서 오른쪽으로 결합**
-- 논리 연산자를 사용하는 표현식을 평가하는 도중 **이미 결과가 자명할 경우**, 뒤따르는 평가를 수행하지 않음
-  - **SCE, short-circuit evaluation**
+- `&&`는 논리곱(logical AND), `||`는 논리합(logical OR)
+- 논리 연산자는 **왼쪽에서 오른쪽으로 결합**하며 왼쪽 피연산자부터 평가
+- 단락 평가(SCE, short-circuit evaluation): 왼쪽 피연산자만으로 결과가 정해지면 오른쪽 피연산자를 평가하지 않음
+  - e.g., 위 코드에서 `c == ' '`가 참이면 나머지 비교는 수행하지 않음
 
 ---
 
@@ -636,9 +640,9 @@ for (initialization; condition; updation) {
 
 [//]: # "INCLUDE: ./c/01/src/14_count_improved.c --from 20 --to 25 --no-comment"
 
-- `if` 문의 조건이 참이라면 `if` 문의 본문을 수행하고, 조건이 거짓이라면 `else` 문의 본문을 수행
-  - `else` 문이 없다면 아무 동작을 수행하지 않음
-- 위 코드는 아래 코드를 축약한 표현
+- `if` 문의 조건이 참이면 `if`의 본문을, 거짓이면 `else`의 본문을 실행
+  - `else`가 없고 조건이 거짓이면 아무것도 실행하지 않음
+- 위 `else if` 형태는 아래 중첩 형태와 같은 의미
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 112 --to 118 --no-comment"
 
@@ -648,15 +652,16 @@ for (initialization; condition; updation) {
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 125 --to 125 --no-comment"
 
-- **동일한 성질을 갖는 같은 타입 변수를 여러 개 선언해야 하는 경우 배열을 사용하면 편리하게 선언할 수 있음**
+- 배열: 같은 타입의 원소(element)를 연속으로 나열한 객체
+- **같은 용도의 변수 여러 개를 하나의 이름으로 선언할 수 있음**
 - 배열 선언 형식은 `TYPE NAME[SIZE]`
-  - `TYPE` 타입 변수를 `SIZE` 개 선언하는 것
+  - `TYPE` 타입 원소 `SIZE`개를 갖는 배열 `NAME` 선언
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 129 --to 129 --no-comment"
 
-- 배열 선언 후 배열의 이름에 인덱스 번호를 지정하면 배열의 원소(elements)를 고를 수 있음
-- 배열 원소 선택은 `NAME[INDEX]`
-  - 배열 선언 시 `SIZE` 크기로 선언했다면, **사용 가능한 인덱스 범위는 `0` ~ `(SIZE - 1)`**
+- 배열 원소 접근 형식은 `NAME[INDEX]`
+  - `SIZE` 크기로 선언했다면 **유효한 인덱스 범위는 `0` ~ `SIZE - 1`**
+  - 범위를 벗어난 인덱스로 접근하면 미정의 동작
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 133 --to 136 --no-comment"
 
@@ -664,7 +669,7 @@ for (initialization; condition; updation) {
 
 ## Arrays (Cont'd - 1)
 
-- 숫자 문자, 공백 문자, 그 외 문자의 빈도 계산 프로그램
+- 숫자 문자, 공백 문자, 그 외 문자의 개수를 세는 프로그램
 
 [//]: # "INCLUDE: ./c/01/src/15_array.c --to 12 --from 14 --to 15 --from 17 --to 21"
 
@@ -682,10 +687,10 @@ for (initialization; condition; updation) {
 
 [//]: # "INCLUDE: ./c/01/src/15_array.c --from 14 --to 15 --no-comment"
 
-- ASCII에 정의된 숫자 문자는 **서로 인접해 있음**
-  - `'0'`은 `0x30` (`48`), `'1'`은 `0x31` (`49`), ..., `'9'`는 `0x39` (`57`)
+- 숫자 문자 `'0'` ~ `'9'`의 값은 **연속된 정수**(C 표준이 모든 문자 인코딩에 보장)
+  - ASCII에서 `'0'`은 `0x30`(`48`), `'1'`은 `0x31`(`49`), ..., `'9'`는 `0x39`(`57`)
 - `c >= '0' && c <= '9'` 표현식은 변수 `c`가 숫자 문자인지 판별
-- `c - '0'` 표현식은 배열의 인덱스를 계산함:
+- `c - '0'` 표현식은 숫자 문자를 그 숫자 값(`0` ~ `9`)으로 바꿔 인덱스로 사용
   - 인덱스 0: 숫자 문자 `'0'`의 빈도
   - 인덱스 1: 숫자 문자 `'1'`의 빈도
   - ...
@@ -695,20 +700,20 @@ for (initialization; condition; updation) {
 
 ## Functions
 
-- 프로그램 내 사용 빈도가 높은 문장 또는 서로 밀접한 연관이 있는 문장을 분리해 새로운 논리적 단위로 구분할 수 있음
-- 함수라는 논리적 단위를 적용하면 프로그램을 **구조화**할 수 있고, 가독성을 높일 수 있음
-- 함수로 분리한 내용은 함수 호출을 통해 함수 본문을 **재사용**할 수 있음
-- 지금까지 배운 함수로는 `printf`, `putchar`, `getchar`가 있음
+- 함수: 하나의 작업을 수행하는 문장들을 이름 붙여 묶은 단위
+- 반복해 쓰는 문장이나 밀접하게 연관된 문장을 함수로 분리하면 프로그램이 **구조화**되고 읽기 쉬워짐
+- 함수로 분리한 작업은 호출만으로 **재사용**할 수 있음
+- 지금까지 사용한 함수: `printf`, `putchar`, `getchar`
 
 ### 함수의 정의
 
-- 사용자가 직접 필요에 따라 함수를 정의할 수 있음
+- 필요한 함수를 직접 정의할 수 있음
 - 함수 정의 형식은 `RETURN_TYPE FUNCTION_NAME(PARAMETERS) { STATEMENTS }`
-  - `RETURN_TYPE`: 타입, 함수 종료 시 해당 타입 값을 반환
-    - 만약 함수 종료 시 값을 반환하지 않는 함수라면, `void` 사용
-  - `FUNCTION_NAME`: 함수의 이름, 함수 호출 시 사용
-  - `PARAMETERS`: 매개변수, 함수 호출 시 전달되는 값
-    - 만약 매개변수 없는 함수를 정의할 경우, `void` 사용
+  - `RETURN_TYPE`: 반환 타입, 함수가 끝날 때 돌려주는 값의 타입
+    - 값을 반환하지 않으면 `void`
+  - `FUNCTION_NAME`: 함수의 이름, 호출할 때 사용
+  - `PARAMETERS`: 매개변수 목록, 호출 시 전달인자 값을 받는 변수
+    - 매개변수가 없으면 `void`
 
 ---
 
@@ -728,34 +733,31 @@ for (initialization; condition; updation) {
 
 ## Functions (Cont'd - 3)
 
-### 함수 선언(Function Declarations)
+### 함수 선언 (Function Declarations)
 
 [//]: # "INCLUDE: ./c/01/src/16_power.c --from 4 --to 4 --no-comment"
 
-- 함수 정의 부분에서 함수의 본문 없이 사용한 문장
-- 컴파일러에게 함수의 정보를 알리는 용도로 사용
-  - 컴파일러는 소스코드를 맨 윗줄부터 차례로 분석
-  - 함수 정의를 만나기 전 `power`라는 이름을 마주할 경우, 해당 함수의 정보가 없으므로 컴파일 오류 발생
-  - 소스코드 상단에 `power` 함수 선언을 할 경우, 컴파일러에게 다음과 같은 정보를 전달할 수 있음:
-    - `power`라는 이름은 함수
-    - `power` 함수는 호출 시 두 개의 `int` 타입 전달인자가 필요
-    - `power` 함수 종료 시 `int` 타입 값 반환
-- **함수 정의에서의 매개변수 이름과 함수 선언에서의 매개변수 이름은 같지 않아도 됨**
-  - 컴파일러에게 필요한 정보는 매개변수 이름이 아닌 **함수 호출 시 필요한 매개변수의 개수와 각 매개변수의 타입**
-- 함수 선언과 함수 정의는 서로 동일한 반환 타입, 이름, 매개변수의 형태를 가져야 함
+- 본문 없이 반환 타입, 이름, 매개변수 타입만 적은 선언
+  - 함수 원형(function prototype)이라고도 함
+- 컴파일러는 소스 코드를 위에서 아래로 차례로 해석하므로, 함수 정의보다 앞선 호출을 위해 선언이 필요
+  - 선언이 알려 주는 정보: `power`는 함수, `int` 전달인자 두 개 필요, `int` 값 반환
+  - 선언 없이 호출하면 C89 컴파일러는 `int`를 반환하는 함수로 가정하고 전달인자 검사를 하지 않음(4장에서 설명)
+- **선언의 매개변수 이름은 정의의 매개변수 이름과 달라도 됨**
+  - 컴파일러에 필요한 정보는 이름이 아니라 **매개변수의 개수와 각 매개변수의 타입**
+- 선언과 정의의 반환 타입, 이름, 매개변수 타입은 일치해야 함
 
 ---
 
 ## Functions (Cont'd - 4)
 
-### 지역 변수(Local Variables)
+### 지역 변수 (Local Variables)
 
 [//]: # "INCLUDE: ./c/01/src/_snippet.c --from 146 --to 156 --no-comment"
 
-- 함수 안에 선언된 변수는 지역 변수
-- 두 함수(`main`, `power`)는 둘 다 지역 변수 `i`를 선언해 사용
-- 서로 다른 함수는 **서로 다른 지역을 사용함**
-- `main` 함수의 `i`와 `power` 함수의 `i`는 **서로 이름이 같지만** 구분됨
+- 지역 변수: 함수 안에서 선언한 변수
+- 두 함수(`main`, `power`)는 각각 지역 변수 `i`를 선언
+- 지역 변수는 선언한 함수 안에서만 사용할 수 있음
+- `main` 함수의 `i`와 `power` 함수의 `i`는 **이름이 같지만 서로 다른 변수**
 
 ---
 
@@ -766,33 +768,52 @@ for (initialization; condition; updation) {
 [//]: # "INCLUDE: ./c/01/src/16_power.c --from 4 --to 4 --no-comment"
 [//]: # "INCLUDE: ./c/01/src/16_power.c --from 14 --to 14 --no-comment"
 
-- `power` 함수의 반환 타입은 `int` 타입
-- `printf` 함수의 형식 문자열은 세 개의 전달인자를 정수 타입으로 형식화 후 출력
-  - 첫 번째 변환 지정자 `%d`는 `i`의 값을 정수 타입으로 형식화 후 출력
-  - 두 번째 변환 지정자 `%d`는 `power(2, i)`의 반환값을 정수 타입으로 형식화 후 출력
-  - 세 번째 변환 지정자 `%d`는 `power(-3, i)`의 반환값을 정수 타입으로 형식화 후 출력
-- 반환값은 아래와 같이 무시할 수도 있음
+- `power` 함수의 반환 타입은 `int`
+- `printf`의 세 `%d`는 차례로 `i`, `power(2, i)`의 반환값, `power(-3, i)`의 반환값을 출력
+  - 함수 호출 표현식의 값은 그 함수의 반환값
+- 반환값은 아래와 같이 사용하지 않고 버릴 수도 있음
 
 [//]: # "INCLUDE: ./c/01/src/16_power.c --from 18 --to 18 --no-comment"
 
 ---
 
+## Arguments — Call by Value
+
+- 값에 의한 전달(call by value): 함수 호출 시 전달인자의 **값이 복사**되어 매개변수에 저장됨
+  - 매개변수는 호출된 함수의 지역 변수이므로, 매개변수를 바꿔도 호출한 쪽의 변수는 바뀌지 않음
+- C의 모든 함수 전달인자는 값으로 전달됨
+- 아래 `power`는 매개변수 `n`을 반복 횟수로 직접 감소시키며, `main`의 `n`은 그대로 `3`
+
+[//]: # "INCLUDE: ./c/01/src/17_power_call_by_value.c --to 14"
+
+---
+
+## Arguments — Call by Value (Cont'd)
+
+[//]: # "INCLUDE: ./c/01/src/17_power_call_by_value.c --from 16"
+
+- 호출한 쪽의 변수를 함수가 바꿔야 할 때는 변수의 포인터를 전달함(5장에서 설명)
+- 배열을 전달인자로 넘기면 배열 전체가 복사되지 않고 첫 원소의 위치가 전달됨(Character Arrays에서 사용)
+
+---
+
 ## Character Arrays
 
-[//]: # "INCLUDE: ./c/01/src/17_char_array.c"
+[//]: # "INCLUDE: ./c/01/src/18_char_array.c"
 
-- 가장 많이 사용되는 배열 형태 중 하나
-- `char` 타입 배열은 **문자열**을 저장할 수 있음
+- 문자 배열: `char` 타입 원소로 이루어진 배열
+- `char` 타입 배열에 **문자열**을 저장할 수 있음
 
 ---
 
 ## Character Arrays (Cont'd - 1)
 
-- `char` 타입 배열에 문자열을 저장할 때, 반드시 문자열의 끝에는 널 문자(`'\0'`)를 기록해야 함
-  - **널 문자는 문자열의 끝을 의미하는 문자**이며, 정수 값은 `0x00` (`0`)
-  - **문자열 상수의 길이가 5라면, `char` 타입 배열의 크기는 최소 6 이상이어야 함**
-- `char` 타입 배열 선언과 동시에 문자열 상수를 대입하면, 문자열 끝에 자동으로 널 문자를 기록함
-- `printf` 함수의 변환 지정자 `%s`를 사용하면 문자열을 출력할 수 있음
+- 배열에 저장한 문자열의 끝에는 널 문자(`'\0'`)가 있어야 함
+  - **널 문자: 문자열의 끝을 나타내는 문자**이며 정수 값은 `0`
+  - **길이가 5인 문자열을 저장하려면 배열 크기가 6 이상이어야 함**
+- 배열을 문자열 상수로 초기화하면 끝에 널 문자가 자동으로 저장됨
+  - 남는 원소(`arr1[6]` ~ `arr1[99]`)는 `0`(`'\0'`)으로 채워짐
+- `printf`의 변환 지정자 `%s`는 널 문자 직전까지의 문자열을 출력
 
 | Index     | 0     | 1     | 2     | 3     | 4     | 5      | ... | 99     |
 | --------- | ----- | ----- | ----- | ----- | ----- | ------ | --- | ------ |
@@ -802,35 +823,35 @@ for (initialization; condition; updation) {
 
 ## Character Arrays (Cont'd - 2)
 
-- 함수로 `char` 타입 배열 전달
+- 함수에 `char` 타입 배열을 전달하는 프로그램
 
-[//]: # "INCLUDE: ./c/01/src/18_char_array_example.c"
+[//]: # "INCLUDE: ./c/01/src/19_char_array_example.c"
 
 ---
 
 ## Character Arrays (Cont'd - 3)
 
-- 입력된 문자열 중 가장 긴 문자열을 출력하는 프로그램
+- 입력된 줄 중 가장 긴 줄을 출력하는 프로그램
 
-[//]: # "INCLUDE: ./c/01/src/19_print_longest.c --to 16"
+[//]: # "INCLUDE: ./c/01/src/20_print_longest.c --to 16"
 
 ---
 
 ## Character Arrays (Cont'd - 4)
 
-[//]: # "INCLUDE: ./c/01/src/19_print_longest.c --from 17 --to 27"
+[//]: # "INCLUDE: ./c/01/src/20_print_longest.c --from 17 --to 27"
 
 ---
 
 ## Character Arrays (Cont'd - 5)
 
-[//]: # "INCLUDE: ./c/01/src/19_print_longest.c --from 29 --to 43"
+[//]: # "INCLUDE: ./c/01/src/20_print_longest.c --from 29 --to 43"
 
 ---
 
 ## Character Arrays (Cont'd - 6)
 
-[//]: # "INCLUDE: ./c/01/src/19_print_longest.c --from 45"
+[//]: # "INCLUDE: ./c/01/src/20_print_longest.c --from 45"
 
 ---
 
@@ -838,46 +859,53 @@ for (initialization; condition; updation) {
 
 ### 지역 변수
 
-- 함수 내에 선언한 변수
-  - 해당 함수 내에서만 사용 가능
-- 지역 변수는 함수가 호출되면 생성되고, 함수가 종료되면 자동 소멸되어 자동 변수(automatic variables)라고도 함
-  - **지역 변수의 값은 함수가 종료되면 지워짐**
-- 초기화하지 않은 자동 지역 변수는 **불확정 값**을 가짐
+- 함수 안에서 선언한 변수
+  - 선언한 함수 안에서만 사용 가능
+- 함수가 호출될 때 생성되고 함수가 끝나면 소멸되므로 자동 변수(automatic variable)라고도 함
+  - **함수가 끝나면 지역 변수의 값은 사라짐**
+- 초기화하지 않은 자동 변수는 **불확정 값**(indeterminate value)을 가짐
 
 ### 외부 변수
 
-- 함수 외에 선언한 변수
-  - 여러 함수가 동시에 사용 가능
-- 여러 개의 함수가 동일한 매개변수를 사용한다면, 외부 변수를 사용해 함수의 매개변수를 줄일 수 있음
-  - 함수 내에 `extern` 키워드를 사용해 외부 변수를 선언하면 해당 함수에서 사용 가능
-- 외부 변수는 프로그램이 실행되면 생성되고, 프로그램이 종료되면 소멸되는 변수
-  - **외부 변수의 값은 프로그램이 종료될 때까지 유지됨**
-- 외부 변수는 생성과 동시에 **`0`으로 초기화됨**
-- 외부 변수는 프로그램 전체에서 한 번만 정의해야 함
-  - 호환되는 `extern` 선언은 여러 번 작성 가능
+- 모든 함수의 바깥에서 정의한 변수
+  - 여러 함수가 함께 사용 가능
+- 여러 함수가 같은 데이터를 주고받는다면 외부 변수로 전달인자 목록을 줄일 수 있음
+  - 함수 안에서 `extern` 키워드로 외부 변수를 선언하면 그 함수에서 사용 가능
+- 프로그램 실행 시 생성되고 프로그램 종료 시 소멸
+  - **값이 프로그램 종료 시까지 유지됨**
+- 초기화자가 없으면 **`0`으로 초기화됨**
+- 외부 변수의 정의는 프로그램 전체에서 한 번만 가능
+  - `extern` 선언은 여러 번 작성 가능
 
 ---
 
 ## External Variables and Scope (Cont'd - 1)
 
-- 외부 변수를 사용하는 입력된 문자열 중 가장 긴 문자열을 출력하는 프로그램
+- 외부 변수를 사용해 가장 긴 줄을 출력하는 프로그램
 
-[//]: # "INCLUDE: ./c/01/src/20_print_longest_with_external_variable.c --to 19"
+[//]: # "INCLUDE: ./c/01/src/21_print_longest_with_external_variable.c --to 19"
 
 ---
 
 ## External Variables and Scope (Cont'd - 2)
 
-[//]: # "INCLUDE: ./c/01/src/20_print_longest_with_external_variable.c --from 20 --to 30"
+[//]: # "INCLUDE: ./c/01/src/21_print_longest_with_external_variable.c --from 20 --to 30"
 
 ---
 
 ## External Variables and Scope (Cont'd - 3)
 
-[//]: # "INCLUDE: ./c/01/src/20_print_longest_with_external_variable.c --from 32 --to 47"
+[//]: # "INCLUDE: ./c/01/src/21_print_longest_with_external_variable.c --from 32 --to 47"
 
 ---
 
 ## External Variables and Scope (Cont'd - 4)
 
-[//]: # "INCLUDE: ./c/01/src/20_print_longest_with_external_variable.c --from 49"
+[//]: # "INCLUDE: ./c/01/src/21_print_longest_with_external_variable.c --from 49"
+
+---
+
+## 참고 자료 (References)
+
+- The C Programming Language, 2nd ed.(TCPL) §1 — "A Tutorial Introduction"
+- **perf-stat(1) Linux manual page**: [https://man7.org/linux/man-pages/man1/perf-stat.1.html](https://man7.org/linux/man-pages/man1/perf-stat.1.html)

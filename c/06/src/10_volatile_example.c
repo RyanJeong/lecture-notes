@@ -1,7 +1,7 @@
 #include <signal.h> /* for signal, SIGINT */
 #include <stdio.h>
 
-volatile int g_done = 0; /* modified by signal handler */
+volatile sig_atomic_t g_done = 0; /* modified by signal handler */
 
 void handle_sigint(int sig)
 {

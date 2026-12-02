@@ -25,8 +25,8 @@ void snippet2(void)
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     printf("%d + %d = %d\n", 1, 2, 1 + 2);
     printf("PI: %f\n", 3.141592);
-    printf("PI: %d\n", 3.141592); /* prints an indeterminate integer value
-                                     (implementation-defined), not 3 */
+    printf("PI: %d\n", 3.141592); /* undefined behavior: %d expects an int,
+                                     but a double is passed (not 3) */
 #endif                            /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     (void) fahr;                  /* Avoid unused variable warning */
     (void) celsius;               /* Avoid unused variable warning */
@@ -82,8 +82,8 @@ void snippet6(void)
 {
 #if 1 /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
     int i = 3;
-    ++i; /* now i is 4 */
     float f = 3.5;
+    ++i; /* now i is 4 */
     ++f; /* now f is 4.5 */
 #endif   /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 }

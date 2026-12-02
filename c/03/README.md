@@ -12,7 +12,7 @@
 
 ### 문장의 종류
 
-- 문법적으로 정의된 문장 6가지:
+- C89 문법이 정의하는 문장(statement)의 종류는 6가지
 
 ```text
 statement:
@@ -28,11 +28,11 @@ statement:
 
 ## Statements and Blocks (Cont'd - 1)
 
-### 표현식(Expressions)
+### 표현식 (Expressions)
 
-- 연산자와 피연산자의 조합으로 이루어진 실행 단위
-- 평가 과정에서 변수 값 변경(할당, 증감 연산 등) 같은 부수효과(side-effect)가 발생할 수 있음
-- 평가 결과는 특정 타입(type)을 갖는 값 또는 객체(*lvalue*)로 귀결되며, 결과값이 없는 경우(`void`)도 존재함
+- 연산자와 피연산자로 이루어져 값을 계산하는 식
+- 평가 중 부수 효과(side effect, e.g., 대입, 증감 연산, 입출력)가 일어날 수 있음
+- 평가 결과는 특정 타입의 값 또는 객체를 가리키는 *lvalue*이며, 결과가 없는(`void`) 표현식도 있음
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 6 --to 11 --no-comment"
 
@@ -40,17 +40,18 @@ statement:
 
 ## Statements and Blocks (Cont'd - 2)
 
-### 표현식 문(Expression Statements)
+### 표현식 문 (Expression Statements)
 
 ```text
 expression-statement:
     expression(opt) ;
 ```
 
-- 표현식(an expression) 뒤에 세미콜론(`;`)을 붙여 이루어진 **실질적인 명령 실행(execution) 단위**
+- 표현식(expression) 뒤에 세미콜론(`;`)을 붙인 문장으로, **표현식을 평가하고 그 값은 버림**
+  - 표현식 문의 목적은 부수 효과(대입, 함수 호출 등)
 - 표현식을 생략하고 세미콜론만 쓴 널 문장(null statement)도 허용
-  - `expression` 뒤에 `(opt)` (optional) 조건이 붙음
-  - 널 문장은 결과값과 부수효과가 없음
+  - 문법의 `(opt)`는 생략 가능(optional)을 의미
+  - 널 문장은 아무 동작도 하지 않음(e.g., 본문이 없는 반복문)
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 19 --to 25 --no-comment"
 
@@ -58,7 +59,7 @@ expression-statement:
 
 ## Statements and Blocks (Cont'd - 3)
 
-### 복합문(Compound Statements, Blocks)
+### 복합문 (Compound Statements, Blocks)
 
 ```text
 compound-statement:
@@ -73,16 +74,16 @@ statement-list:
     statement-list statement
 ```
 
-- 중괄호(`{`, `}`)를 사용해 여러 개의 선언(declarations) 또는 문장을 하나로 묶은 형태
-  - e.g., 함수 본문, `while`문 본문, `if`문 본문, `for`문 본문
-- 복합문은 **여러 문장을 문맥상 하나의 문장(a single statement)으로 취급**
-  - 문법적 단위로서 하나의 문장으로 간주
-  - 문장의 실행 순서는 보장됨
-- **복합문 뒤에는 세미콜론을 붙이지 않음**
+- 중괄호(`{`, `}`)로 선언(declaration)과 문장을 묶은 형태이며 블록(block)이라고도 함
+  - e.g., 함수 본문, `while` 문의 본문, `if` 문의 본문
+- 복합문은 **문법상 문장 하나(a single statement)로 취급**되므로 문장 하나가 올 자리에 여러 문장을 쓸 수 있음
+- 묶인 문장은 적힌 순서대로 실행됨
+- C89에서 블록 안의 선언은 모든 문장보다 앞에 와야 함
+- **복합문의 닫는 중괄호 뒤에는 세미콜론을 붙이지 않음**
 
 ---
 
-## Selection-Statements
+## If-Else
 
 ### `if-else`
 
@@ -92,29 +93,30 @@ selection-statement:
     if ( expression ) statement else statement
 ```
 
-- 표현식의 평가 결과가 `0`이 아니면 `if`문의 하위 문장(substatement), `0`이면 `else`문의 하위 문장 수행
-- 표현식이 필수인 구조(`expression(opt)`이 아닌 `expression` 사용)
+- 표현식의 값이 `0`이 아니면 `if`의 하위 문장(substatement)을, `0`이면 `else`의 하위 문장을 실행
+- 표현식은 생략할 수 없음(`expression(opt)`이 아닌 `expression`)
+- 하위 문장 자리에는 6가지 문장 중 무엇이든 올 수 있음
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 37 --to 47 --no-comment"
 
 ---
 
-## Selection-Statements (Cont'd - 1)
+## If-Else (Cont'd - 1)
 
-### 모호성(Ambiguity)
+### 모호성 (Ambiguity)
 
-> 다음 코드에서 `else`문은 어느 `if`문과 대응되는가?
+> 다음 코드에서 `else`는 어느 `if`와 짝을 이루는가?
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 51 --to 55 --no-comment"
 
-- 들여쓰기 수준에 맞게 논리적으로 분석하면 `else`문은 첫 번째 `if`문(`if (n > 0)`)과 대응되는 것처럼 보임
-- **하지만 `else`문은 두 번째 `if`문(`if (a > b)`)과 대응됨**
+- 들여쓰기만 보면 `else`는 첫 번째 `if`(`if (n > 0)`)와 짝인 것처럼 보임
+- **실제로 `else`는 두 번째 `if`(`if (a > b)`)와 짝을 이룸**
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 59 --to 63 --no-comment"
 
 ---
 
-## Selection-Statements (Cont'd - 2)
+## If-Else (Cont'd - 2)
 
 ### Dangling Else
 
@@ -125,17 +127,19 @@ if (expression) [if (expression) statement] else statement
 if (expression) [if (expression) [expression-statement]] else [expression-statement]
 ```
 
-- `else`문을 선택적으로 사용할 경우 중첩된 조건문이 모호해지는 문제
-- 모호성을 해결하고자 컴파일러는 코드를 문법적으로 해석할 때 다음 규칙을 따름:
-  1. 가장 내부에 있는 코드부터 해석
-  2. 해석 시 **가장 긴 문법 규칙**을 적용(Longest Match Rule, Greedy Rule)
-- 컴파일러의 문법 해석 규칙에 따라 **`else`문은 항상 가장 가까운 `if`문과 연결됨**
+- `else`를 생략할 수 있으므로 중첩된 `if`에서 `else`의 짝이 모호해지는 문제
+- C 표준은 이 모호성을 다음 규칙으로 해소함
+
+> An else is associated with the lexically immediately preceding else-less if that is in the same block (but not in an enclosed block).
+
+- 파서가 가능한 한 긴 구문을 만드는 방향(longest match)으로 해석하는 것과 같은 결과
+- **들여쓰기와 무관하게 `else`는 같은 블록에서 가장 가까운 짝 없는 `if`와 연결됨**
 
 ---
 
-## Selection-Statements (Cont'd - 3)
+## If-Else (Cont'd - 3)
 
-- 복합문을 사용해 `else`문이 연결될 `if`문을 명확하게 표현하는 예:
+- 복합문으로 안쪽 `if`를 감싸 `else`가 바깥 `if`와 짝을 이루게 한 예
 
 ```text
 if (expression) [compound-statement] else [expression-statement]
@@ -145,27 +149,29 @@ if (expression) [compound-statement] else [expression-statement]
 
 ---
 
-## Selection-Statements (Cont'd - 4)
+## Else-If
 
-### 이진 탐색(Binary Search)
+### 이진 탐색 (Binary Search)
 
-- **이미 정렬되어 있는 배열**로부터 찾고자 하는 값을 빠르게 탐색하는 방법
+- **정렬된 배열**에서 탐색 범위를 절반씩 줄이며 값을 찾는 방법
+  - 원소가 *n*개이면 최대 약 $\log_2 n$번 비교로 끝남(선형 탐색은 최대 *n*번)
 
 ![center h:320](img/00-binsearch.png)
 
 ---
 
-## Selection-Statements (Cont'd - 5)
+## Else-If (Cont'd)
 
-- `if-else`문을 활용한 이진 탐색 구현
+- `else-if` 연쇄를 활용한 이진 탐색 구현
+  - `else-if` 연쇄: 조건을 위에서부터 차례로 검사하여 처음으로 참인 분기만 실행하고, 마지막 `else`는 나머지 모든 경우를 처리
 
 [//]: # "INCLUDE: ./c/03/src/00_binsearch.c"
 
 ---
 
-## Selection-Statements (Cont'd - 6)
+## Switch
 
-### `switch`문
+### `switch` 문
 
 ```text
 selection-statement:
@@ -176,58 +182,68 @@ labeled-statement:
     default : statement
 ```
 
-- 레이블문(labeled-statement)은 `switch`문에서만 유효함
-- **`switch`문 표현식과 `case` 상수식은 반드시 정수 타입이어야 함**
+- 표현식의 값과 일치하는 `case` 레이블로 분기하며, 일치하는 것이 없으면 `default`로 분기
+- `case`, `default` 레이블은 `switch` 문 안에서만 사용 가능(식별자 레이블은 `goto`에서 사용)
+- **`switch`의 표현식과 `case`의 상수 표현식은 정수 타입이어야 함**
+  - 한 `switch` 안의 `case` 값은 서로 달라야 함
+
+---
+
+## Switch (Cont'd - 1)
+
+- 본문이 문장 하나인 `switch` 문의 예
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 75 --to 83 --no-comment"
 
 ---
 
-## Selection-Statements (Cont'd - 7)
+## Switch (Cont'd - 2)
 
-### `switch`문 - `case`와 `default`
+### `switch` 문 - `case`와 `default`
 
 [//]: # "INCLUDE: ./c/03/src/01_switch1.c"
 
-- `switch`문은 보통 여러 개의 `case`를 사용하거나, `case`와 `default`를 동시에 사용할 수 있도록 **복합문**을 사용
-- 레이블문은 분기될 위치를 가리키는 용도로만 사용되며, **제어 흐름에 영향을 주지 않음**
+- `switch`의 본문은 보통 여러 `case`와 `default`를 담기 위해 **복합문**을 사용
+- 레이블은 분기할 위치만 표시하며 **실행 흐름을 끊지 않음**
+  - 일치한 `case`부터 `switch` 끝까지 차례로 실행됨(fall-through)
 
 ---
 
-## Selection-Statements (Cont'd - 8)
+## Switch (Cont'd - 3)
 
-### `switch`문 - `break`
+### `switch` 문 - `break`
 
 ```text
 jump-statement:
     break ;
 ```
 
+- `break`: 가장 가까운 `switch` 또는 반복문을 즉시 빠져나감
+- 각 `case`의 끝에 `break`를 두어 fall-through를 막음
+
+---
+
+## Switch (Cont'd - 4)
+
+- 각 `case`를 `break`로 끝낸 `switch` 문의 예
+
 [//]: # "INCLUDE: ./c/03/src/02_switch2.c"
 
 ---
 
-## Selection-Statements (Cont'd - 9)
+## Switch (Cont'd - 5)
 
-- 문자열 내 특정 문자를 제거하는 `trim` 함수
-
-[//]: # "INCLUDE: ./c/03/src/03_trim.c"
-
----
-
-## Selection-Statements (Cont'd - 10)
-
-### `switch`문 해석 구조
+### `switch` 문 해석 구조
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 97 --to 107 --no-comment"
 
 ---
 
-## Selection-Statements (Cont'd - 11)
+## Switch (Cont'd - 6)
 
-### `switch`문 내 선언
+### `switch` 문 내 선언
 
-- **선언은 문법 상 문장이 아님**
+- **선언은 문법상 문장이 아님**
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 112 --to 114 --no-comment"
 
@@ -242,9 +258,9 @@ compound-statement:
 
 ---
 
-## Selection-Statements (Cont'd - 12)
+## Switch (Cont'd - 7)
 
-### `switch`문 - Multiple Case Labels
+### `switch` 문 - Multiple Case Labels
 
 - `case`는 여러 번 사용될 수 있으며, 이는 각각 독립된 레이블문으로 구문 분석됨
 
@@ -252,19 +268,20 @@ compound-statement:
 
 ---
 
-## Selection-Statements (Cont'd - 13)
+## Switch (Cont'd - 8)
 
-### Switch - `default`
+### `switch` 문 - `default`
 
-- `switch`문의 값이 어떤 `case`와도 일치하지 않으면 코드는 `default`로 분기(catch-all)
-  - **`default`는 한 번만 사용될 수 있음**
-- **`default`는 마지막에 사용하는 것이 관례**
+- 표현식의 값이 어떤 `case`와도 일치하지 않으면 `default`로 분기(catch-all)
+  - **`default`는 한 `switch`에 한 번만 사용 가능**
+  - `default`가 없고 일치하는 `case`도 없으면 아무것도 실행하지 않음
+- **`default`는 마지막에 두는 것이 관례**(아래는 중간에 둔 경우의 fall-through)
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 154 --to 166 --no-comment"
 
 ---
 
-## Iteration-Statements
+## Loops — While and For
 
 ### While, Do-While, and For
 
@@ -275,19 +292,121 @@ iteration-statement:
     for ( expression(opt) ; expression(opt) ; expression(opt) ) statement
 ```
 
-- 조건문(`for`문은 두 번째 표현식) 평가가 참인 동안 본문을 반복 수행
-- `while`문과 `do-while`문의 차이는 조건 검사(test)를 어느 시점에 수행하는가에 있음:
-  - `while`문은 먼저 조건 검사를 수행한 후 하위 문장 수행
-  - `do-while`문은 하위 문장 수행 후 조건 검사 수행
-- `for`문은 세 개의 표현식으로 구성되며, **각 항은 선택사항**임:
-  - 첫 번째 항은 한 번만 수행되며, 주로 `for`문의 조건 초기화를 담당
-  - 두 번째 항은 하위 문장을 수행하기 전에 수행되며, `0`이 아닌 동안 `for`문의 하위 문장을 반복 수행
-  - 세 번째 항은 하위 문장을 수행한 뒤에 수행되며, `for`문의 조건 재초기화(갱신)를 담당
-  - `for`문의 두 번째 항은 생략될 경우 **암묵적으로 `0`이 아닌 상수로 설정됨(항상 참으로 평가)**
+- 조건(`for`는 두 번째 표현식)이 참인 동안 본문을 반복 실행
+- `while`과 `do-while`은 조건 검사(test) 시점이 다름
+  - `while`: 조건을 먼저 검사한 뒤 본문 실행(본문이 한 번도 실행되지 않을 수 있음)
+  - `do-while`: 본문을 먼저 실행한 뒤 조건 검사(본문이 최소 한 번 실행됨)
+- `for`는 세 표현식으로 구성되며 **각 표현식은 생략 가능**
+  - 첫 번째: 반복 시작 전에 한 번만 평가(주로 초기화)
+  - 두 번째: 본문 실행 전마다 평가하며 `0`이면 반복 종료(조건)
+  - 세 번째: 본문 실행 후마다 평가(주로 갱신)
+  - 두 번째 표현식을 생략하면 **`0`이 아닌 상수로 간주되어 항상 참**(e.g., `for (;;)`는 무한 반복)
 
 ---
 
-## Iteration-Statements (Cont'd - 1)
+## Loops — While and For (Cont'd - 1)
+
+- 숫자 문자열을 정수로 변환하는 `atoi` 함수(version 2)
+  - 2장의 `atoi`에 **앞쪽 공백 건너뛰기와 부호 처리**를 추가
+
+[//]: # "INCLUDE: ./c/03/src/03_atoi.c"
+
+---
+
+## Loops — While and For (Cont'd - 2)
+
+- 표준 함수 `atoi`(`stdlib.h`) 사용 예
+  - 숫자가 아닌 문자를 만나면 변환을 멈추므로 `23 + (-13)`인 `10`을 출력
+
+[//]: # "INCLUDE: ./c/03/src/04_atoi_example.c"
+
+---
+
+## Loops — While and For (Cont'd - 3)
+
+- 셸 정렬(Shell sort): 간격(gap)만큼 떨어진 원소끼리 비교·교환하고, 간격을 절반씩 줄여 1이 될 때까지 반복하는 정렬
+  - 세 겹의 `for` 반복문이 각각 간격 조절, 원소 순회, 교환을 담당
+
+[//]: # "INCLUDE: ./c/03/src/05_shellsort.c"
+
+![h:100 center](img/01-shellsort.png)
+
+---
+
+## Comma Operator (`,`)
+
+- 쉼표로 구분한 표현식들을 **왼쪽부터 차례대로 평가**하는 연산자
+  - 각 쉼표가 시퀀스 포인트이므로 왼쪽 항의 부수 효과는 오른쪽 항 평가 전에 완료됨
+- 전체 표현식의 값과 타입은 **가장 오른쪽 항의 값과 타입**(왼쪽 항의 값은 버려짐)
+- 주로 `for`의 첫 번째·세 번째 표현식에서 여러 변수를 함께 초기화·갱신할 때 사용
+
+[//]: # "INCLUDE: ./c/03/src/06_comma.c"
+
+---
+
+## Comma Operator (`,`) (Cont'd - 1)
+
+- 함수 전달인자 목록과 초기화자 목록의 쉼표는 연산자가 아닌 **구분자**
+  - 이 위치에서 쉼표 연산자를 쓰려면 **괄호로 감싸야 함**
+
+[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 263 --to 265 --no-comment"
+
+---
+
+## Comma Operator (`,`) (Cont'd - 2)
+
+- 문자열을 제자리에서 뒤집는 `reverse` 함수
+  - 양 끝의 두 인덱스 `i`, `j`를 쉼표 연산자로 함께 갱신
+
+[//]: # "INCLUDE: ./c/03/src/07_reverse.c"
+
+- 쉼표 연산자는 서로 밀접한 표현식을 묶을 때만 사용(남용하면 가독성 저하)
+
+---
+
+## Loops — Do-While
+
+### `do-while`
+
+- **본문을 먼저 한 번 실행한 뒤** 조건이 참인 동안 반복
+- 정수를 문자열로 바꾸는 `itoa` 함수
+  - `n`이 `0`이어도 숫자 `'0'` 한 자리는 저장해야 하므로 `do-while`이 적합
+  - 숫자를 낮은 자리부터 저장한 뒤 `reverse`로 뒤집음
+  - `n = -n`은 가장 작은 음수(e.g., `-2147483648`)에서 오버플로우(미정의 동작)
+
+---
+
+## Loops — Do-While (Cont'd - 1)
+
+- `do-while`을 사용한 `itoa` 구현
+
+[//]: # "INCLUDE: ./c/03/src/08_itoa.c"
+
+---
+
+## Loops — Do-While (Cont'd - 2)
+
+- 본문이 단일 문장일 때 중괄호를 생략하면 `while (...);` 부분이 본문 없는 `while` 문처럼 보임
+
+[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 232 --to 235 --no-comment"
+
+- `do-while`은 **본문이 단일 문장이어도 중괄호를 사용**하는 것을 권장
+
+[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 239 --to 242 --no-comment"
+
+---
+
+## Break and Continue
+
+- 반복문 안의 `break`는 조건 검사를 기다리지 않고 반복문을 즉시 빠져나감
+- 문자열 끝의 공백·탭·줄바꿈 문자를 제거하는 `trim` 함수
+  - 뒤에서부터 검사하다가 처음으로 공백류가 아닌 문자를 만나면 `break`
+
+[//]: # "INCLUDE: ./c/03/src/09_trim.c"
+
+---
+
+## Break and Continue (Cont'd - 1)
 
 ### `continue`
 
@@ -296,26 +415,27 @@ jump-statement:
     continue ;
 ```
 
-- **반복문 내에만 사용 가능**
-- `continue`를 가장 가까이 감싸고 있는 반복문의 **루프 계속 지점으로 이동**시킴
-  - `while`과 `do-while`에서는 조건 검사로 이동
-  - `for`에서는 세 번째 표현식 평가로 이동
+- **반복문 안에서만 사용 가능**(`switch`에는 적용되지 않음)
+- 가장 가까운 반복문의 본문 나머지를 건너뛰고 **루프 계속 지점(본문의 끝)으로 이동**
+  - `while`과 `do-while`: 다음은 조건 검사
+  - `for`: 다음은 세 번째 표현식 평가
+- C 표준은 이 동작을 본문 끝의 레이블 `contin:`으로 가는 `goto contin;`과 같다고 정의함
 
-![center](img/01-contin.png)
+![center](img/02-contin.png)
 
 ---
 
-## Iteration-Statements (Cont'd - 2)
+## Break and Continue (Cont'd - 2)
 
-- `continue`는 코드의 들여쓰기 수준을 낮출 수 있다는 장점이 있음
-- **너무 자주 사용하면 코드 가독성이 떨어짐**
+- 예외 조건을 먼저 걸러내면 본문의 들여쓰기 수준을 낮출 수 있음
+- **남용하면 실행 흐름을 따라가기 어려워짐**
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 177 --to 181 --no-comment"
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 185 --to 190 --no-comment"
 
 ---
 
-## Iteration-Statements (Cont'd - 3)
+## Goto and Labels
 
 ### `goto`
 
@@ -327,95 +447,21 @@ labeled-statement:
     identifier : statement
 ```
 
-- 레이블 이름(`identifier`)이 사용된 위치로 즉시 이동
-- **`goto`의 레이블은 반드시 같은 함수 내에 존재해야 함**
+- 레이블(`identifier:`)이 붙은 문장으로 즉시 이동
+- **레이블은 `goto`와 같은 함수 안에 있어야 함**(레이블의 스코프는 함수 전체)
 
-[//]: # "INCLUDE: ./c/03/src/04_goto.c"
+[//]: # "INCLUDE: ./c/03/src/10_goto.c"
 
 ---
 
-## Iteration-Statements (Cont'd - 4)
+## Goto and Labels (Cont'd)
 
-- `continue`를 소개하기 위해 `goto`를 사용했으나, **이론적으로 전혀 필요하지 않음**
-  - `goto`는 다른 방법으로 대체 가능
-  - TCPL 책의 예제 코드에서도 `goto`를 사용하지 않음
-- `goto`를 사용하는 것이 편리한 경우:
+- `goto`는 **이론적으로 필요하지 않음**
+  - 모든 `goto`는 조건문, 반복문, 플래그 변수로 대체 가능
+  - TCPL의 예제 코드도 `goto`를 사용하지 않음
+- 중첩 반복문을 한 번에 빠져나갈 때는 `goto`가 간결함(`break`는 한 단계만 빠져나감)
 
 [//]: # "INCLUDE: ./c/03/src/_snippet.c --from 202 --to 213 --no-comment"
-
----
-
-## Iteration-Statements (Cont'd - 5)
-
-- ASCII 숫자 문자열을 정수로 변환하는 `atoi` 함수
-  - 2장에서 소개한 `atoi`에서 **부호 처리**가 추가됨
-
-[//]: # "INCLUDE: ./c/03/src/05_atoi.c"
-
----
-
-## Iteration-Statements (Cont'd - 6)
-
-- 표준 함수 `atoi` 사용 예
-
-[//]: # "INCLUDE: ./c/03/src/06_atoi_example.c"
-
----
-
-## Iteration-Statements (Cont'd - 7)
-
-- `shellsort`: 반복문을 활용한 기초적인 정렬
-
-[//]: # "INCLUDE: ./c/03/src/07_shellsort.c"
-
-![h:140 center](img/02-shellsort.png)
-
----
-
-## Iteration-Statements (Cont'd - 8)
-
-### `do-while`
-
-- **본문을 한 번 수행한 후에** 조건이 참인 동안 본문을 반복 수행
-
-[//]: # "INCLUDE: ./c/03/src/08_atoi_advanced.c"
-
----
-
-## Iteration-Statements (Cont'd - 9)
-
-- `do-while`문은 괄호를 사용하지 않을 경우 가독성이 떨어질 수 있음
-
-[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 232 --to 235 --no-comment"
-
-- `do-while`문은 **본문이 단일문인 경우에도 `while`문과 구분하기 위한 목적**으로 복합문을 사용하는 것을 권장
-
-[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 239 --to 242 --no-comment"
-
----
-
-## Comma Operator(`,`)
-
-- 표현식들이 쉼표를 사용하여 열거된 형태
-- 쉼표 연산자를 기준으로 가장 좌측 항부터 **차례대로 평가**됨
-- 전체 표현식에 대한 값과 타입은 **가장 우측 항을 따름**(평가된 좌측 항들은 평가 이후 무시됨)
-
-[//]: # "INCLUDE: ./c/03/src/09_comma.c"
-
-- 쉼표 표현이 **특별한 의미**를 갖는 문맥에서는 **괄호를 사용해 쉼표 연산자를 표현해야 함**
-  - e.g., Lists of Function Arguments(§A7.3.2), Lists of Initializers(§A8.7)
-
-[//]: # "INCLUDE: ./c/03/src/_snippet.c --from 263 --to 265 --no-comment"
-
----
-
-## Comma Operator(`,`) (Cont'd)
-
-- 문자열을 뒤집는 `reverse` 함수
-
-[//]: # "INCLUDE: ./c/03/src/10_reverse.c"
-
-- 쉼표 연산자는 가독성을 위해 특수한 경우(표현들이 서로 밀접하게 연관되는 경우 등)에만 사용해야 함
 
 ---
 
@@ -428,3 +474,11 @@ labeled-statement:
 ## Appendix A. Grammar of `statement` in ANSI C (C89) (Cont'd)
 
 ![center](img/04-statement2.png)
+
+---
+
+## 참고 자료 (References)
+
+- The C Programming Language, 2nd ed.(TCPL) §3 — "Control Flow"
+- ANSI C (C89) §3.6 — "Statements"
+- ANSI C (C89) §3.6.4.1 — "The if Statement"

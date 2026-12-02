@@ -100,7 +100,7 @@ void snippet6(void)
     int a[5] = { 10, 20, 30, 40, 50 };
 
     a[2] == *(a + 2);  /* True */
-    2 [a] == *(2 + a); /* Also true (though rarely written this way) */
+    2[a] == *(2 + a);  /* Also true (though rarely written this way) */
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 }
 
@@ -143,10 +143,10 @@ void snippet9(void)
     int *q = &a[2]; /* points to third element */
 
     int diff = q - p;          /* result: 2 elements apart */
-    int p_is_before_q = p < q; /* true, because p comes before q in the array */
+    int p_is_before_q = p < q; /* 1: p comes before q in the same array */
     int *end = &a[10];         /* valid pointer, points just past the array */
-    while (p++ < end) {
-        /* safe iteration from a[0] to a[9] */
+    while (p < end) {
+        ++p; /* iterate from a[0] to a[9]; p stops at `end` */
     }
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 
