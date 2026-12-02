@@ -362,7 +362,9 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 | **`-O3`** | 실행 속도 우선 | 가장 빠름 | 커질 수 있음 | 매우 어려움 | 느림 |
 | **`-Os`** | 코드 크기 최소화 | 보통~빠름 | 가장 작음 | 어려움 | 보통 |
 
-- **CMake 빌드 타입과의 대응**: `Debug` → `-O0`, `RelWithDebInfo` → `-O2`, `Release` → `-O3`, `MinSizeRel` → `-Os`
+- **CMake 빌드 타입과의 대응**
+  - `Debug` → `-O0`, `RelWithDebInfo` → `-O2`
+  - `Release` → `-O3`, `MinSizeRel` → `-Os`
 
 ---
 

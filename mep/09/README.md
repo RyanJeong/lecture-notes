@@ -303,7 +303,9 @@ sudo usermod -aG gpio,video,audio "$USER"
 
 [//]: # "INCLUDE: ./mep/common/gpio.hpp --to 19"
 
-- **`Mode`**: 방향과 초기 상태를 함께 지정(`kOutputLow`·`kOutputHigh`는 출력과 초기 레벨, `kInputPullUp`은 입력과 내부 풀업)
+- **`Mode`**: 방향과 초기 상태를 함께 지정
+  - `kOutputLow`·`kOutputHigh`: 출력과 초기 레벨
+  - `kInputPullUp`: 입력과 내부 풀업
 
 ---
 

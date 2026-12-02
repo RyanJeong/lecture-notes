@@ -157,7 +157,8 @@ file build-pi/hello_pi
   - `rm -rf /var/lib/apt/lists/*`: 설치 후 패키지 목록 캐시를 삭제하여 이미지 크기를 줄임
 - **`WORKDIR /src`**: 이후 명령의 작업 디렉터리를 `/src`로 지정
 - **`CMD`**: 컨테이너를 실행하면 `/src`의 소스를 구성하고 `/out`에 빌드
-  - 여러 줄로 나눈 명령은 각 줄 끝에 `\`를 붙여야 하며, 빠지면 `docker build`가 `unknown instruction`으로 실패
+  - 여러 줄로 나눈 명령은 각 줄 끝에 `\`를 붙여야 함
+    - 빠지면 `docker build`가 `unknown instruction`으로 실패
 
 ---
 

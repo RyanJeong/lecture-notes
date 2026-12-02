@@ -87,7 +87,8 @@
 
 ### 명령어 형식과 인트린식 (Instruction Format and Intrinsics)
 
-- **명령어 형식**: `FADD Vd.T, Vn.T, Vm.T` → 모든 레인 `i`에 대해 `Vd[i] = Vn[i] + Vm[i]`(목적지 `Vd`가 먼저 옴)
+- **명령어 형식**: `FADD Vd.T, Vn.T, Vm.T`(목적지 `Vd`가 먼저 옴)
+  - 모든 레인 `i`에 대해 `Vd[i] = Vn[i] + Vm[i]`
 - **배치 지정자**(arrangement specifier, `.T`): 레인 수와 원소 크기(B: 8비트, H: 16비트, S: 32비트, D: 64비트)
   - 128비트: `.4S`(32비트 4개, 예: `float` 4개), `.2D`(64비트 2개) / 64비트: `.2S`(32비트 2개)
 - **인트린식**(intrinsic): SIMD 명령어 하나에 대응하도록 컴파일러가 제공하는 C/C++ 함수
@@ -327,9 +328,11 @@ cmake --build build-release --parallel
 ```
 
 - **`CMAKE_BUILD_TYPE=Release`**: GCC·Clang에서 `-O3 -DNDEBUG` 옵션을 자동으로 추가
-- **`-fno-vectorize`·`-fno-slp-vectorize`**: Release의 `-O3`에서도 스칼라 기준선을 스칼라 코드로 유지(Clang 전용 옵션)
+- **`-fno-vectorize`·`-fno-slp-vectorize`**: `-O3`에서도 스칼라 기준선을 스칼라 코드로 유지
+  - Clang 전용 옵션
 - **`CMAKE_SYSTEM_PROCESSOR`**: 빌드 대상 CPU 이름, `aarch64`일 때만 NEON 타깃 생성
-  - 결과: 라즈베리파이에서는 `benchmark_scalar`·`benchmark_neon` 둘 다, x86_64 호스트에서는 `benchmark_scalar`만 생성
+  - 라즈베리파이: `benchmark_scalar`·`benchmark_neon` 둘 다 생성
+  - x86_64 호스트: `benchmark_scalar`만 생성
 
 ---
 
@@ -353,7 +356,8 @@ cmake --build build-release --parallel
 
 - **자동 벡터화**(auto-vectorization): 컴파일러가 스칼라 루프를 분석해 SIMD 명령어로 바꾸는 최적화
 - **적용 최적화 수준**: Clang 14는 `-O2`부터, GCC 11은 `-O3`부터 적용(GCC 12부터는 `-O2`에서도 일부 적용)
-  - 예: `00_rgb_to_float_scalar.cc`를 AArch64 Clang 14 `-O2`로 빌드하면 "vectorized loop (vectorization width: 4)" 보고
+  - 예: `00_rgb_to_float_scalar.cc`를 AArch64 Clang 14 `-O2`로 빌드
+    - 보고 내용: "vectorized loop (vectorization width: 4)"
 
 ```bash
 # Report loops that were vectorized

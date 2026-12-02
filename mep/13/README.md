@@ -153,7 +153,8 @@ web:       reads -> temp 26 (this sweep) + distance 8 (last sweep)
 [//]: # "INCLUDE: ./mep/13/src/00_sensor_hub.cc --from 80 --to 98"
 
 - **`std::thread`**: 생성과 동시에 람다를 새 스레드에서 실행하며, 메인 스레드는 다음 줄로 진행
-- **참조 캡처**: `[&sensors, &snapshot]`으로 `main()`의 지역 객체를 참조하므로, 수집 스레드가 끝날 때까지 두 객체가 살아 있어야 함
+- **참조 캡처**: `[&sensors, &snapshot]`으로 `main()`의 지역 객체를 참조
+  - 수집 스레드가 끝날 때까지 두 객체가 살아 있어야 함
 
 ---
 
@@ -171,14 +172,17 @@ web:       reads -> temp 26 (this sweep) + distance 8 (last sweep)
 [//]: # "INCLUDE: ./mep/13/src/00_sensor_hub.cc --from 118"
 
 - **`join()`**: 수집 스레드가 종료 플래그를 확인하고 끝날 때까지 기다림
-- **`join()`이 없으면**: 실행 중인 스레드를 가진 `std::thread` 객체가 소멸할 때 `std::terminate()`가 호출되어 프로그램이 비정상 종료
-- **소멸 순서**: `join()` 이후에 `snapshot`, `server`, `sensors`가 생성의 역순으로 소멸하므로 수집 스레드가 해제된 객체에 접근하지 않음
+- **`join()`이 없으면**: 실행 중인 스레드를 가진 `std::thread` 객체의 소멸자가 `std::terminate()` 호출
+  - 프로그램이 비정상 종료
+- **소멸 순서**: `join()` 이후 `snapshot`, `server`, `sensors`가 생성의 역순으로 소멸
+  - 수집 스레드가 해제된 객체에 접근하지 않음
 
 ---
 
 ## 실습 4 - 데이터 표현 (Data Representation)
 
-- **JSON**(JavaScript Object Notation): 이름-값 쌍과 배열로 데이터를 표현하는 텍스트 형식으로, 브라우저의 JavaScript가 바로 해석할 수 있음
+- **JSON**(JavaScript Object Notation): 이름-값 쌍과 배열로 데이터를 표현하는 텍스트 형식
+  - 브라우저의 JavaScript가 바로 해석할 수 있음
 
 ```json
 {

@@ -22,7 +22,8 @@
 
 ![h:180 center](img/00-github-flow.png)
 
-- **임베디드에서의 의미**: 장치마다 설치한 태그와 보드 개정판(revision)을 기록하면 현장 결함을 같은 소스·같은 보드로 재현 가능
+- **임베디드에서의 의미**: 장치마다 설치한 태그와 보드 개정판(revision)을 기록
+  - 현장 결함을 같은 소스·같은 보드로 재현 가능
 - **자동화와의 연결**: 푸시·풀 리퀘스트는 빌드·테스트를, 태그는 릴리스를 자동으로 시작하는 실행 조건
 
 ---
@@ -193,7 +194,8 @@ tar xzf runner.tar.gz
 sudo ./svc.sh install && sudo ./svc.sh start   # keep it running as a service
 ```
 
-- **등록 절차**: 저장소의 Settings → Actions → Runners → New self-hosted runner에서 Linux·ARM64를 고르면 위 명령과 토큰이 표시됨
+- **등록 절차**: 저장소의 Settings → Actions → Runners → New self-hosted runner
+  - Linux·ARM64를 고르면 위 명령과 토큰이 표시됨
   - 등록 토큰은 1시간 뒤 만료되므로 화면을 연 뒤 바로 등록
 - **러너 선택**: 잡의 `runs-on:`에 라벨을 적으면 그 라벨을 **모두** 가진 러너가 잡을 실행
   - 예: `runs-on: [self-hosted, rpi4]`는 `--labels rpi4`로 등록한 보드에서만 실행됨

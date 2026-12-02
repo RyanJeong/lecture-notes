@@ -263,7 +263,8 @@ void NetworkTask(void* arg) {
 
 - **태스크 생성**: `xTaskCreate()`로 함수를 태스크로 등록하면 커널이 태스크마다 별도 스택을 할당
 - **선점형 스케줄링**(preemptive scheduling): 우선순위가 더 높은 태스크가 실행 가능해지면 현재 태스크를 즉시 중단하고 교체
-  - 예: `SensorTask`의 우선순위가 더 높으면, 100ms가 지나는 순간 `NetworkTask` 실행 중이라도 `SensorTask`가 먼저 실행
+  - 예: `SensorTask`의 우선순위가 더 높으면 100ms가 지나는 순간 `SensorTask`가 먼저 실행
+    - `NetworkTask`가 실행 중이어도 중단됨
 - **문맥 교환**(context switch): 실행 중인 태스크의 레지스터를 저장하고 다음 태스크의 레지스터를 복원하는 동작
 - **동기화 객체**: 태스크 간 데이터 전달용 큐(queue), 공유 자원 보호용 세마포어(semaphore)·뮤텍스(mutex) 제공
 - **크기**: 커널 코드가 수 KB~수십 KB 수준이므로 RAM이 수십 KB인 32비트 MCU에서도 동작
@@ -368,7 +369,8 @@ $$\text{Battery life (h)} \approx \frac{\text{Battery capacity (mAh)}}{\text{Ave
 
 ### 운영체제와 저전력
 
-- **범용 OS(Linux)**: 상주 프로세스와 커널 타이머가 CPU를 주기적으로 깨우므로 MCU의 딥슬립 수준 대기 전력에 도달하기 어려움
+- **범용 OS(Linux)**: MCU의 딥슬립 수준 대기 전력에 도달하기 어려움
+  - 이유: 상주 프로세스와 커널 타이머가 CPU를 주기적으로 깨움
 - **배터리 센서 노드**: 슬립 모드를 세밀하게 제어할 수 있는 **MCU + 베어메탈/RTOS** 조합을 주로 사용
 
 ---

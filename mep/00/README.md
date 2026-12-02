@@ -27,7 +27,7 @@
 - **크로스 컴파일**: 호스트(x86_64 PC)에서 다른 CPU의 타깃(라즈베리파이, AArch64)용 실행 파일을 만드는 빌드
   - 예: PC에서 `aarch64-linux-gnu-g++`로 빌드한 파일을 라즈베리파이에 복사해 실행
 - **CMake**: 소스 목록과 빌드 옵션을 기술한 `CMakeLists.txt`로부터 Makefile 등의 빌드 스크립트를 생성하는 도구
-- **CI/CD**(Continuous Integration/Continuous Delivery): 코드를 저장소에 올릴 때마다 빌드·테스트·배포를 자동으로 수행하는 방식
+- **CI/CD**(Continuous Integration/Continuous Delivery): 코드를 올릴 때마다 빌드·테스트·배포를 자동 수행
   - 예: GitHub Actions가 `git push`마다 크로스 컴파일과 테스트를 실행
 
 ---
@@ -98,7 +98,8 @@
 - **소프트웨어 PWM**: 하드웨어 PWM 장치 대신 프로그램이 일정 시간마다 핀을 켜고 끄는 방식
 - **상태 기계**(FSM, Finite State Machine): 현재 상태와 입력에 따라 다음 상태가 정해지는 제어 구조
   - 예: 버튼을 누를 때마다 신호등 LED가 녹 → 황 → 적 순서로 바뀜
-- **ALSA**(Advanced Linux Sound Architecture): Linux 커널의 오디오 장치 인터페이스와 그 사용자 라이브러리 `libasound`
+- **ALSA**(Advanced Linux Sound Architecture): Linux 커널의 오디오 장치 인터페이스
+  - 사용자 라이브러리: `libasound`
 - **V4L2**(Video4Linux2): Linux 커널의 카메라·영상 캡처 장치 인터페이스, `/dev/video0` 같은 장치 파일로 접근
 
 ---

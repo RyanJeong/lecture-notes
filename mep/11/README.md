@@ -224,8 +224,10 @@ clang++ -std=c++14 -Wall -Wextra -I../../common 00_led_button.cc -o led -lgpiod
 
 ## 실습 2-C - 왜 상태 기계인가 (Why a State Machine)
 
-- **플래그 방식의 문제**: `is_green`, `is_blinking`, `button_pressed` 같은 플래그를 조합하면 경우의 수가 2ⁿ으로 늘어 일부 조합의 처리가 누락되기 쉬움
-- **유한 상태 기계**(FSM, Finite State Machine): 시스템이 정해진 개수의 상태 중 하나에 있으며, 조건이 충족되면 다른 상태로 전이하는 모델
+- **플래그 방식의 문제**: 플래그 조합의 경우의 수가 2ⁿ으로 늘어 일부 조합의 처리가 누락되기 쉬움
+  - 예: `is_green`, `is_blinking`, `button_pressed`
+- **유한 상태 기계**(FSM, Finite State Machine): 정해진 개수의 상태 중 하나에 머무는 모델
+  - 조건이 충족되면 다른 상태로 전이
 - **장점**: 현재 상태 하나만 보면 출력과 다음 전이 조건이 결정되어 동작 추적이 쉬움
 - **무어(Moore) 머신**: 출력이 현재 상태만으로 결정되는 FSM
   - 출력이 입력에도 의존하면 밀리(Mealy) 머신
