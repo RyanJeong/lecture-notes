@@ -7,12 +7,13 @@
 #   ./ci.sh [OPTIONS] [COURSE...]
 #
 # Description:
-#   Run the GitHub Actions workflow locally in a single pass: syntax-check
-#   every source file, then build and validate every chapter, leaving the
-#   PDF/PPTX artifacts under release/.
+#   Run the GitHub Actions workflow locally in a single pass: run the script
+#   tests under tests/, syntax-check every source file, then build and
+#   validate every chapter, leaving the PDF/PPTX artifacts under release/.
 #
-#   Mirrors .github/workflows/build.yml. A failing chapter does not stop the
-#   run; every chapter is attempted and a summary is printed at the end.
+#   Mirrors .github/workflows/build.yml (jobs "tests" and "build"). A failing
+#   test or chapter does not stop the run; everything is attempted and a
+#   summary is printed at the end.
 #
 # Arguments:
 #   COURSE   Course directories to run (e.g. c, cpp). Defaults to all
@@ -30,8 +31,9 @@
 #   ./ci.sh --docker c
 #
 # Dependencies:
-#   node, marp, gcc, g++, clang++, pdfinfo, pdftoppm (poppler-utils),
-#   convert, identify (imagemagick), GNU grep
+#   node, npx, marp, gcc, g++, clang++, make, pdfinfo, pdftohtml, pdftoppm
+#   (poppler-utils), convert, identify (imagemagick), GNU grep, and a font
+#   with Korean glyphs (fonts-noto-cjk)
 #   With --docker: only docker is required.
 #
 # ============================================================================
@@ -55,6 +57,7 @@ readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_NAME="$(basename "$0")"
 readonly DOCKER_IMAGE="lecture-notes-ci"
 readonly RELEASE_DIR="${SCRIPT_DIR}/release"
+readonly TESTS_DIR="${SCRIPT_DIR}/tests"
 
 # A course is any top-level directory owning a check_syntax.sh, so adding a
 # new course requires no change here.
@@ -91,7 +94,7 @@ check_dependencies() {
   local missing=""
   local tool
 
-  for tool in node gcc g++ clang++ pdfinfo pdftoppm convert identify; do
+  for tool in node npx gcc g++ clang++ make pdfinfo pdftohtml pdftoppm convert identify; do
     command -v "${tool}" >/dev/null 2>&1 || missing="${missing} ${tool}"
   done
 
@@ -101,6 +104,12 @@ check_dependencies() {
   # check_and_release.sh uses grep -oP, which BSD grep does not support.
   if ! printf 'x' | grep -qP 'x' 2>/dev/null; then
     missing="${missing} grep(GNU,-P)"
+  fi
+
+  # Without Korean glyphs slides render as tofu boxes and the content-area
+  # check measures the wrong thing (the workflow installs fonts-noto-cjk).
+  if [ -z "$(fc-list :lang=ko 2>/dev/null || true)" ]; then
+    missing="${missing} korean-font(fonts-noto-cjk)"
   fi
 
   if [ -n "${missing}" ]; then
@@ -170,6 +179,26 @@ run_in_docker() {
 }
 
 # -- Workflow steps ----------------------------------------------------------
+
+# Mirrors the "tests" job: every tests/test_*.sh runs, failures are recorded.
+run_tests() {
+  local test_file
+  local found=0
+
+  for test_file in "${TESTS_DIR}"/test_*.sh; do
+    [ -f "${test_file}" ] || continue
+    found=1
+    step "test: tests/$(basename "${test_file}")"
+    if bash "${test_file}"; then
+      record "OK" "tests/$(basename "${test_file}")"
+    else
+      error "tests/$(basename "${test_file}") failed"
+      record "FAIL" "tests/$(basename "${test_file}")"
+    fi
+  done
+
+  [ "${found}" -eq 1 ] || warn "No tests found under tests/"
+}
 
 # Mirrors the "Syntax-check all sources" step: building only compiles the
 # sources embedded whole in slides, so this scans every file under src/.
@@ -327,6 +356,8 @@ main() {
 
   cd "${SCRIPT_DIR}"
   check_dependencies
+
+  run_tests
 
   local lang
   for lang in ${langs}; do

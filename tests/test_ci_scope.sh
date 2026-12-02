@@ -106,3 +106,18 @@ printf '[PASS] CI preserves checker failure and continues remaining chapters\n'
 test -f "${FIXTURE}/release/cpp/00.pdf"
 test -f "${FIXTURE}/release/mep/00.pdf"
 printf '[PASS] unrelated course artifacts are preserved\n'
+
+mkdir -p "${FIXTURE}/tests"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "TEST:pass\n"' >"${FIXTURE}/tests/test_a.sh"
+printf '%s\n' '#!/usr/bin/env bash' 'printf "TEST:fail\n"' 'exit 1' \
+  >"${FIXTURE}/tests/test_b.sh"
+if CHECK_STATUS=0 run_workflow >"${FIXTURE}/tests.log" 2>&1; then
+  printf '[FAIL] CI ignores a failing test\n' >&2
+  exit 1
+fi
+grep -q 'FAIL.*tests/test_b.sh' "${FIXTURE}/tests.log"
+grep -q 'PASS.*tests/test_a.sh' "${FIXTURE}/tests.log"
+[ "$(grep -nm1 '^TEST:' "${FIXTURE}/tests.log" | cut -d: -f1)" -lt \
+  "$(grep -nm1 '^BUILD:' "${FIXTURE}/tests.log" | cut -d: -f1)" ]
+grep -q '^CHECK:c/01/temp.pdf$' "${FIXTURE}/tests.log"
+printf '[PASS] CI runs tests/ first and records failures without stopping\n'

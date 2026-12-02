@@ -37,6 +37,7 @@ RUN apt-get update && \
       openssh-server \
       gcc \
       g++ \
+      clang \
       git \
       curl \
       wget \
