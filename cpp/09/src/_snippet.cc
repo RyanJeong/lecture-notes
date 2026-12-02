@@ -51,9 +51,12 @@ T DefaultNonTypeTemplate(T (&array)[n]);
 
 void Snippet1() {
 #if 0  /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
-  Smaller(12.34, 15);          // Smaller(double, int) -> T can't be deduced
-  Smaller<double>(12.34, 15);  // Explicitly specify T as double
+  Smaller(12.34, 15);  // Smaller(double, int) -> T can't be deduced
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
+
+#if 1                          /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
+  Smaller<double>(12.34, 15);  // Explicitly specify T as double
+#endif                         /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */
 }
 
 void Snippet2() {

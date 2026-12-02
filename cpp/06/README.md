@@ -1,4 +1,5 @@
 <!-- _class: lead -->
+
 # 객체지향프로그래밍
 
 ## 다형성 (Polymorphism)
@@ -40,8 +41,8 @@
 - 가상 함수(virtual functions)
   - 예시에서의 **동일한 인터페이스**
   - 가상 함수는 자기 자신을 호출한 **객체의 타입**에 맞는 함수를 찾아 호출할 수 있음
-  - **가상 함수를 정의한 클래스는 객체 생성 시 객체 내에 가상 포인터 멤버가 추가됨**
-    - 가상 함수가 포함된 기반 클래스로부터 파생 클래스 타입 객체는 모두 가상 포인터를 가짐
+  - 일반적인 구현은 가상 함수 호출을 위해 객체에 가상 포인터를 추가
+    - 가상 테이블과 가상 포인터는 표준이 규정하지 않는 구현 기법
 
 ---
 
@@ -49,10 +50,12 @@
 
 ### 파생 클래스 타입 객체의 실체화 과정
 
-1. 최상위 기반 클래스(`T0`)의 데이터 멤버(가상 포인터 포함)를 메모리에 할당
+1. 최상위 기반 클래스(`T0`)의 데이터 멤버(가상 함수가 있으면 가상 포인터 포함)를 메모리에 할당
 2. 첫 번째 레벨 파생 클래스(`T1`, first-level derived class)의 데이터 멤버를 메모리에 할당
 3. 두 번째 레벨 파생 클래스(`T2`, second-level derived class)의 데이터 멤버를 메모리에 할당
 4. 가장 하위 레벨의 파생 클래스까지 순차적으로 할당
+
+- 단일 상속을 단순화한 개념 배치이며, 실제 배치는 컴파일러 ABI에 따라 다름
 
 ```text
 +------------+  <-- Base Address
@@ -77,34 +80,35 @@
 - **기반 클래스 타입 포인터는 기반 클래스를 상속한 모든 클래스 타입 객체(호환 객체)를 가리킬 수 있음**
   - 상속 계층에 속한 객체는 **기반 클래스 영역**을 포함함
   - 기반 클래스 타입 포인터가 파생 클래스 타입 객체를 가리키면 **기반 클래스 영역**을 선택할 수 있음
-  - 이는 C++의 **타입 안전성(type safety)을 보장하는 중요한 특성**임
+  - 따라서 파생 클래스 포인터를 기반 클래스 포인터로 바꾸는 변환(업캐스팅)은 암묵적으로 허용됨
 
 ---
 
 ## 다형성 (Cont'd - 3)
 
-### 정적 다형성 - 일반 함수 오버라이딩 (Non-virtual Function Override)
+### 정적 바인딩 - 비가상 함수 호출 (Non-virtual Function Call)
 
-[//]: # (INCLUDE: ./cpp/06/src/00_static_polymorphism.cc)
+[//]: # "INCLUDE: ./cpp/06/src/00_static_polymorphism.cc"
 
 ---
 
 ## 다형성 (Cont'd - 4)
 
-### 정적 다형성 동작 설명
+### 정적 바인딩 동작 설명
 
-- 정적 다형성 예제를 실행한 결과는 다음과 같음:
+- 실행 결과
 
 ```text
 Base::Print
 Base::Print
 ```
 
-- 컴파일러는 `ptr->Print()` 문장을 보고 두 가지 경우를 조사:
-  1. 포인터가 기반 클래스 타입인가?
-  2. 호출할 함수가 가상 함수인가?
+- 컴파일러는 `ptr->Print()` 문장을 보고 두 가지를 조사
+  1. 포인터가 기반 클래스 타입인지
+  2. 호출할 함수가 가상 함수인지
   - 현재 `ptr`는 기반 클래스 타입 포인터이며, `Print()`는 가상 함수가 아님
 - 포인터의 타입(기반 클래스)을 기준으로 `Base::Print()`를 호출
+  - `Derived::Print()`는 `Base::Print()`를 숨길 뿐 오버라이딩하지 않음(이름 숨김)
 - 함수 호출 시 호출 대상이 **컴파일 시점에 결정**됨
   - **정적 바인딩(static binding)**
   - **컴파일 시간 바인딩(compile-time binding)**
@@ -113,17 +117,17 @@ Base::Print
 
 ## 다형성 (Cont'd - 5)
 
-### 동적 다형성 - 가상 함수 오버라이딩 (Virtual Function Override)
+### 동적 바인딩 - 가상 함수 오버라이딩 (Virtual Function Override)
 
-[//]: # (INCLUDE: ./cpp/06/src/01_dynamic_polymorphism.cc)
+[//]: # "INCLUDE: ./cpp/06/src/01_dynamic_polymorphism.cc"
 
 ---
 
 ## 다형성 (Cont'd - 6)
 
-### 동적 다형성 동작 설명
+### 동적 바인딩 동작 설명
 
-- 동적 다형성 예제를 실행한 결과는 다음과 같음:
+- 실행 결과
 
 ```text
 Base::Print
@@ -133,7 +137,7 @@ Derived::Print
 - 컴파일러는 `ptr->Print()` 문장을 보고 포인터가 기반 클래스 타입인지, 호출할 함수가 가상 함수인지 확인
   - 현재 `ptr`는 기반 클래스 타입 포인터이며, `Print()`는 가상 함수임
 - 런타임에 포인터가 가리키는 객체의 가상 포인터가 가리키는 가상 테이블을 통해 `Derived::Print()` 호출
-- 가상 함수는 **런타임 시점에 함수를 호출한 객체의 실제 형에 따라 적절한 함수를 선택할 수 있도록 설계됨**
+- 가상 함수는 **런타임 시점에 함수를 호출한 객체의 실제 타입에 따라 적절한 함수를 선택할 수 있도록 설계됨**
 - 함수 호출 시 호출 대상이 **런타임 시점에 결정**됨
   - **동적 바인딩(dynamic binding)**
   - **런타임 바인딩(run-time binding)**
@@ -151,10 +155,10 @@ Derived::Print
 
 - 상속 계층 구조에 속한 클래스가 **가상 함수를 사용할 경우 컴파일 시점에 생성되는 테이블**
   - 만약 가상 함수를 사용하지 않는다면 가상 테이블(`vtable`)은 생성되지 않음
-- **객체가 호출한 함수가 가상 함수라면, 객체의 실제 형에 해당하는 가상 테이블을 참조함**
+- **객체가 호출한 함수가 가상 함수라면, 객체의 실제 타입에 해당하는 가상 테이블을 참조함**
   - 가상 테이블은 객체가 실제로 호출할 수 있는 가상 함수들의 주소를 저장한 함수 포인터 배열
   - **각 클래스는 자신만의 고유한 가상 테이블을 가지며**, 같은 클래스의 모든 객체들이 이 하나의 테이블을 공유함
-  - **런타임 시점**에 객체의 실제 형에 따라 호출될 함수를 결정할 수 있음
+  - **런타임 시점**에 객체의 실제 타입에 따라 호출될 함수를 결정할 수 있음
 
 ![center](img/02-Figure_12_2.png)
 
@@ -169,7 +173,7 @@ Derived::Print
   - 클래스에 속하는 것이 아닌 **객체에만 존재하는 포인터**로, **컴파일러에 의해 자동 추가되는 숨겨진 멤버**
   - **가상 포인터는 객체가 생성될 때, 객체의 가상 포인터가 객체 클래스의 가상 테이블을 가리키도록 초기화됨**
     - C++ 다형성의 핵심 메커니즘
-- 객체에 가상 포인터가 추가된다면 **실체화된 객체의 가장 낮은 메모리 번지에 위치**하게 됨
+- 가상 포인터의 위치와 개수는 컴파일러 ABI에 따라 다름
 
 ![center](img/03-Figure_12_Vptr.png)
 
@@ -179,7 +183,7 @@ Derived::Print
 
 ### 가상 함수 사용 방법
 
-[//]: # (INCLUDE: ./cpp/06/src/01_dynamic_polymorphism.cc --from 5 --to 13 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/01_dynamic_polymorphism.cc --from 5 --to 13 --no-comment"
 
 - `virtual` 키워드를 사용한 멤버 함수는 가상 함수가 됨
   - 상속 계층에서 오버라이딩(override)될 수 있음
@@ -195,9 +199,10 @@ Derived::Print
 
 ### `virtual` 키워드를 사용한 멤버 함수 오버라이딩
 
-[//]: # (INCLUDE: ./cpp/06/src/_snippet.cc --from 4 --to 19 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/_snippet.cc --from 4 --to 19 --no-comment"
 
-- **`virtual` 키워드를 사용하는 것 보다는 `override` 키워드를 사용할 것을 적극 권장**
+- 파생 클래스에서는 `virtual` 대신 `override` 사용 권장
+  - 시그니처가 기반 클래스와 다르면 `override`가 있는 경우만 컴파일 오류로 검출됨
 
 ---
 
@@ -205,11 +210,11 @@ Derived::Print
 
 ### 가상 테이블과 가상 포인터의 메커니즘
 
-- 가상 테이블에는 **가상 함수가 선언된 순서대로 함수 포인터가 등록됨**
+- 가상 테이블에는 **가상 함수가 선언된 순서대로 함수 포인터가 등록됨**(Itanium C++ ABI 기준, GCC·Clang 사용)
 - 가상 테이블은 컴파일 시 생성되고, 가상 포인터는 런타임 시(객체 생성 시) 설정됨
 - 다형성 조건을 만족한 상태에서 가상 함수 호출 시, 가상 포인터가 가리키는 가상 테이블에서 실제 함수 주소를 찾아 실행함
 
-[//]: # (INCLUDE: ./cpp/06/src/_snippet.cc --from 23 --to 36 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/_snippet.cc --from 23 --to 36 --no-comment"
 
 ---
 
@@ -217,11 +222,11 @@ Derived::Print
 
 ![center](img/04-Figure_12_Vtable_Vptr.png)
 
-- 가상 테이블 구조와 구현은 컴파일러와 플랫폼에 따라 세부적인 차이가 있지만, 기본 원리는 동일함:
-  1. 컴파일 시점에 가상 함수를 포함하는 **각 클래스마다 하나의 가상 테이블(`vtable`)이 생성**된다.
-  2. 같은 클래스의 모든 객체는 하나의 가상 테이블을 공유한다(**각 객체마다 테이블이 생성되는 것이 아님**).
-  3. 런타임 시 각 객체는 내부에 가상 포인터(`vptr`)를 포함한 채 실체화된다.
-  4. 객체의 가상 포인터는 해당 객체의 클래스에 해당하는 가상 테이블을 가리킨다.
+- 가상 테이블 구조와 구현은 컴파일러와 플랫폼에 따라 세부적인 차이가 있지만, 기본 원리는 동일함
+  1. 컴파일 시점에 가상 함수를 포함하는 **각 클래스마다 하나의 가상 테이블(`vtable`)이 생성**됨
+  2. 같은 클래스의 모든 객체는 하나의 가상 테이블을 공유함(**각 객체마다 테이블이 생성되는 것이 아님**)
+  3. 런타임 시 각 객체는 내부에 가상 포인터(`vptr`)를 포함한 채 실체화됨
+  4. 객체의 가상 포인터는 해당 객체의 클래스에 해당하는 가상 테이블을 가리킴
 
 ---
 
@@ -230,21 +235,20 @@ Derived::Print
 ### 가상 생성자와 가상 소멸자
 
 - **생성자는 가상화할 수 없음**
-  1. **생성자는 클래스마다 이름이 다르다.**
-      - 함수 시그니처 불일치로 오버라이드 자체가 불가능
-      - 생성자 간 가상 함수 테이블을 통한 동적 연결 구조가 존재하지 않음
-  2. **가상 함수 메커니즘은 완전히 생성된 객체를 전제로 한다.**
-      - 생성자는 객체를 생성하는 함수이며, 객체가 아직 존재하지 않은 상태
-      - 동적 바인딩을 하기 위해서는 객체의 가상 포인터를 사용해야 하지만, 객체는 아직 준비되지 않은 상태
-- **소멸자는 가상화 가능하며, 다형성 클래스에서는 필수**
-  1. **소멸자는 이름이 달라도 가상화가 가능하다.**
-      - 각 클래스의 소멸자는 객체 소멸 시점에 자동으로 호출되는 유일한 함수
-      - 이름이 다르지만 "소멸 작업"이라는 동일한 목적을 가지는 특별한 함수이므로, 가상 함수 메커니즘으로 연결 가능
-      - 소멸 시점에는 객체와 가상 포인터가 여전히 유효하므로 동적 바인딩 가능
-  2. **다형성 사용 시 가상 소멸자는 필수다.**
-      - 가상 함수를 하나라도 가진 클래스는 반드시 가상 소멸자를 선언해야 함
-      - 가상 소멸자를 사용하지 않으면, 기반 클래스 포인터로 파생 클래스 객체 삭제 시 **항상 기반 클래스 소멸자만 호출됨**
-        - 이로 인해 파생 클래스에서 할당한 자원이 해제되지 않아 **메모리 누수 발생**
+  1. **생성자는 클래스마다 이름이 다름**
+     - 함수 시그니처 불일치로 오버라이딩 자체가 불가능
+     - 생성자 간 가상 함수 테이블을 통한 동적 연결 구조가 존재하지 않음
+  2. **가상 함수 메커니즘은 완전히 생성된 객체를 전제로 함**
+     - 생성자는 객체를 생성하는 함수이며, 객체가 아직 존재하지 않은 상태
+     - 동적 바인딩을 하기 위해서는 객체의 가상 포인터를 사용해야 하지만, 객체는 아직 준비되지 않은 상태
+- **소멸자는 가상화 가능하며, 기반 포인터로 삭제할 클래스에서는 필수**
+  1. **소멸자는 이름이 달라도 가상화가 가능함**
+     - 각 클래스의 소멸자는 객체 소멸 시점에 자동으로 호출되는 유일한 함수
+     - 이름이 다르지만 "소멸 작업"이라는 동일한 목적을 가지는 특별한 함수이므로, 가상 함수 메커니즘으로 연결 가능
+     - 소멸 시점에는 객체와 가상 포인터가 여전히 유효하므로 동적 바인딩 가능
+  2. **기반 포인터를 통한 삭제 시 가상 소멸자가 필요함**
+     - 비가상 소멸자를 가진 기반 클래스 포인터로 파생 객체를 삭제하면 미정의 동작 발생
+     - 다형적 삭제를 허용하지 않는 기반 클래스는 소멸자를 `protected` 비가상으로 둘 수 있음
 
 ---
 
@@ -272,9 +276,8 @@ Derived::Print
 
 ## 다형성 (Cont'd - 16)
 
-[//]: # (INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 4 --to 18 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 23 --to 26 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 4 --to 18 --no-comment"
+[//]: # "INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 23 --to 25 --no-comment"
 
 ---
 
@@ -292,9 +295,8 @@ Derived::Print
 
 ## 다형성 (Cont'd - 18)
 
-[//]: # (INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 4 --to 18 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/06/src/02_polymorphism.cc --from 23 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/03_polymorphism.cc --from 4 --to 18 --no-comment"
+[//]: # "INCLUDE: ./cpp/06/src/03_polymorphism.cc --from 23 --to 25 --no-comment"
 
 ---
 
@@ -302,11 +304,11 @@ Derived::Print
 
 ### 다형성을 사용하는 상황에서 가상 소멸자를 사용한 예시
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/06/src/poly/Makefile --reference"
 
 - `person.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/person.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/poly/person.hpp"
 
 ---
 
@@ -314,7 +316,7 @@ Derived::Print
 
 - `person.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/person.cc)
+[//]: # "INCLUDE: ./cpp/06/src/poly/person.cc"
 
 ---
 
@@ -322,7 +324,7 @@ Derived::Print
 
 - `student.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/student.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/poly/student.hpp"
 
 ---
 
@@ -330,7 +332,7 @@ Derived::Print
 
 - `student.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/student.cc)
+[//]: # "INCLUDE: ./cpp/06/src/poly/student.cc"
 
 ---
 
@@ -338,7 +340,7 @@ Derived::Print
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/poly/main.cc)
+[//]: # "INCLUDE: ./cpp/06/src/poly/main.cc"
 
 ---
 
@@ -346,32 +348,33 @@ Derived::Print
 
 - 런타임 시점에 객체의 실제 타입을 확인해야 하는 경우가 있음:
   - 다형성을 사용하는 복잡한 프로그램
-  - 특정 형에 따라 다른 처리를 해야 할 때
-- C++은 `<typeinfo>` 헤더를 통해 **런타임 타입 정보(RTTI)를 얻을 수 있는 기능을 제공**함
-  - `typeid` 연산자: 표현식의 타입 정보를 반환하는 연산자, 평가 결과는 `type_info` 타입
+  - 특정 타입에 따라 다른 처리를 해야 할 때
+- C++는 `<typeinfo>` 헤더를 통해 **런타임 타입 정보(RTTI)를 얻을 수 있는 기능을 제공**함
+  - `typeid` 연산자: 표현식의 타입 정보를 반환하는 연산자, 평가 결과는 `std::type_info` 타입의 객체
 
-[//]: # (INCLUDE: ./cpp/06/src/04_rtti.cc --to 13)
+[//]: # "INCLUDE: ./cpp/06/src/04_rtti.cc --to 13"
 
 ---
 
 ## 런타임 타입 정보 (RTTI, Run-Time Type Information) (Cont'd)
 
-[//]: # (INCLUDE: ./cpp/06/src/04_rtti.cc --from 15)
+[//]: # "INCLUDE: ./cpp/06/src/04_rtti.cc --from 15"
 
 ---
 
 ## 타입 변환 (Type Casting)
 
-- C++에서의 타입 변환 방법은 4가지(강한 타입 변환 규칙, explicit casting rules)
+- C++의 명시적 타입 변환 연산자는 4가지(`static_cast`, `reinterpret_cast`, `const_cast`, `dynamic_cast`)
+  - C 스타일 캐스트 `(T)`는 어떤 변환이 적용되는지 드러나지 않으므로 지양
 
 ### `static_cast`
 
 - 컴파일 시점에 수행되는 타입 변환
 - 다양한 타입 변환을 수행할 수 있으며, 컴파일 시점에 변환 가능성을 검사함
 - 완전히 무관한 타입 간의 변환(e.g., `int*` → `float*`)은 컴파일 오류
-- **객체의 값이 변경됨**(메모리에 있는 객체의 비트 패턴이 수정됨)
+- 변환 결과로 새 값을 만들며 원본 객체 자체를 수정하지 않음
 
-[//]: # (INCLUDE: ./cpp/06/src/_snippet.cc --from 41 --to 48 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/_snippet.cc --from 41 --to 48 --no-comment"
 
 ---
 
@@ -380,10 +383,10 @@ Derived::Print
 ### `reinterpret_cast`
 
 - 컴파일 시점에 수행되는 타입 변환
-- **객체의 값을 변경하지 않고** 해당 객체의 평가 방법만 변경하며, 주로 제네릭 포인터(`void*`)의 평가 방법을 지정할 때 활용
-  - 인접한 메모리 영역을 침범할 수 있음
+- 포인터나 정수의 비트 표현을 저수준으로 재해석할 때 사용
+- 결과 포인터를 잘못 간접 참조하면 정렬이나 별칭 규칙 위반으로 미정의 동작이 발생할 수 있음
 
-[//]: # (INCLUDE: ./cpp/06/src/_snippet.cc --from 54 --to 68 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/_snippet.cc --from 54 --to 68 --no-comment"
 
 ---
 
@@ -394,9 +397,9 @@ Derived::Print
 - 컴파일 시점에 수행되는 타입 변환
 - 객체의 상수성(`const`)이나 휘발성(`volatile`)을 제거한 타입으로 변환
 - 원본 객체가 상수성이나 휘발성을 갖고 있을 때, `const_cast`로 해당 특성을 제거한 후 **해당 객체를 수정하지 말 것**
-  - **정의되지 않은 동작**
+  - **미정의 동작**
 
-[//]: # (INCLUDE: ./cpp/06/src/_snippet.cc --from 79 --to 90 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/_snippet.cc --from 79 --to 90 --no-comment"
 
 ---
 
@@ -404,22 +407,18 @@ Derived::Print
 
 ### `dynamic_cast`
 
-- 런타임 시점에 수행되는 타입 변환
-- **다운 캐스팅**을 명시적으로 수행할 때 사용
+- 다형적 기반 클래스(가상 함수를 하나 이상 가진 클래스)의 포인터·참조를 런타임에 검사해 변환
+- 포인터 변환 실패 시 `nullptr`, 참조 변환 실패 시 `std::bad_cast` 발생
 
 #### 다운 캐스팅 (Downcasting)
 
-- 런타임 시점에 `dynamic_cast`를 통해 기반 클래스 포인터 또는 참조를 파생 클래스 포인터 또는 참조로 변환
-  - 범위를 기반 클래스에서 파생 클래스로 확장하여, 파생 클래스 고유 멤버 접근 가능
-- **다형성 환경에서 객체가 특정 파생 클래스 타입인지 확인하고 접근할 때 사용**
-- 잘못된 변환 시 실패 가능하므로, **명시적 타입 변환 필요**
+- 기반 클래스 포인터·참조를 파생 클래스 포인터·참조로 명시적 변환
+- 실제 객체의 파생 타입을 확인한 뒤 파생 클래스 고유 멤버에 접근
 
 #### 업 캐스팅 (Upcasting)
 
-- 컴파일 타임에 타입 파생 클래스 포인터(또는 참조)를 기반 클래스 포인터(또는 참조)로 변환
-  - 범위를 파생 클래스에서 기반 클래스로 축소하여, 기반 클래스 멤버만 접근 가능
-- **기반 클래스의 공통 인터페이스를 통한 다형성 구현**
-- 모든 파생 클래스는 기반 클래스를 포함해 항상 안전하므로, **암묵적 타입 변환 허용**
+- 파생 클래스 포인터·참조를 기반 클래스 포인터·참조로 암묵적 변환
+- 기반 클래스의 공통 인터페이스를 통한 다형성 구현
 
 ---
 
@@ -427,7 +426,7 @@ Derived::Print
 
 ### 암묵적 업 캐스팅 - 다형성
 
-[//]: # (INCLUDE: ./cpp/06/src/05_upcasting.cc)
+[//]: # "INCLUDE: ./cpp/06/src/05_upcasting.cc"
 
 ---
 
@@ -435,7 +434,7 @@ Derived::Print
 
 ### `dynamic_cast`를 사용한 명시적 다운 캐스팅 - 올바른 변환
 
-[//]: # (INCLUDE: ./cpp/06/src/06_downcasting.cc)
+[//]: # "INCLUDE: ./cpp/06/src/06_downcasting.cc"
 
 ---
 
@@ -443,29 +442,29 @@ Derived::Print
 
 ### `dynamic_cast`를 사용한 명시적 다운 캐스팅 - 잘못된 변환
 
-[//]: # (INCLUDE: ./cpp/06/src/07_downcasting_failure.cc)
+[//]: # "INCLUDE: ./cpp/06/src/07_downcasting_failure.cc"
 
 ---
 
 ## 추상 클래스 (Abstract Classes)
 
- 추상 클래스는 이를 상속받는 모든 클래스에게 **특정 멤버 함수의 구현을 강제할 수 있음**
+- 추상 클래스는 이를 상속하는 클래스에 **특정 멤버 함수의 구현을 요구할 수 있음**
 
 ### 순수 가상 함수 (Pure Virtual Functions)
 
 - 구현이 없는 특별한 가상 함수로, 파생 클래스가 반드시 구현(오버라이딩)해야 하는 함수
 - 순수 가상 함수가 하나라도 포함된 클래스는 **추상 클래스**가 됨
- 컴파일 타임에 파생 클래스 포인터(또는 참조)를 기반 클래스 포인터(또는 참조)로 변환
-  - 추상 클래스를 상속한 파생 클래스는 **상속된 순수 가상 함수를 모두 구현**해야 파생 클래스 객체 실체화가 가능함
+- 추상 클래스를 상속한 파생 클래스는 **상속된 순수 가상 함수를 모두 구현**해야 객체 생성 가능
 - 메서드에 순수 가상 지정자(pure virtual specifier) 구문을 사용하면 해당 메서드는 순수 가상 함수가 됨
 
-[//]: # (INCLUDE: ./cpp/06/src/08_pure_virtual.cc)
+[//]: # "INCLUDE: ./cpp/06/src/08_pure_virtual.cc"
 
 ---
 
 ## 인터페이스 (Interfaces)
 
 - **클래스의 모든 멤버 함수가 순수 가상 함수인 특수한 추상 클래스**
+  - C++에는 `interface` 키워드가 없으므로 추상 클래스로 표현
   - 일반적으로 가상 소멸자만 구현부를 가지며, 데이터 멤버는 포함하지 않거나 최소한만 포함
   - **가상 소멸자는 기반 포인터를 통한 다형적 삭제 시 안전성을 보장하기 위해 필수**
 - 상속하는 클래스에게 표준화된 공통 인터페이스(청사진)를 제공하기 위해 사용
@@ -496,11 +495,11 @@ Derived::Print
 
 ### 인터페이스 예시
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/06/src/interface/Makefile --reference"
 
 - `shape.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/shape.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/shape.hpp"
 
 ---
 
@@ -508,7 +507,7 @@ Derived::Print
 
 - `square.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/square.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/square.hpp"
 
 ---
 
@@ -516,7 +515,7 @@ Derived::Print
 
 - `square.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/square.cc)
+[//]: # "INCLUDE: ./cpp/06/src/interface/square.cc"
 
 ---
 
@@ -524,7 +523,7 @@ Derived::Print
 
 - `rectangle.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/rectangle.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/rectangle.hpp"
 
 ---
 
@@ -532,7 +531,7 @@ Derived::Print
 
 - `rectangle.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/rectangle.cc)
+[//]: # "INCLUDE: ./cpp/06/src/interface/rectangle.cc"
 
 ---
 
@@ -540,7 +539,7 @@ Derived::Print
 
 - `triangle.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/triangle.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/triangle.hpp"
 
 ---
 
@@ -548,13 +547,13 @@ Derived::Print
 
 - `triangle.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/triangle.cc --to 20)
+[//]: # "INCLUDE: ./cpp/06/src/interface/triangle.cc --to 20"
 
 ---
 
 ## 인터페이스 (Interfaces) (Cont'd - 9)
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/triangle.cc --from 22)
+[//]: # "INCLUDE: ./cpp/06/src/interface/triangle.cc --from 22"
 
 ---
 
@@ -562,7 +561,7 @@ Derived::Print
 
 - `circle.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/circle.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/circle.hpp"
 
 ---
 
@@ -570,7 +569,7 @@ Derived::Print
 
 - `circle.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/circle.cc)
+[//]: # "INCLUDE: ./cpp/06/src/interface/circle.cc"
 
 ---
 
@@ -578,7 +577,7 @@ Derived::Print
 
 - `ellipse.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/ellipse.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/interface/ellipse.hpp"
 
 ---
 
@@ -586,7 +585,7 @@ Derived::Print
 
 - `ellipse.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/ellipse.cc)
+[//]: # "INCLUDE: ./cpp/06/src/interface/ellipse.cc"
 
 ---
 
@@ -594,13 +593,13 @@ Derived::Print
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/main.cc --to 18)
+[//]: # "INCLUDE: ./cpp/06/src/interface/main.cc --to 18"
 
 ---
 
 ## 인터페이스 (Interfaces) (Cont'd - 15)
 
-[//]: # (INCLUDE: ./cpp/06/src/interface/main.cc --from 20)
+[//]: # "INCLUDE: ./cpp/06/src/interface/main.cc --from 20"
 
 ---
 
@@ -610,9 +609,9 @@ Derived::Print
 
 - 상속 형태가 다이아몬드 상속(diamond inheritance)일 경우 **기반 클래스 내용이 중복 상속될 수 있음**
   - 모호성(ambiguity)과 중복 데이터 문제가 발생함
-  - e.g., `Person` 기반의 `Student`, `Professor`를 상속받는 `TA`는 두 개의 `name`을 멤버로 가지게 됨
+  - e.g., `Person` 기반의 `Student`, `Professor`를 상속하는 `TA`는 두 개의 `name`을 멤버로 가지게 됨
 - 해결 방법:
-  - 가상 기반(virtual base) 클래스 사용: 다중 상속 시 공통 기본 클래스의 중복을 방지하기 위해 `virtual` 키워드로 지정한 상속 형태
+  - 가상 기반(virtual base) 클래스 사용: 다중 상속 시 공통 기반 클래스의 중복을 방지하기 위해 `virtual` 키워드로 지정한 상속 형태
   - 믹스인 클래스(mixin class) 패턴 사용
 
 ---
@@ -624,10 +623,10 @@ Derived::Print
 ![center](img/11-Figure_12_9.png)
 
 - `virtual` 키워드를 사용해 상속하면 클래스 객체 생성 과정이 변경됨:
-  1. 가상 기반 클래스의 멤버를 먼저 생성한다(단 한 번만).
-  2. 나머지 클래스들의 멤버를 생성한다.
+  1. 가상 기반 클래스의 멤버를 먼저 생성함(단 한 번만)
+  2. 나머지 클래스들의 멤버를 생성함
   - 최종 파생 클래스 내에서 가상 기반 클래스의 멤버는 **중복되지 않음**
-- 가상 기반 클래스는 가상 기반 포인터(`vbptr`)와 가상 기반 테이블(`vbtable`)을 사용하여 구현
+- 가상 기반의 메모리 배치와 접근 방식은 컴파일러 ABI에 따라 다름
 
 ---
 
@@ -635,18 +634,15 @@ Derived::Print
 
 ### 메모리 레이아웃을 통한 가상 상속 메커니즘 설명
 
-- **전제 조건**
-
-> Integer size : 2 bytes
-> Pointer size : 2 bytes
-> Endian       : Little endian(최하위 바이트 먼저 저장)
+- **특정 ABI를 단순화한 개념 예시이며 C++ 표준이 보장하는 배치가 아님**
+- **전제 조건**: 정수·포인터 2바이트, 리틀 엔디언
 
 ### 1-1. `Base` 클래스
 
-[//]: # (INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 2 --to 8 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 2 --to 8 --no-comment"
 
 - `Base` 클래스는 가상 함수를 가지므로 `vptr`이 객체의 시작 부분에 위치
-  - `vptr`은 `vtable` (0x2000)을 가리키며, `vtable`에는 `Base::FuncBase()`의 구현이 저장됨
+  - `vptr`은 `vtable`(0x2000)을 가리키며, `vtable`에는 `Base::FuncBase()`의 구현이 저장됨
 - 멤버 변수 `value`는 `vptr` 다음에 위치
 
 ---
@@ -669,7 +665,7 @@ Derived::Print
 
 ### 2-1. `Derived1` 클래스
 
-[//]: # (INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 12 --to 16 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 12 --to 16 --no-comment"
 
 - `virtual` 키워드로 `Base`를 상속하면 **두 개의 포인터**가 생성됨:
   - `vptr_Derived1`: `Derived1` 자신의 가상 함수 테이블을 가리킴
@@ -701,9 +697,9 @@ Derived::Print
 ```
 
 - `Derived1` 객체에서 `value` 접근 과정:
-  1. `Derived1`은 가상 기반과 가상 함수를 사용하므로, `this` 포인터(`vptr`)의 다음 요소(`vbptr`)를 간접 참조해 가상 기반 테이블(`vbtable`)에 접근한다.
-  2. `this` 포인터에 가상 기반 테이블의 오프셋(+4)을 더한다.
-  3. `Base`는 가상 함수를 사용하므로, `this + 4` (`Base`의 `vptr`)의 다음 요소에 접근한다.
+  1. `Derived1`은 가상 기반과 가상 함수를 사용하므로, `this` 포인터(`vptr`)의 다음 요소(`vbptr`)를 간접 참조해 가상 기반 테이블(`vbtable`)에 접근함
+  2. `this` 포인터에 가상 기반 테이블의 오프셋(+4)을 더함
+  3. `Base`는 가상 함수를 사용하므로, `this + 4` (`Base`의 `vptr`)의 다음 요소에 접근함
 
 ---
 
@@ -711,7 +707,7 @@ Derived::Print
 
 ### 3-1. `Derived2` 클래스
 
-[//]: # (INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 20 --to 23 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 20 --to 23 --no-comment"
 
 - `Derived1`과 동일한 구조를 가짐
 - `Derived2`는 `FuncBase()`를 **오버라이딩하지 않았으므로** `vtable`에는 `Base`의 **원래 구현 주소**가 저장됨
@@ -739,9 +735,9 @@ Derived::Print
 ```
 
 - `Derived2` 객체에서 `value` 접근 과정:
-  1. `Derived2`는 가상 기반과 가상 함수를 사용하므로, `this` 포인터(`vptr`)의 다음 요소(`vbptr`)를 간접 참조해 가상 기반 테이블(`vbtable`)에 접근한다.
-  2. `this` 포인터에 가상 기반 테이블의 오프셋(+4)을 더한다.
-  3. `Base`는 가상 함수를 사용하므로, `this + 4` (`Base`의 `vptr`)의 다음 요소에 접근한다.
+  1. `Derived2`는 가상 기반과 가상 함수를 사용하므로, `this` 포인터(`vptr`)의 다음 요소(`vbptr`)를 간접 참조해 가상 기반 테이블(`vbtable`)에 접근함
+  2. `this` 포인터에 가상 기반 테이블의 오프셋(+4)을 더함
+  3. `Base`는 가상 함수를 사용하므로, `this + 4` (`Base`의 `vptr`)의 다음 요소에 접근함
 
 ---
 
@@ -749,7 +745,7 @@ Derived::Print
 
 ### 4-1. `MostDerived` 클래스
 
-[//]: # (INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 27 --to 32 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 27 --to 32 --no-comment"
 
 - `Derived1`과 `Derived2`가 모두 `Base`를 가상 상속했으므로, `Base` 서브객체는 `MostDerived` 내에 **단 한 번** 존재
   - `Base` 서브객체는 객체의 가장 끝 부분(0x1308)에 배치됨
@@ -806,19 +802,19 @@ Derived::Print
 
 ### `MostDerived` 객체 바인딩 과정
 
-[//]: # (INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 74 --to 94 --no-comment)
+[//]: # "INCLUDE: ./cpp/06/src/09_virtual_base.cc --from 74 --to 94 --no-comment"
 
 ---
 
 ## 다중 상속 (Multiple Inheritance) (Cont'd - 12)
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/Makefile --reference)
-
 ### 가상 기반 예시
+
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/Makefile --reference"
 
 - `person.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/person.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/person.hpp"
 
 ---
 
@@ -826,7 +822,7 @@ Derived::Print
 
 - `person.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/person.cc)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/person.cc"
 
 ---
 
@@ -834,7 +830,7 @@ Derived::Print
 
 - `student.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/student.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/student.hpp"
 
 ---
 
@@ -842,7 +838,7 @@ Derived::Print
 
 - `student.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/student.cc)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/student.cc"
 
 ---
 
@@ -850,7 +846,7 @@ Derived::Print
 
 - `professor.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/professor.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/professor.hpp"
 
 ---
 
@@ -858,7 +854,7 @@ Derived::Print
 
 - `professor.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/professor.cc)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/professor.cc"
 
 ---
 
@@ -866,7 +862,7 @@ Derived::Print
 
 - `ta.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/ta.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/ta.hpp"
 
 ---
 
@@ -874,7 +870,7 @@ Derived::Print
 
 - `ta.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/ta.cc)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/ta.cc"
 
 ---
 
@@ -882,7 +878,7 @@ Derived::Print
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/virtual_base/main.cc)
+[//]: # "INCLUDE: ./cpp/06/src/virtual_base/main.cc"
 
 ---
 
@@ -899,11 +895,11 @@ Derived::Print
 
 ## 다중 상속 (Multiple Inheritance) (Cont'd - 22)
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/Makefile --reference"
 
 - `stdtype.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/stdtype.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/stdtype.hpp"
 
 ---
 
@@ -911,7 +907,7 @@ Derived::Print
 
 - `prftype.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/prftype.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/prftype.hpp"
 
 ---
 
@@ -919,7 +915,7 @@ Derived::Print
 
 - `person.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/person.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/person.hpp"
 
 ---
 
@@ -927,7 +923,7 @@ Derived::Print
 
 - `person.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/person.cc)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/person.cc"
 
 ---
 
@@ -935,7 +931,7 @@ Derived::Print
 
 - `student.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/student.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/student.hpp"
 
 ---
 
@@ -943,7 +939,7 @@ Derived::Print
 
 - `student.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/student.cc)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/student.cc"
 
 ---
 
@@ -951,7 +947,7 @@ Derived::Print
 
 - `professor.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/professor.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/professor.hpp"
 
 ---
 
@@ -959,7 +955,7 @@ Derived::Print
 
 - `professor.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/professor.cc)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/professor.cc"
 
 ---
 
@@ -967,7 +963,7 @@ Derived::Print
 
 - `ta.hpp`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/ta.hpp)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/ta.hpp"
 
 ---
 
@@ -975,7 +971,7 @@ Derived::Print
 
 - `ta.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/ta.cc)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/ta.cc"
 
 ---
 
@@ -983,4 +979,17 @@ Derived::Print
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/06/src/mixin/main.cc)
+[//]: # "INCLUDE: ./cpp/06/src/mixin/main.cc"
+
+---
+
+## 참고 자료 (References)
+
+- C++ Programming: An Object-Oriented Approach (Forouzan & Gilberg, 2019) §12 — "Polymorphism and Other Issues"
+- C++14 (ISO/IEC 14882:2014) §5.2.7 — "Dynamic cast"
+- C++14 (ISO/IEC 14882:2014) §5.2.8 — "Type identification"
+- C++14 (ISO/IEC 14882:2014) §5.3.5 — "Delete"
+- C++14 (ISO/IEC 14882:2014) §10.1 — "Multiple base classes"
+- C++14 (ISO/IEC 14882:2014) §10.3 — "Virtual functions"
+- C++14 (ISO/IEC 14882:2014) §10.4 — "Abstract classes"
+- **Itanium C++ ABI**: [https://itanium-cxx-abi.github.io/cxx-abi/abi.html](https://itanium-cxx-abi.github.io/cxx-abi/abi.html)

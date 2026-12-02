@@ -1,4 +1,5 @@
 <!-- _class: lead -->
+
 # 객체지향프로그래밍
 
 ## 이동 의미론 (Move Semantics)
@@ -14,7 +15,7 @@
   - 매개변수 생성자(parameterized constructor)
   - 복사 생성자(copy constructor)
   - **이동 생성자(move constructor)**
-- 클래스 내에 이동 생성자가 구현되어 있지 않다면 컴파일러가 암묵적으로 생성함
+- 복사 연산이나 소멸자 등을 사용자 선언하지 않은 조건에서 컴파일러가 이동 생성자를 암묵적으로 선언할 수 있음
 - *lvalue*로부터 이동 생성자를 호출하기 위해서는 `std::move` 함수를 사용해야 함
   - `<utility>` 헤더 파일 필요
 
@@ -26,7 +27,8 @@
 
 ### 이동 생성자의 도입
 
-- **객체의 소유권만을 이전하는 생성자**로, 복사가 불필요한 상황에서 활용됨
+- **원본 객체가 소유한 자원(e.g., 힙 메모리)의 소유권을 새 객체로 이동하는 생성자**
+  - 자원을 새로 할당하고 복사하는 대신 포인터만 넘겨받으므로 복사 비용이 없음
 
 ---
 
@@ -34,7 +36,7 @@
 
 ### 이동 생성자 구현
 
-[//]: # (INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 16 --to 19 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 16 --to 19 --no-comment"
 
 - 매개변수 `other`는 소유권을 **넘겨주는** 객체이며, 생성자를 호출한 호스트 객체가 소유권을 **넘겨받음**
   - 객체의 소유권만 전달한 것이지, **객체가 소멸된 것은 아님**
@@ -42,7 +44,7 @@
 
 ### 이동 생성자 호출
 
-[//]: # (INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 30 --to 30 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 30 --to 30 --no-comment"
 
 ---
 
@@ -50,13 +52,13 @@
 
 - 복사 생성자로 새로운 객체를 생성하는 예제
 
-[//]: # (INCLUDE: ./cpp/11/src/00_move_ctor1.cc --to 13 --from 15 --to 18 --from 20 --to 20)
+[//]: # "INCLUDE: ./cpp/11/src/00_move_ctor1.cc --to 13 --from 15 --to 18 --from 20 --to 20"
 
 ---
 
 ## 이동 생성자 (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/11/src/00_move_ctor1.cc --from 22)
+[//]: # "INCLUDE: ./cpp/11/src/00_move_ctor1.cc --from 22"
 
 ---
 
@@ -64,23 +66,22 @@
 
 - **이동 생성자**로 새로운 객체를 생성하는 예제
 
-[//]: # (INCLUDE: ./cpp/11/src/01_move_ctor2.cc --to 14 --from 16 --to 19 --from 21 --to 21)
+[//]: # "INCLUDE: ./cpp/11/src/01_move_ctor2.cc --to 14 --from 16 --to 19 --from 21 --to 21"
 
 ---
 
 ## 이동 생성자 (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 23 --to 28 --from 30 --to 30 --from 32)
+[//]: # "INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 23 --to 28 --from 30 --to 30 --from 32"
 
 ---
 
 ## 이동 생성자 (Cont'd - 6)
 
-### 좌측값 참조 (`&`, *lvalue* Reference)와 우측값 참조 (`&&`, *rvalue* Reference)
+### *lvalue Reference* (`&`)와 *rvalue Reference* (`&&`)
 
-[//]: # (INCLUDE: ./cpp/11/src/02_reference.cc --from 3 --to 5 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/11/src/02_reference.cc --from 11 --to 12 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/02_reference.cc --from 3 --to 5 --no-comment"
+[//]: # "INCLUDE: ./cpp/11/src/02_reference.cc --from 11 --to 12 --no-comment"
 
 - *lvalue reference*는 실체화된 객체의 별명
 - *rvalue reference*는 **임시 객체 또는 리터럴**의 별명
@@ -97,25 +98,31 @@
 - 복사 생성자는 예외가 발생해도 안전함
   - 원본 객체는 생성자 안에서 **읽기 전용**이며, 예외가 발생하더라도 원본 객체는 아무런 영향을 받지 않고 보존됨
 
-[//]: # (INCLUDE: ./cpp/11/src/00_move_ctor1.cc --from 15 --to 18 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/00_move_ctor1.cc --from 15 --to 18 --no-comment"
 
 - **이동 생성자는 예외를 발생시키지 않아야 함**
-  - 원본 객체의 자원 소유권을 이전하는 과정에서 **원본 객체의 상태가 변함**
+  - 원본 객체의 자원 소유권을 이동하는 과정에서 **원본 객체의 상태가 변함**
   - 예외가 발생하면 원본 객체를 초기 상태로 되돌리지 못할 수 있음
+  - `std::vector`는 재할당 시 이동 생성자가 `noexcept`가 아니고 복사가 가능하면 이동 대신 복사를 사용함
 
-[//]: # (INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 16 --to 19 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/01_move_ctor2.cc --from 16 --to 19 --no-comment"
 
 ---
 
-## 우측값으로의 타입 변환 (Casting To *rvalue*)
+## *rvalue*로의 타입 변환 (Casting to *rvalue*)
 
-### [`std::move`](https://en.cppreference.com/w/cpp/utility/move.html)
+### `std::move`
 
 ![w:501 center](img/00-image.png)
 
-- `<utility>` 헤더에 정의되어 있는 함수로, **인자가 이동될 수 있도록 *rvalue* 참조로 타입 변환**
+- `<utility>` 헤더에 정의되어 있는 함수로, **전달인자가 이동될 수 있도록 *rvalue reference*로 타입 변환**
+  - `std::move` 자체는 아무것도 이동하지 않으며, 실제 이동은 이동 생성자나 이동 대입 연산자가 수행
 
-[//]: # (INCLUDE: ./cpp/11/src/03_move.cc --from 7 --to 15 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/03_move.cc --from 7 --to 15 --no-comment"
+
+---
+
+## *rvalue*로의 타입 변환 (Casting to *rvalue*) (Cont'd)
 
 - 별도 규정이 없다면, 이동(move)된 표준 라이브러리 객체는 **유효하지만 지정되지 않은(valid but unspecified) 상태**가 됨
   - 객체 내부 값은 알 수 없지만, 클래스 불변식(class invariant)은 유지됨
@@ -143,7 +150,7 @@
   - 주소 연산자(`&`)를 통해 메모리 주소를 취할 수 있음
   - e.g., 변수 이름, *lvalue reference*를 반환하는 함수 호출, 문자열 리터럴
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 6 --to 8 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 6 --to 8 --no-comment"
 
 ---
 
@@ -155,9 +162,8 @@
   - 초기화하는 값 또는 임시적인 계산 결과
   - e.g., 문자열을 제외한 리터럴(`10`, `nullptr`, `true`), 반환 타입이 참조가 아닌 함수 호출
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 15 --to 17 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 22 --to 22 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 15 --to 17 --no-comment"
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 22 --to 22 --no-comment"
 
 ### *xvalue* (eXpiring Value)
 
@@ -177,7 +183,7 @@
 ### *rvalue* (Right Value)
 
 - *prvalue* + *xvalue*
-- **이동 시킬 수 있는(moveable) 상태**로, 이동 생성자나 이동 대입 연산자의 인자가 될 수 있음
+- **이동시킬 수 있는(moveable) 상태**로, 이동 생성자나 이동 대입 연산자의 전달인자가 될 수 있음
 
 ---
 
@@ -185,21 +191,21 @@
 
 ### *xvalue*가 *glvalue*로서 동작하는 경우
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 32 --to 37 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 32 --to 37 --no-comment"
 
 ### *xvalue*가 *rvalue*로서 동작하는 경우
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 43 --to 45 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 43 --to 45 --no-comment"
 
 ---
 
 ## C++ 값 범주 (Value Categories) (Cont'd - 5)
 
-### *xvalue* 사용 시 주의사항: 이름이 있는 우측값 참조
+### *xvalue* 사용 시 주의사항: 이름이 있는 *rvalue Reference*
 
 > 이름이 있는 *rvalue reference*(named rvalue reference)는 *lvalue*로 평가된다.
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 52 --to 60 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 52 --to 60 --no-comment"
 
 - 컴파일 오류 없이 **조용히 복사 생성자를 호출**하여 성능 저하를 야기하는 형태
 - **식별자가 있는 객체는 함부로 자원을 뺏기지 않도록 *lvalue*로 보호됨**
@@ -211,11 +217,11 @@
 
 - 이름이 있는 *rvalue reference*는 `std::move`를 사용해 값 범주를 *lvalue*에서 *xvalue*로 바꾸어 **이동 가능성**을 명시해야 함
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 64 --to 71 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 64 --to 71 --no-comment"
 
-### 이름이 있는 우측값 참조를 *lvalue*로 간주하는 이유
+### 이름이 있는 *rvalue Reference*를 *lvalue*로 간주하는 이유
 
-[//]: # (INCLUDE: ./cpp/11/src/04_value_categories.cc --from 82 --to 88 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/04_value_categories.cc --from 82 --to 88 --no-comment"
 
 ---
 
@@ -248,11 +254,11 @@
 
 ## 이동 대입 연산자 (Cont'd - 1)
 
-[//]: # (INCLUDE: ./cpp/11/src/move/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/11/src/move/Makefile --reference"
 
 - `my_class.hpp`
 
-[//]: # (INCLUDE: ./cpp/11/src/move/my_class.hpp)
+[//]: # "INCLUDE: ./cpp/11/src/move/my_class.hpp"
 
 ---
 
@@ -260,13 +266,13 @@
 
 - `my_class.cc`
 
-[//]: # (INCLUDE: ./cpp/11/src/move/my_class.cc --to 20)
+[//]: # "INCLUDE: ./cpp/11/src/move/my_class.cc --to 20"
 
 ---
 
 ## 이동 대입 연산자 (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/11/src/move/my_class.cc --from 21)
+[//]: # "INCLUDE: ./cpp/11/src/move/my_class.cc --from 21"
 
 ---
 
@@ -274,41 +280,39 @@
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/11/src/move/main.cc)
+[//]: # "INCLUDE: ./cpp/11/src/move/main.cc"
 
 ---
 
 ## 이동 대입 연산자 (Cont'd - 5)
 
-### Copy And Swap Idiom
+### Copy-and-Swap Idiom
 
 #### 현재 코드 (고전적 방식)
 
-- `operator=` 내부에서 `if (this != &other)`로 자기 대입 검사를 수행해야 함
-- 명시적으로 자원을 할당하거나 소멸해야 함
+- 자기 대입 검사(`if (this != &other)`)와 명시적 자원 관리 필요
 - **복사 대입과 이동 대입을 별도 구현**해야 하므로 유지보수 비용 증가
 - 메모리 할당 실패 시 **원본 객체가 이미 삭제**되어 복구가 어려움
 
-#### Copy And Swap 방식
+#### Copy-and-Swap 방식
 
-- **단일 대입 연산자로 복사와 이동 모두 처리**
-  - 코드 중복 제거 및 유지보수성 향상
+- **단일 대입 연산자로 복사와 이동을 처리**해 코드 중복 제거
 - 대입 연산 시 매개변수로 **복사본(call-by-value)을 전달**받음
   - **자기 대입 검사(`if (this != &other)`) 불필요**
   - 예외가 발생해도 원본 객체는 **이전 상태 유지**
   - 자원 할당과 소멸이 **자동**으로 이루어짐(RAII, Resource Acquisition Is Initialization)
 - 강한 예외 안전성(strong exception safety) 보장
-  - `std::swap` 함수를 사용하여 두 객체 간 멤버의 **포인터**만 교환하므로 예외 발생 없음
+  - 임시 복사본 생성이 성공한 뒤 예외를 발생시키지 않는 `swap`으로 교환할 때 보장
 
 ---
 
 ## 이동 대입 연산자 (Cont'd - 6)
 
-[//]: # (INCLUDE: ./cpp/11/src/copy_and_swap/Makefile --reference)
+[//]: # "INCLUDE: ./cpp/11/src/copy_and_swap/Makefile --reference"
 
 - `my_class.hpp`
 
-[//]: # (INCLUDE: ./cpp/11/src/copy_and_swap/my_class.hpp)
+[//]: # "INCLUDE: ./cpp/11/src/copy_and_swap/my_class.hpp"
 
 ---
 
@@ -316,13 +320,13 @@
 
 - `my_class.cc`
 
-[//]: # (INCLUDE: ./cpp/11/src/copy_and_swap/my_class.cc --to 21)
+[//]: # "INCLUDE: ./cpp/11/src/copy_and_swap/my_class.cc --to 21"
 
 ---
 
 ## 이동 대입 연산자 (Cont'd - 8)
 
-[//]: # (INCLUDE: ./cpp/11/src/copy_and_swap/my_class.cc --from 22)
+[//]: # "INCLUDE: ./cpp/11/src/copy_and_swap/my_class.cc --from 22"
 
 ---
 
@@ -330,7 +334,7 @@
 
 - `main.cc`
 
-[//]: # (INCLUDE: ./cpp/11/src/copy_and_swap/main.cc)
+[//]: # "INCLUDE: ./cpp/11/src/copy_and_swap/main.cc"
 
 ---
 
@@ -338,7 +342,7 @@
 
 - 함수로 값을 전달할 때 **불필요한 임시 객체가 생성**되어 비효율적인 동작을 하는 경우들이 존재함
 
-[//]: # (INCLUDE: ./cpp/11/src/05_my_string.cc --from 2 --to 19 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/05_my_string.cc --from 2 --to 19 --no-comment"
 
 - **완벽한 전달**을 사용하면 불필요한 임시 객체 생성을 억제해 효율적인 동작이 가능함
 
@@ -348,12 +352,12 @@
 
 - 템플릿 타입 추론 과정에서 `T&&`로 선언된 매개변수가 갖는 특별한 성질
 
-[//]: # (INCLUDE: ./cpp/11/src/06_forwarding_reference.cc --from 2 --to 6 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/06_forwarding_reference.cc --from 2 --to 6 --no-comment"
 
 - 전달 참조는 *lvalue*와 *rvalue* 모두 수용 가능
-  - 인자가 *lvalue*면 `T`는 `T&`로 추론됨
-  - 인자가 *rvalue*면 `T`는 비참조형 `T`로 추론됨(최종 `T&&`)
-- 전달 참조는 **원본 인자의 값 범주(value category) 정보를 손실 없이 보존**
+  - 전달인자가 *lvalue*면 `T`는 `T&`로 추론됨
+  - 전달인자가 *rvalue*면 `T`는 참조가 아닌 타입으로 추론됨(매개변수 타입은 `T&&`)
+- 전달 참조는 **원본 전달인자의 값 범주(value category) 정보를 손실 없이 보존**
 
 ---
 
@@ -372,7 +376,7 @@
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html)
+## 완벽한 전달 (Perfect Forwarding)
 
 - 전달 참조와 참조 붕괴 규칙, `std::forward` (`<utility>` 헤더 파일 필요)를 사용하여 구현한 함수
 
@@ -380,73 +384,86 @@
 
 ![w:524 center](img/03-image-5.png)
 
-- **인자의 값 범주와 타입을 훼손 없이 원본 그대로 전달함**
+- **전달인자의 값 범주와 타입을 훼손 없이 원본 그대로 전달함**
 - **임시 객체 생성 억제** 효과가 있음
   - 원본 그대로 전달할 수 있으므로, 중간 단계(e.g., 래퍼 함수)에서 불필요한 임시 객체 생성, 복사, 이동을 완벽히 제거
   - `const T&` 또는 pass-by-value 방식보다 효율적으로 동작
 - 임시 객체 생성 억제를 위한 **조건**을 만족해야 함
-  - 원본 인자를 전달 받는 함수 또는 객체가 전달된 인자를 처리할 수 있는 오버로딩(생성자, 연산자, etc.)을 지원해야 함
+  - 원본 전달인자를 전달받는 함수 또는 객체가 전달된 전달인자를 처리할 수 있는 오버로딩(생성자, 연산자, etc.)을 지원해야 함
   - 조건을 만족하지 않는다면 임시 객체가 생성되어 최적화가 불가함
 
-| Aspect | `std::move` | Perfect Forwarding |
-| --- | --- | --- |
-| **Conversion** | *lvalue* → *xvalue* | **Category Preservation** |
-| **Selectivity** | Explicit Choice | Automatic Processing |
-| **Purpose** | Explicit Move Intent | Prevent Attribute Loss |
+| Aspect          | `std::move`          | Perfect Forwarding        |
+| --------------- | -------------------- | ------------------------- |
+| **Conversion**  | *lvalue* → *xvalue*  | **Category Preservation** |
+| **Selectivity** | Explicit Choice      | Automatic Processing      |
+| **Purpose**     | Explicit Move Intent | Prevent Attribute Loss    |
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html) (Cont'd - 1)
+## 완벽한 전달 (Perfect Forwarding) (Cont'd - 1)
 
-### 완벽한 전달 장점 1 - 인자의 값 범주와 속성을 유지하여 전달
+### 완벽한 전달 장점 1 - 전달인자의 값 범주와 속성을 유지하여 전달
 
-[//]: # (INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 2 --to 16 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 2 --to 16 --no-comment"
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html) (Cont'd - 2)
+## 완벽한 전달 (Perfect Forwarding) (Cont'd - 2)
 
-[//]: # (INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 21 --to 22 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 21 --to 22 --no-comment"
 
 - 변수 `a`는 이름 있는 *lvalue*이고, `T`는 `int&`로 추론됨
-- 매개변수 `arg`는 이름 있는 `int&`타입 변수이므로 *lvalue*로 간주됨
+- 매개변수 `arg`는 이름 있는 `int&` 타입 변수이므로 *lvalue*로 간주됨
 - `std::forward<T>(arg)`는 참조 붕괴 규칙에 의해 `int&`가 됨
 
-[//]: # (INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 26 --to 27 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 26 --to 27 --no-comment"
 
 - 변수 `b`는 이름 있는 `const` *lvalue*이고, `T`는 `const int&`로 추론됨
-- 매개변수 `arg`는 이름 있는 `const int&`타입 변수이므로 *lvalue*로 간주됨
+- 매개변수 `arg`는 이름 있는 `const int&` 타입 변수이므로 *lvalue*로 간주됨
 - `std::forward<T>(arg)`는 참조 붕괴 규칙에 의해 `const int&`가 됨
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html) (Cont'd - 3)
+## 완벽한 전달 (Perfect Forwarding) (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 31 --to 31 --no-comment)
+[//]: # "INCLUDE: ./cpp/11/src/07_perfect_forwarding.cc --from 31 --to 31 --no-comment"
 
 - 리터럴 `30`은 **이름 없는 임시 객체** *prvalue*이고, `T`는 `int`로 추론됨
-- 매개변수 `arg`는 이름 있는 `int&&`타입 변수이지만, **이름을 가진 모든 변수는 *lvalue*로 간주됨**
-  - `int&` 타입 변수로 간주되며, *rvalue* 속성을 잃음
+- 매개변수 `arg`는 `int&&` 타입 변수이지만, **이름을 가진 변수를 사용한 식은 *lvalue*로 평가됨**
+  - 식 `arg`는 `int` 타입 *lvalue*가 되어 *rvalue* 속성을 잃음
 - `std::forward<T>(arg)`는 `int&&`가 됨
   - **`std::forward`를 사용해야 속성 손실 없이 완벽히 전달 가능**
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html) (Cont'd - 4)
+## 완벽한 전달 (Perfect Forwarding) (Cont'd - 4)
 
 ### 완벽한 전달 장점 2 - 불필요한 임시 객체 생성 억제
 
-[//]: # (INCLUDE: ./cpp/11/src/08_my_string_perfect_forwarding.cc --to 20)
+[//]: # "INCLUDE: ./cpp/11/src/08_my_string_perfect_forwarding.cc --to 20"
 
 ---
 
-## [완벽한 전달 (Perfect Forwarding)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html) (Cont'd - 5)
+## 완벽한 전달 (Perfect Forwarding) (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/11/src/08_my_string_perfect_forwarding.cc --from 21)
+[//]: # "INCLUDE: ./cpp/11/src/08_my_string_perfect_forwarding.cc --from 21"
 
-- `"Alice"`는 문자열 리터럴이며, 메모리 주소를 갖고 있는 *lvalue*
-- `SetName`의 인자로 전달하면 `T`는 `const char*&`로 추론됨
-- `name`은 `const char*& &&`에서 참조 붕괴 규칙에 의해 `const char*&`타입이 됨
-- `std::forward<T>(name)`은 참조 붕괴 규칙에 의해 `const char*&`타입이 됨
-- **`name_`은 `std::string`타입 객체이며, `operator=(const char*)` 오버로딩이 존재함**
+- `"Alice"`는 `const char[6]` 타입 문자열 리터럴이며 *lvalue*
+- `SetName`의 전달인자로 사용하면 `T`는 `const char (&)[6]`으로 추론됨
+- `name`은 참조 붕괴 후 `const char (&)[6]` 타입이 됨
+- `std::forward<T>(name)`은 배열의 *lvalue* 범주를 보존
+- **`name_`은 `std::string` 타입 객체이며, `operator=(const char*)` 오버로딩이 존재함**
 - **임시 객체 생성 없이 `name_`에 `"Alice"`를 바로 전달함**
+
+---
+
+## 참고 자료 (References)
+
+- C++14 (ISO/IEC 14882:2014) §3.10 — "Lvalues and rvalues"
+- C++14 (ISO/IEC 14882:2014) §8.3.2 — "References"
+- C++14 (ISO/IEC 14882:2014) §12.8 — "Copying and moving class objects"
+- C++14 (ISO/IEC 14882:2014) §14.8.2.1 — "Deducing template arguments from a function call"
+- C++14 (ISO/IEC 14882:2014) §17.6.5.15 — "Moved-from state of library types"
+- C++14 (ISO/IEC 14882:2014) §20.2.4 — "forward/move helpers"
+- **std::move (cppreference)**: [https://en.cppreference.com/w/cpp/utility/move.html](https://en.cppreference.com/w/cpp/utility/move.html)
+- **N2951 — forward (WG21)**: [https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2951.html)

@@ -6,8 +6,8 @@ int& Foo() {
 }
 
 int main() {
-  int a = Foo();        // Segmentation fault
-  const int b = Foo();  // Segmentation fault
+  int a = Foo();        // Undefined behavior
+  const int b = Foo();  // Undefined behavior
   return 0;
 }
 #endif /* DO NOT CONTAIN THIS LINE IN THE MARKDOWN */

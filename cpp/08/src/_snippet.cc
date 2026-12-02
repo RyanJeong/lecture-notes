@@ -101,10 +101,10 @@ class MyClass {
     // Case 2: i_ != 0 -> No exception thrown
   } catch (const std::string& e) {
     std::cerr << "Handled: " << e << std::endl;
-    // No re-throw -> Constructor completes normally
+    // End of handler -> the exception is rethrown implicitly
   }
   // Function-try block ends here!
-  // -> Case 1 and Case 2 both reach here
+  // -> Only Case 2 reaches here (Case 1 is rethrown implicitly)
   // -> Compiler generates destructor call registration at this point:
   // __runtime_register_destructor(this, &MyClass::~MyClass);
   ~MyClass() {
@@ -125,7 +125,7 @@ class MyClass {
     // Case 2: i_ != 0 -> No exception thrown
   } catch (const std::string& e) {
     throw;
-    // Re-throw -> Constructor does not complete normally
+    // Explicit re-throw -> Constructor does not complete normally
   }
   // Function-try block ends here!
   // -> Only Case 2 reaches here (case 1 object is incomplete)

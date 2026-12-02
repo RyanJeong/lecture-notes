@@ -1,4 +1,5 @@
 <!-- _class: lead -->
+
 # 객체지향프로그래밍
 
 ## 입출력 스트림 (Input / Output Streams)
@@ -66,7 +67,7 @@
 ### `std::ios`
 
 - 가상 기반 클래스이며, 모든 입출력 클래스가 상속하는 데이터 멤버와 멤버 함수가 구현되어 있음
-  - 인스턴스화가 불가능한 클래스
+  - 순수 가상 함수는 없지만 생성자가 `protected`이므로 직접 인스턴스화 불가
 
 ### `std::istream`, `std::ostream`, `std::iostream`
 
@@ -78,7 +79,7 @@
 
 ### `std::istringstream`, `std::ostringstream`, `std::stringstream`
 
-- 문자열 스트림(string streams) 객체를 위한 클래스로, `std::string`타입 객체를 소스와 싱크로 사용
+- 문자열 스트림(string streams) 객체를 위한 클래스로, `std::string` 타입 객체를 소스와 싱크로 사용
 
 ---
 
@@ -86,11 +87,11 @@
 
 ### 스트림 사용을 위한 다섯 단계 절차
 
-1. 스트림 객체를 생성한다.
-2. 객체 생성 시 연결하고자 하는 대상(소스, 싱크)과 연결한다.
-3. 스트림을 통해 데이터를 읽어오거나(입력 스트림) 데이터를 내보낸다(출력 스트림).
-4. 더 이상 스트림을 사용하지 않는다면 연결했던 대상(소스, 싱크)과의 연결을 해제한다.
-5. 스트림 객체를 소멸한다.
+1. 스트림 객체 생성
+2. 연결할 대상(소스, 싱크)과 스트림 객체 연결
+3. 스트림을 통해 데이터 읽기(입력 스트림) 또는 내보내기(출력 스트림)
+4. 사용이 끝나면 대상(소스, 싱크)과의 연결 해제
+5. 스트림 객체 소멸
 
 ---
 
@@ -101,8 +102,8 @@
 - **복사 생성자와 대입 연산자가 없음**
   - 스트림 객체는 내부 상태를 갖고 있음(e.g., 스트림 버퍼, 버퍼를 가리키는 포인터, etc.)
   - 스트림 객체를 복사 또는 대입할 경우 **데이터 불일치** 또는 **리소스 충돌**이 발생할 수 있음
-  - 스트림 객체는 함수로의 값 전달 또는 함수의 반환값으로 사용할 수 없음
-- 스트림 객체는 **매 사용마다 부수효과가 발생**하므로 `const` 한정자를 같이 사용할 수 없음
+  - C++11 이후 일부 스트림 타입은 이동 가능하므로 함수 반환값으로 사용할 수 있음
+- 스트림 객체는 **매 사용마다 부수 효과가 발생**하므로 `const` 한정자를 같이 사용할 수 없음
   - 데이터를 입력받거나 출력할 때 스트림 버퍼와 이를 가리키는 포인터가 갱신됨
   - 입출력 과정 중에 오류가 발생할 경우 이를 스트림 내부 상태에 기록함
 
@@ -162,7 +163,7 @@
 
 - 스트림 상태 멤버 함수를 활용한 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/00_stream1.cc)
+[//]: # "INCLUDE: ./cpp/10/src/00_stream1.cc"
 
 ---
 
@@ -170,7 +171,7 @@
 
 - 스트림 복구 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/01_stream2.cc)
+[//]: # "INCLUDE: ./cpp/10/src/01_stream2.cc"
 
 ---
 
@@ -180,7 +181,7 @@
 
 ![center](img/06-Figure_16_6.png)
 
-- `std::istream`타입 전역 객체이며, 프로그램 실행 시 콘솔 입력(키보드)과 연결됨
+- `std::istream` 타입 전역 객체이며, 프로그램 실행 시 콘솔 입력(키보드)과 연결됨
 - 프로그램 종료 시 런타임 시스템에 의해 키보드와의 연결이 자동으로 끊어진 뒤 소멸됨
   - 시스템이 객체 생성, 소스와의 연결, 소스와의 연결 해제, 객체 소멸을 담당하며, 사용자는 데이터 처리만 하면 됨
 
@@ -192,7 +193,7 @@
 
 ![center](img/07-Figure_16_7.png)
 
-- `std::ostream`타입 전역 객체이며, 프로그램 실행 시 콘솔 출력(모니터)과 연결됨
+- `std::ostream` 타입 전역 객체이며, 프로그램 실행 시 콘솔 출력(모니터)과 연결됨
 - 프로그램 종료 시 런타임 시스템에 의해 모니터와의 연결이 자동으로 끊어진 뒤 소멸됨
   - 시스템이 객체 생성, 싱크와의 연결, 싱크와의 연결 해제, 객체 소멸을 담당하며, 사용자는 데이터 처리만 하면 됨
 
@@ -202,16 +203,16 @@
 
 ### 콘솔 스트림 객체의 특징 1
 
-- `std::cout` 객체와 `std::cin` 객체는 **동기화되어 있음**
+- `std::cin`은 기본적으로 `std::cout`에 연결(tie)되어 있음
   - `std::cout` 출력 결과는 스트림 버퍼에 **플러시 조건이 만족될 때까지 임시 보관**
   - `std::cin` 입력 시 `std::cout` 버퍼의 모든 데이터를 플러시(flush)하도록 동작이 연결되어 있음
-  - 입출력이 빈번히 사용되는 상황에서 동기화된 콘솔 객체는 **잦은 플러시로 인한 성능 저하**가 발생할 수 있음
+  - 입출력이 빈번하면 연결로 인한 플러시가 성능에 영향을 줄 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/02_console1.cc --from 33 --to 35 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/02_console1.cc --from 33 --to 35 --no-comment"
 
-- `std::cout` 객체와 `std::cin` 객체 동기화는 다음과 같이 끊을 수 있음:
+- C와 C++ 표준 스트림의 동기화 및 `std::cin`의 연결은 다음과 같이 해제 가능
 
-[//]: # (INCLUDE: ./cpp/10/src/02_console1.cc --from 28 --to 29 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/02_console1.cc --from 28 --to 29 --no-comment"
 
 ---
 
@@ -219,7 +220,7 @@
 
 - 콘솔 스트림 객체의 동기화를 해제하는 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/02_console1.cc --from 2 --to 23 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/02_console1.cc --from 2 --to 23 --no-comment"
 
 ---
 
@@ -228,7 +229,7 @@
 ### 콘솔 스트림 객체의 특징 2
 
 - `std::cout` 객체는 운영체제의 표준 출력 스트림(`stdout`)에 연결됨
-  - 출력 오버라이딩 가능
+  - 셸의 출력 재지정(`>`, `|`)으로 파일이나 다른 프로그램에 전달 가능
 - `std::cerr`, `std::clog` 객체는 운영체제의 표준 오류 스트림(`stderr`)에 연결됨
   - 표준 출력의 재지정(`>` 또는 `|`)에 영향받지 않음
   - 오류 또는 로깅 메시지가 표준 출력과 혼재될 가능성을 배제하기 위함
@@ -251,7 +252,7 @@
   - 콘솔 스트림은 프로그램 종료 시 시스템에 의해 자동 닫힘
 - 출력 스트림 버퍼가 가득 찬 경우
 
-[//]: # (INCLUDE: ./cpp/10/src/03_console2.cc)
+[//]: # "INCLUDE: ./cpp/10/src/03_console2.cc"
 
 ---
 
@@ -259,7 +260,7 @@
 
 ### 콘솔 스트림 멤버 함수: `get`, `put`
 
-[//]: # (INCLUDE: ./cpp/10/src/04_console3.cc)
+[//]: # "INCLUDE: ./cpp/10/src/04_console3.cc"
 
 ---
 
@@ -267,7 +268,7 @@
 
 ### 콘솔 스트림 멤버 함수: `ignore`
 
-[//]: # (INCLUDE: ./cpp/10/src/05_console4.cc)
+[//]: # "INCLUDE: ./cpp/10/src/05_console4.cc"
 
 ---
 
@@ -275,7 +276,7 @@
 
 ### 콘솔 스트림 멤버 함수: `getline`
 
-[//]: # (INCLUDE: ./cpp/10/src/06_console5.cc)
+[//]: # "INCLUDE: ./cpp/10/src/06_console5.cc"
 
 ---
 
@@ -297,13 +298,13 @@
 - `<fstream>` 헤더 파일을 포함하면 파일 스트림 객체를 사용할 수 있음
 - 생성된 객체는 **소스, 싱크와 연결된 상태가 아니므로** 연결 작업을 수행해야 사용할 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/07_file1.cc --from 2 --to 2 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/07_file1.cc --from 2 --to 2 --no-comment"
 
 ### 파일 스트림 객체 생성 후 소스, 싱크 연결
 
-- `open` 멤버 함수의 인자로 파일의 경로를 전달하면 파일을 객체의 소스 또는 싱크로 사용할 수 있음
+- `open` 멤버 함수의 전달인자로 파일의 경로를 전달하면 파일을 객체의 소스 또는 싱크로 사용할 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/07_file1.cc --from 7 --to 13 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/07_file1.cc --from 7 --to 13 --no-comment"
 
 ---
 
@@ -315,13 +316,13 @@
   - 반환값은 `bool` 타입으로, 연결에 성공한 경우 `true`, 실패한 경우 `false` 반환
   - `open` 멤버 함수의 매개변수로 넘겨준 경로에 파일이 존재하지 않거나, 권한이 없을 경우 실패할 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/07_file1.cc --from 17 --to 19 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/07_file1.cc --from 17 --to 19 --no-comment"
 
 ### 파일 스트림 객체 연결 해제 후 소멸
 
 - 더 이상 스트림 객체를 사용하지 않는다면 `close` 멤버 함수를 통해 객체와 연결된 파일을 해제할 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/07_file1.cc --from 23 --to 25 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/07_file1.cc --from 23 --to 25 --no-comment"
 
 ---
 
@@ -329,7 +330,7 @@
 
 - 파일 스트림 객체를 통해 파일을 싱크로 사용한 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/08_outfile.cc)
+[//]: # "INCLUDE: ./cpp/10/src/08_outfile.cc"
 
 ---
 
@@ -337,7 +338,7 @@
 
 - 파일 스트림 객체를 통해 파일을 소스로 사용한 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/09_infile.cc)
+[//]: # "INCLUDE: ./cpp/10/src/09_infile.cc"
 
 ---
 
@@ -384,7 +385,7 @@
 
 - 파일 스트림 객체 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/10_file2.cc)
+[//]: # "INCLUDE: ./cpp/10/src/10_file2.cc"
 
 ---
 
@@ -392,15 +393,15 @@
 
 ### 파일 스트림 객체의 기타 멤버 함수
 
-- 다음 함수들은 콘솔 클래스에 선언되어 있으며, 파일 스트림 객체에서 유용하게 사용할 수 있음
+- 다음 함수들은 `std::istream` 클래스에 선언되어 있으며, 파일 스트림 객체에서도 사용할 수 있음
 
-| Function                                           | Explanation                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------ |
-| `std::streamsize gcount() const`                   | Counts characters extracted in the last input                      |
-| `std::istream& unget()`                            | Puts back the last character extracted from the stream             |
-| `std::istream& putback(char c)`                    | Same as `unget` but requires a specific character to be put back   |
-| `int peek()`                                       | Looks at the next character without extracting it                  |
-| `std::istream& ignore(int n = 1, int d = eof)`     | Ignores `n` characters or up to a specified delimiter `d`          |
+| Function                                       | Explanation                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| `std::streamsize gcount() const`               | Counts characters extracted in the last input                    |
+| `std::istream& unget()`                        | Puts back the last character extracted from the stream           |
+| `std::istream& putback(char c)`                | Same as `unget` but requires a specific character to be put back |
+| `int peek()`                                   | Looks at the next character without extracting it                |
+| `std::istream& ignore(int n = 1, int d = eof)` | Ignores `n` characters or up to a specified delimiter `d`        |
 
 ---
 
@@ -408,13 +409,13 @@
 
 - 파일 스트림 멤버 함수 사용 예제: `unget`을 사용해 타입에 따른 값 읽어오기
 
-[//]: # (INCLUDE: ./cpp/10/src/11_file3.cc --to 17)
+[//]: # "INCLUDE: ./cpp/10/src/11_file3.cc --to 17"
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 10)
 
-[//]: # (INCLUDE: ./cpp/10/src/11_file3.cc --from 18)
+[//]: # "INCLUDE: ./cpp/10/src/11_file3.cc --from 18"
 
 ---
 
@@ -427,70 +428,70 @@
 - 파일 스트림 객체를 사용해 파일 쓰기 작업을 수행하면 출력 스트림 버퍼에 임시 보관됨
   - 출력 스트림 버퍼에 있는 내용은 플러시 조건을 만족하면 파일로 내보냄
 - **스트림 버퍼에 있는 내용을 대상으로 순차적으로 처리하거나 임의 접근하여 처리할 수 있음**
-  - 각 파일 스트림 객체는 하나의 조정자가 존재함
-  - `std::ifstream` 객체의 조정자는 파일 스트림 버퍼에서 다음에 읽을 내용의 위치를 관리
-  - `std::ofstream` 객체의 조정자는 파일 스트림 버퍼에서 다음에 쓸 내용의 위치를 관리
-  - `std::fstream` 객체의 조정자는 파일 스트림 버퍼에서 다음에 읽을 내용의 위치와 다음에 쓸 내용의 위치를 관리
-    - **하나의 조정자가 논리적인 읽기 위치와 쓰기 위치를 구별하여 같이 관리함**
+  - 파일 스트림 객체는 다음에 읽거나 쓸 위치를 나타내는 위치 지시자(position indicator)를 가짐
+  - `std::ifstream` 객체의 위치 지시자는 다음에 읽을 위치를 나타냄
+  - `std::ofstream` 객체의 위치 지시자는 다음에 쓸 위치를 나타냄
+  - `std::fstream` 객체는 읽기 위치와 쓰기 위치가 하나의 파일 위치를 공유함
+    - **`seekg`로 읽기 위치를 옮기면 쓰기 위치도 함께 이동함**
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 12)
 
-### 임의 접근을 위한 멤버 함수와 위치 조정 변수
+### 임의 접근을 위한 멤버 함수와 기준 위치
 
 ![h:50 center](img/10-Figure_Direction_Values.png)
 
-| Input functions                                                  | Output functions                                                  |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `std::streampos tellg()`                                         | `std::streampos tellp()`                                          |
-| `std::istream& seekg(std::streampos pos)`                        | `std::ostream& seekp(std::streampos pos)`                         |
-| `std::istream& seekg(std::streamoff off, std::ios::seekdir dir)` | `std::ostream& seekp(std::streamoff off, std::ios::seekdir dir)`  |
+| Input functions                                                  | Output functions                                                 |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `std::streampos tellg()`                                         | `std::streampos tellp()`                                         |
+| `std::istream& seekg(std::streampos pos)`                        | `std::ostream& seekp(std::streampos pos)`                        |
+| `std::istream& seekg(std::streamoff off, std::ios::seekdir dir)` | `std::ostream& seekp(std::streamoff off, std::ios::seekdir dir)` |
 
 - 접두사 `g`는 입력(입력 스트림 버퍼)의 `get`, 접두사 `p`는 출력(출력 스트림 버퍼)의 `put`을 의미
-- `seekg` 함수는 위치 조정 변수(`std::ios_base::seekdir`)를 사용해 스트림 버퍼 내 조정자 위치를 변경할 수 있음
+- `seekg` 함수는 기준 위치(`std::ios_base::seekdir`)와 오프셋을 사용해 위치 지시자를 옮길 수 있음
   - `std::ios::beg`: 스트림 버퍼의 시작을 가리킴
   - `std::ios::end`: 스트림 버퍼의 마지막을 가리킴(실제 데이터 바로 뒤를 가리킴)
-  - `std::ios::cur`: 스트림 버퍼 내 조정자의 현재 위치
-  - e.g., `file.seekg(2, std::ios::beg)`: 조정자를 버퍼의 시작 위치로부터 2만큼 떨어진 곳으로 설정
+  - `std::ios::cur`: 위치 지시자의 현재 위치
+  - e.g., `file.seekg(2, std::ios::beg)`: 위치 지시자를 시작 위치로부터 2바이트 떨어진 곳으로 설정
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 13)
 
-- 파일 입력 스트림 조정자 변수 설정 예제 코드
+- 파일 입력 스트림의 위치 지시자 설정 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/12_file4.cc)
+[//]: # "INCLUDE: ./cpp/10/src/12_file4.cc"
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 14)
 
-- 파일 입력 스트림 조정자 변수 확인 예제 코드
+- 파일 입력 스트림의 위치 지시자 확인 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/13_file5.cc)
+[//]: # "INCLUDE: ./cpp/10/src/13_file5.cc"
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 15)
 
-- 파일 출력 스트림 조정자 변수 설정 예제 코드: 파일 내 빈칸을 개행문자로 치환
+- 파일 출력 스트림의 위치 지시자 설정 예제 코드: 파일 내 빈칸을 개행 문자로 치환
 
-[//]: # (INCLUDE: ./cpp/10/src/14_file6.cc)
+[//]: # "INCLUDE: ./cpp/10/src/14_file6.cc"
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 16)
 
-- 파일 출력 스트림 조정자 변수 확인 예제 코드: 파일 크기 계산
+- 파일 출력 스트림의 위치 지시자 확인 예제 코드: 파일 크기 계산
 
-[//]: # (INCLUDE: ./cpp/10/src/15_file7.cc)
+[//]: # "INCLUDE: ./cpp/10/src/15_file7.cc"
 
 ---
 
 ## 파일 스트림 (File Streams) (Cont'd - 17)
 
-- 파일 출력 스트림 조정자 변수 확인 예제 코드: 파일 크기 계산 결과
+- 파일 출력 스트림의 위치 지시자 확인 예제 코드: 파일 크기 계산 결과
 
 ```text
 There       // 5 + 1('\n')
@@ -512,8 +513,8 @@ life.       // 5           => File size: 41
 - 파일 입출력 시 텍스트와 이진 데이터를 입출력할 수 있음
 - 이진 입출력은 텍스트 형태가 아닌 **바이너리로 표현되는 데이터**를 대상으로 입출력
   - e.g., 오디오, 비디오, 사진 등 텍스트가 아닌 모든 데이터
-- `double`타입 상수 `45.78`을 텍스트 형태로 내보내면 5 바이트(`34 35 2e 37 38`)를 사용
-- `double`타입 상수 `45.78`을 바이너리 형태로 내보내면 8 바이트(`a4 70 3d 0a d7 e3 46 40`)를 사용
+- `double` 타입 상수 `45.78`을 텍스트 형태로 내보내면 5 바이트(`34 35 2e 37 38`)를 사용
+- `double` 타입 상수 `45.78`을 바이너리 형태로 내보내면 8 바이트(`a4 70 3d 0a d7 e3 46 40`)를 사용
 
 ---
 
@@ -521,7 +522,7 @@ life.       // 5           => File size: 41
 
 - 간단한 이진 입출력 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/16_binary1.cc)
+[//]: # "INCLUDE: ./cpp/10/src/16_binary1.cc"
 
 ---
 
@@ -529,13 +530,13 @@ life.       // 5           => File size: 41
 
 - 이진 입출력을 사용한 클래스 객체 입출력
 
-[//]: # (INCLUDE: ./cpp/10/src/17_binary2.cc --to 15)
+[//]: # "INCLUDE: ./cpp/10/src/17_binary2.cc --to 15"
 
 ---
 
 ## 이진 입출력 (Binary Input/Output) (Cont'd - 3)
 
-[//]: # (INCLUDE: ./cpp/10/src/17_binary2.cc --from 16)
+[//]: # "INCLUDE: ./cpp/10/src/17_binary2.cc --from 16"
 
 ---
 
@@ -543,13 +544,13 @@ life.       // 5           => File size: 41
 
 - 이진 입출력을 사용한 임의 접근 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/18_binary3.cc --to 15)
+[//]: # "INCLUDE: ./cpp/10/src/18_binary3.cc --to 15"
 
 ---
 
 ## 이진 입출력 (Binary Input/Output) (Cont'd - 5)
 
-[//]: # (INCLUDE: ./cpp/10/src/18_binary3.cc --from 16)
+[//]: # "INCLUDE: ./cpp/10/src/18_binary3.cc --from 16"
 
 ---
 
@@ -562,7 +563,7 @@ life.       // 5           => File size: 41
   - e.g., 객체를 이진 쓰기(write) 시, 포인터의 주소값(예: `0x7FFF1234`)만 파일에 저장됨
 - 직렬화는 이진 쓰기 이전에 포인터가 가리키는 실제 데이터를 파일에 저장하는 과정
 
-[//]: # (INCLUDE: ./cpp/10/src/19_serialization.cc --from 9 --to 16 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/19_serialization.cc --from 9 --to 16 --no-comment"
 
 ---
 
@@ -570,13 +571,13 @@ life.       // 5           => File size: 41
 
 - 이진 입출력 직렬화 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/19_serialization.cc --to 7 --from 9 --to 16)
+[//]: # "INCLUDE: ./cpp/10/src/19_serialization.cc --to 7 --from 9 --to 16"
 
 ---
 
 ## 이진 입출력 (Binary Input/Output) (Cont'd - 8)
 
-[//]: # (INCLUDE: ./cpp/10/src/19_serialization.cc --from 19)
+[//]: # "INCLUDE: ./cpp/10/src/19_serialization.cc --from 19"
 
 ---
 
@@ -596,9 +597,8 @@ life.       // 5           => File size: 41
 - 파일 스트림과 달리 소스 또는 싱크와의 연결이 필요하지 않음
 - 문자열 스트림 클래스의 `str` 함수를 사용해 현재 스트림 객체의 데이터를 설정하거나 읽어올 수 있음:
 
-[//]: # (INCLUDE: ./cpp/10/src/20_string.cc --from 6 --to 14 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/10/src/20_string.cc --from 18 --to 23 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/20_string.cc --from 6 --to 14 --no-comment"
+[//]: # "INCLUDE: ./cpp/10/src/20_string.cc --from 18 --to 23 --no-comment"
 
 ---
 
@@ -606,27 +606,28 @@ life.       // 5           => File size: 41
 
 - 문자열 스트림 객체 사용 예제 코드
 
-[//]: # (INCLUDE: ./cpp/10/src/21_string1.cc)
+[//]: # "INCLUDE: ./cpp/10/src/21_string1.cc"
 
 ---
 
 ## 데이터 형식화 (Formatting Data)
 
-- 스트림 객체는 데이터 형식을 변경하는 조정자(manipulators)를 사용할 수 있음
-  - `std::ios` 클래스에 정의되어 있음
+- 스트림 객체는 데이터 형식을 변경하는 조정자(manipulator)를 사용할 수 있음
+  - 표준 조정자(`std::setw`, `std::setprecision` 등)는 `<ios>`, `<iomanip>` 헤더에 정의된 함수
+  - 표준 조정자 사용법은 C++ 기초 챕터에서 다룸
+- 사용자 정의 조정자: 스트림 참조를 받아 스트림 참조를 반환하는 함수로 직접 정의 가능
 - 삽입 연산자와 추출 연산자에 조정자를 같이 **연쇄적으로 사용**해 데이터를 형식화할 수 있음
 
-[//]: # (INCLUDE: ./cpp/10/src/22_manip.cc --from 2 --to 5 --no-comment)
-
-[//]: # (INCLUDE: ./cpp/10/src/22_manip.cc --from 13 --to 16 --no-comment)
+[//]: # "INCLUDE: ./cpp/10/src/22_manip.cc --from 2 --to 5 --no-comment"
+[//]: # "INCLUDE: ./cpp/10/src/22_manip.cc --from 13 --to 16 --no-comment"
 
 ---
 
 ## 데이터 형식화 (Formatting Data) (Cont'd - 1)
 
-- 매개변수 없는 조정자 예: 텍스트 출력 색상을 변경하는 조정자([control sequence introducer](https://en.wikipedia.org/wiki/ANSI_escape_code#Control_Sequence_Introducer_commands), `\033 n m`)
+- 매개변수 없는 조정자 예: 텍스트 출력 색상을 변경하는 조정자(ANSI 이스케이프 코드의 CSI, `\033[nm`)
 
-[//]: # (INCLUDE: ./cpp/10/src/23_manip1.cc)
+[//]: # "INCLUDE: ./cpp/10/src/23_manip1.cc"
 
 ---
 
@@ -634,4 +635,13 @@ life.       // 5           => File size: 41
 
 - 매개변수 있는 조정자 예: 간단한 로깅 클래스
 
-[//]: # (INCLUDE: ./cpp/10/src/24_manip2.cc)
+[//]: # "INCLUDE: ./cpp/10/src/24_manip2.cc"
+
+---
+
+## 참고 자료 (References)
+
+- C++ Programming: An Object-Oriented Approach (Forouzan & Gilberg, 2019) §16 — "Input/Output Streams"
+- C++14 (ISO/IEC 14882:2014) §27.5 — "Iostreams base classes"
+- C++14 (ISO/IEC 14882:2014) §27.9 — "File-based streams"
+- **ANSI escape code — Control Sequence Introducer (Wikipedia)**: [https://en.wikipedia.org/wiki/ANSI_escape_code#Control_Sequence_Introducer_commands](https://en.wikipedia.org/wiki/ANSI_escape_code#Control_Sequence_Introducer_commands)
