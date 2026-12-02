@@ -55,7 +55,11 @@ step() { printf '%s\n' "$(color_cyan)[STEP]$(color_reset) $(color_bold)${1:-}$(c
 
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_NAME="$(basename "$0")"
-readonly DOCKER_IMAGE="lecture-notes-ci"
+# Must match runs-on in .github/workflows/build.yml so local and GitHub runs
+# use the same compilers. The tag carries the version, so changing it builds a
+# new image instead of silently reusing an older one.
+readonly UBUNTU_VERSION="26.04"
+readonly DOCKER_IMAGE="lecture-notes-ci:ubuntu-${UBUNTU_VERSION}"
 readonly RELEASE_DIR="${SCRIPT_DIR}/release"
 readonly TESTS_DIR="${SCRIPT_DIR}/tests"
 
@@ -138,7 +142,8 @@ build_docker_image() {
   context="$(mktemp -d)"
 
   cat >"${context}/Dockerfile" <<'DOCKERFILE'
-FROM ubuntu:24.04
+ARG UBUNTU_VERSION
+FROM ubuntu:${UBUNTU_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
       curl ca-certificates gnupg poppler-utils imagemagick \
@@ -155,7 +160,8 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
 ENV CHROME_PATH=/usr/bin/google-chrome
 DOCKERFILE
 
-  if ! docker build -q -t "${DOCKER_IMAGE}" "${context}" >/dev/null; then
+  if ! docker build -q --build-arg "UBUNTU_VERSION=${UBUNTU_VERSION}" \
+    -t "${DOCKER_IMAGE}" "${context}" >/dev/null; then
     rm -rf "${context}"
     error_exit "Failed to build ${DOCKER_IMAGE}"
   fi
