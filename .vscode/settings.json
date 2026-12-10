@@ -1,0 +1,27 @@
+{
+  "C_Cpp.default.compilerPath": "/usr/bin/g++",
+  "emeraldwalk.runonsave": {
+    "commands": [
+      {
+        "match": ".*/(c|cpp|mep)/\\d{2}/README\\.md",
+        "cmd": "${workspaceFolder}/build.sh ${file} $(dirname ${file})/temp.md $(dirname ${file})/temp.pdf && cat ${file} | grep -P '\\)\\*\\*\\S'"
+      }
+    ]
+  },
+
+  "diffEditor.ignoreTrimWhitespace": false,
+
+  // Munseong: disable autosave to avoid frequent rebuilds
+  "files.autoSave": "off",
+
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+  },
+
+  "editor.rulers": [80, 120],
+  "files.associations": {
+    "iomanip": "cpp",
+    "random": "cpp",
+    "iostream": "cpp"
+  }
+}

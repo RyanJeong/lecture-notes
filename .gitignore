@@ -1,0 +1,37 @@
+# Extensionless files are build outputs (Makefile targets such as
+# c/04/src/calc/calc); keep directories, dotted names, and known sources.
+*
+!*/
+!*.*
+!Makefile
+!Dockerfile
+!LICENSE
+
+# build.sh / check_and_release.sh / check_syntax.sh outputs
+*.pdf
+*.pptx
+temp.md
+error_file_lists.txt
+/release/
+
+# compiler and CMake outputs
+*.o
+*.out
+build/
+
+# marp dependencies installed by patch.sh / ci.sh
+node_modules/
+package.json
+package-lock.json
+
+.DS_Store
+
+# temp
+.claude
+CLAUDE.md*
+
+# python
+__pycache__/
+
+# diagram scratch output
+mep/diagrams/wiring/out/
